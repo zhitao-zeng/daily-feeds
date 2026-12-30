@@ -390,7 +390,7 @@ def fetch_sidehustle_candidates(seen: set[str] | None = None, max_age_days: int 
 
     def _load_sh_feed(name: str, url: str) -> tuple[str, list[RawEntry], str | None]:
         try:
-            raw = fetch_bytes(url, timeout=18, retries=1)
+            raw = fetch_bytes(url, timeout=25, retries=1)
             entries = parse_feed(raw, name, max_items=12)
             return name, entries, None
         except Exception as exc:

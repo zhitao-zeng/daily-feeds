@@ -5,7 +5,7 @@
     <link>https://zhitao-zeng.github.io/daily-feeds/</link>
     <description>零噪音、高信噪比的个人三栏每日精选：Kaggle 观察、RSI 实战专栏、AI 副业与实战访谈。</description>
     <language>zh-CN</language>
-    <lastBuildDate>Wed, 30 Dec 2026 17:51:55 GMT</lastBuildDate>
+    <lastBuildDate>Wed, 30 Dec 2026 18:05:32 GMT</lastBuildDate>
     <ttl>720</ttl>
     <atom:link href="https://zhitao-zeng.github.io/daily-feeds/feed.xml" rel="self" type="application/rss+xml"/>
     <item>
@@ -153,6 +153,24 @@
 </div>]]></description>
     </item>
     <item>
+      <title>[AI 副业与实战访谈] [商业常识] Loom 六周重写 Mac 应用：AI 团队怎么干活</title>
+      <link>https://zhitao-zeng.github.io/daily-feeds/articles/2026-12-31-sidehustle-6a2229e6afe4.html</link>
+      <guid isPermaLink="false">daily-feeds:sidehustle:6a2229e6afe471d7f887217b</guid>
+      <pubDate>Mon, 28 Dec 2026 13:02:52 GMT</pubDate>
+      <category>商业常识</category>
+      <description><![CDATA[<div style="font-family:-apple-system,BlinkMacSystemFont,'PingFang SC',sans-serif;line-height:1.72;">
+<p style="margin:0 0 14px 0;"><span style="display:inline-block;padding:2px 8px;border-radius:4px;background:#059669;color:#ffffff;font-size:12px;font-weight:600;">AI 副业与实战访谈</span> <span style="display:inline-block;padding:2px 8px;border-radius:4px;border:1px solid #059669;color:#059669;font-size:12px;font-weight:600;">商业常识</span> <span style="display:inline-block;padding:2px 8px;border-radius:4px;background:rgba(127,127,127,0.14);font-size:12px;font-weight:600;">85/100</span> <span style="font-size:12px;opacity:0.75;">#001</span></p>
+<blockquote style="margin:0 0 16px 0;padding:10px 14px;border-left:3px solid #059669;background:rgba(127,127,127,0.08);border-radius:0 6px 6px 0;"><strong>核心结论：</strong>Loom 用 Codex、Cursor 和 tiny team 把 Mac 客户端从原型到代码压到六周，关键是把调试面板当提示词、让设计师和 PM 直接提交 PR。它的闭环是内部效率与后续 Agent 化，不是对外变现噱头。</blockquote>
+<h3 style="margin:16px 0 8px 0;font-size:15px;color:#059669;">真问题还是伪需求</h3><p style="margin:0 0 12px 0;">Loom 的痛点不是“AI 很酷”，而是 Mac 旧客户端维护成本高、功能落后；伪需求是拿 AI 做演示，真需求是用 AI 团队把客户端重写并让非工程师交付。Zach Waugh（工程师）和 Rick Messer（设计师）被给六周证明能替换旧 Mac 应用，说明 Atlassian 要的是可交付的客户端，不是 AI 花边。</p>
+<h3 style="margin:16px 0 8px 0;font-size:15px;color:#059669;">商业逻辑、实操流程与 AI 工具链</h3><p style="margin:0 0 12px 0;">流程从原型到代码：用调试面板当提示词，Figma 加 Apple macOS 26 设计资源做像素级 prompt，再用 Codex、Claude、Grok Build（原 Cursor）生成 Electron/Xcode 代码；设计师和 PM 直接提交 PR，团队用 Slack 同步，Datadog、Sentry 盯线上。面对 50,000 行 PR，重点是代码组织和 rebasing；还做 custom AI skills 处理 failed recordings。</p>
+<h3 style="margin:16px 0 8px 0;font-size:15px;color:#059669;">起量渠道与变现账本</h3><p style="margin:0 0 12px 0;">这次是内部重写，不是对外卖课或晒单；播客只说“response so far”，没给下载/留存数据。真实闭环是降低 Mac 客户端维护成本、让团队更快交付，并为 Loom Record for agents 铺路。AI 副业别只看“六周做完”，要看它能不能把效率转成可复用的产品能力。</p>
+<h3 style="margin:16px 0 8px 0;font-size:15px;color:#059669;">反常识教训与可复制动作</h3><p style="margin:0 0 12px 0;">反常识是：调试面板比空想更会写 prompt；设计师能贡献 PR；“ghost holes” mock 能暴露真实交互缺口。可复制动作：把产品里失败案例做成 custom skills，用设计系统约束 AI 输出，让非工程师在 PR 里承担小模块，并用 Sentry/Datadog 把反馈喂回模型。</p>
+<h3 style="margin:16px 0 8px 0;font-size:15px;color:#059669;">可直接带走的要点</h3><ul style="margin:0 0 12px 0;padding-left:20px;"><li style="margin:0 0 6px 0;">把调试面板当提示词，比空想 prompt 更准。</li><li style="margin:0 0 6px 0;">让设计师和 PM 提交小 PR，AI 团队才能从原型走到代码。</li><li style="margin:0 0 6px 0;">内部 AI 效率闭环优先于对外变现噱头。</li></ul>
+<hr style="border:none;border-top:1px solid rgba(127,127,127,0.22);margin:18px 0 10px 0;"/>
+<p style="margin:0;font-size:13px;opacity:0.82;">Lenny&#x27;s Newsletter · Claire Vo · 2026-12-28 21:02 CST<br/><a href="https://zhitao-zeng.github.io/daily-feeds/articles/2026-12-31-sidehustle-6a2229e6afe4.html">网页排版阅读</a> &nbsp;|&nbsp; <a href="https://www.lennysnewsletter.com/p/inside-looms-ai-playbook-codex-cursor">原始来源 ↗</a></p>
+</div>]]></description>
+    </item>
+    <item>
       <title>[AI 副业与实战访谈] [人物访谈] 百人公司如何用MAGI-2把视频模型成本打下来？</title>
       <link>https://zhitao-zeng.github.io/daily-feeds/articles/2026-12-31-sidehustle-9ac0e25f7440.html</link>
       <guid isPermaLink="false">daily-feeds:sidehustle:9ac0e25f744054f105dca6f8</guid>
@@ -186,6 +204,24 @@
 <h3 style="margin:16px 0 8px 0;font-size:15px;color:#2563eb;">可直接带走的要点</h3><ul style="margin:0 0 12px 0;padding-left:20px;"><li style="margin:0 0 6px 0;">registry 反转提交把双半 C 拆开：registry=printed−reversed+0.5，trial=printed+reversed−0.5，误差各 0.01。</li><li style="margin:0 0 6px 0;">17 条读数喂 linprog 后确认：0.70→0.71 来自 registry 半区，trial 半区无任何 recipe 优于 version 1。</li><li style="margin:0 0 6px 0;">TabPFN v2 离线跑通靠数据集 wheel + Kaggle Models 权重，REPEATS=3、SEED=2026。</li></ul>
 <hr style="border:none;border-top:1px solid rgba(127,127,127,0.22);margin:18px 0 10px 0;"/>
 <p style="margin:0;font-size:13px;opacity:0.82;">Kaggle Notebook · novartis-breastcancer · prvsiyan · 2026-12-22 15:57 CST<br/><a href="https://zhitao-zeng.github.io/daily-feeds/articles/2026-12-31-kaggle-8dc5e234242b.html">网页排版阅读</a> &nbsp;|&nbsp; <a href="https://www.kaggle.com/code/prvsiyan/breasts-and-hope">原始来源 ↗</a></p>
+</div>]]></description>
+    </item>
+    <item>
+      <title>[AI 副业与实战访谈] [人物访谈] 王慧文说美国 SaaS 会像中国 SaaS 不值钱，沈爱翔偏说 AI 时代 SaaS 更值钱</title>
+      <link>https://zhitao-zeng.github.io/daily-feeds/articles/2026-12-31-sidehustle-b7720b74f4a9.html</link>
+      <guid isPermaLink="false">daily-feeds:sidehustle:b7720b74f4a94bdd6b0888af</guid>
+      <pubDate>Sat, 12 Dec 2026 13:00:00 GMT</pubDate>
+      <category>人物访谈</category>
+      <description><![CDATA[<div style="font-family:-apple-system,BlinkMacSystemFont,'PingFang SC',sans-serif;line-height:1.72;">
+<p style="margin:0 0 14px 0;"><span style="display:inline-block;padding:2px 8px;border-radius:4px;background:#059669;color:#ffffff;font-size:12px;font-weight:600;">AI 副业与实战访谈</span> <span style="display:inline-block;padding:2px 8px;border-radius:4px;border:1px solid #059669;color:#059669;font-size:12px;font-weight:600;">人物访谈</span> <span style="display:inline-block;padding:2px 8px;border-radius:4px;background:rgba(127,127,127,0.14);font-size:12px;font-weight:600;">88/100</span> <span style="font-size:12px;opacity:0.75;">#001</span></p>
+<blockquote style="margin:0 0 16px 0;padding:10px 14px;border-left:3px solid #059669;background:rgba(127,127,127,0.08);border-radius:0 6px 6px 0;"><strong>核心结论：</strong>中国 SaaS 十年极热极冷，王慧文一句「美国 SaaS 会像中国 SaaS 这么不值钱」点破估值幻觉；订单来了创始人沈爱翔的反共识是 AI 时代 SaaS 反而更值钱。真需求不在 ARR 估值表，而在酒店订单这种线下重交付的切口。</blockquote>
+<h3 style="margin:16px 0 8px 0;font-size:15px;color:#059669;">真问题还是伪需求</h3><p style="margin:0 0 12px 0;">过去十年中国 SaaS 极热极冷，王慧文那句「我们曾经以为中国 SaaS 会像美国 SaaS 那么值钱，现在看美国 SaaS 会像中国 SaaS 这么不值钱」直接戳破估值幻觉。42章经曲凯对谈订单来了创始人沈爱翔，问的不是「AI 能不能做 SaaS」，而是「中国 SaaS 到底卡在哪」。伪需求是投资人盯着 ARR 和二级市场估值，真需求是酒店行业要的是能落地的订单交付——订单来了 2016 年做酒店 SaaS，靠的是线下生意的实打实交付，不是 PPT 里的增长曲线。</p>
+<h3 style="margin:16px 0 8px 0;font-size:15px;color:#059669;">商业逻辑、实操流程与 AI 工具链</h3><p style="margin:0 0 12px 0;">沈爱翔的转型路径是「传统 SaaS + AI」，但播客点出三个现实难题：AI 产品按 token、订阅还是按结果收费？Agent 虽强，还缺一个东西（未点名，但指向可靠性与闭环）。订单来了的做法是把 AI 嵌入既有酒店订单流程，而不是重做。工具链细节未披露，但方向明确：不追 AI Coding 替代，做 AI 做不了的事——需要线下信任、合同、对账的环节。</p>
+<h3 style="margin:16px 0 8px 0;font-size:15px;color:#059669;">起量渠道与变现账本</h3><p style="margin:0 0 12px 0;">中国 SaaS 没做起来的原因、三种结局、融资越少的公司越轻松，是这期播客的核心账本。未披露具体 ARR 或客户数，如实点明：没有私榜数据，只有逻辑。中国特色的 SaaS 赚钱模式是「服务换续费」，不是美国式的纯订阅。起量靠行业口碑和线下交付，不是投放。</p>
+<h3 style="margin:16px 0 8px 0;font-size:15px;color:#059669;">反常识教训与可复制动作</h3><p style="margin:0 0 12px 0;">反常识一：市场最热时不受投资人待见，反而逃过一劫；反常识二：融资越少越轻松。可复制动作：选一个线下重、信任重的细分切口（如酒店订单），把 AI 当增效工具而非卖点，收费按结果而非 token。未来两年所有 SaaS 都必须 AI 化，不 AI 化就是等死。</p>
+<h3 style="margin:16px 0 8px 0;font-size:15px;color:#059669;">可直接带走的要点</h3><ul style="margin:0 0 12px 0;padding-left:20px;"><li style="margin:0 0 6px 0;">王慧文的估值判断比任何融资新闻都准：SaaS 的值钱与否取决于交付能力，不是 ARR 数字。</li><li style="margin:0 0 6px 0;">订单来了 2016 年做酒店 SaaS 的启示：线下重交付的切口，AI 只能增效不能替代。</li><li style="margin:0 0 6px 0;">收费按结果而非 token，是 AI 时代 SaaS 最可能被验证的变现模式。</li></ul>
+<hr style="border:none;border-top:1px solid rgba(127,127,127,0.22);margin:18px 0 10px 0;"/>
+<p style="margin:0;font-size:13px;opacity:0.82;">42章经 · 2026-12-12 21:00 CST<br/><a href="https://zhitao-zeng.github.io/daily-feeds/articles/2026-12-31-sidehustle-b7720b74f4a9.html">网页排版阅读</a> &nbsp;|&nbsp; <a href="https://www.xiaoyuzhoufm.com/episode/6b1aae398b841ef58e5ea55a">原始来源 ↗</a></p>
 </div>]]></description>
     </item>
   </channel>

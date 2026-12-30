@@ -12,12 +12,12 @@ from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parent.parent))
 
-from feedgen.deep_fetch import _extract_ipynb_text
+from feedgen.deep_fetch import _extract_ipynb_text, enrich_entry_for_distill
 from feedgen.fetchers import FetchResult
 from feedgen.pipeline import run_pipeline
 from feedgen.privacy import PrivacyViolationError, assert_public_safe, scan_text
 from feedgen.renderer import article_slug, article_url, render_opml, render_rss_xml, write_all_outputs
-from feedgen.rss_parser import RawEntry, parse_feed
+from feedgen.rss_parser import RawEntry, format_duration, parse_feed
 from feedgen.state import FeedState, item_fingerprint
 
 
@@ -128,6 +128,54 @@ class TestDailyFeeds(unittest.TestCase):
         self.assertIn("0.861", out)
         self.assertIn("lightgbm", out)
         self.assertIn("Notebook Markdown", out)
+
+    def test_podcast_rss_show_notes_and_enrichment(self) -> None:
+        long_notes = "<p><strong>嘉宾：</strong>张三（创始人）</p>" + "".join(
+            f"<p>00:{i:02d}:00 章节讨论第 {i} 个商业验证细节与付费转化漏斗。</p>" for i in range(1, 90)
+        )
+        rss = f"""<?xml version="1.0" encoding="UTF-8"?>
+        <rss version="2.0"
+          xmlns:content="http://purl.org/rss/1.0/modules/content/"
+          xmlns:itunes="http://www.itunes.com/dtds/podcast-1.0.dtd">
+          <channel>
+            <title>Demo Podcast</title>
+            <item>
+              <title>EP42 | 真需求与 SaaS 留存</title>
+              <link>https://www.xiaoyuzhoufm.com/episode/demo42</link>
+              <pubDate>Sat, 12 Dec 2026 13:00:00 GMT</pubDate>
+              <itunes:duration>2955</itunes:duration>
+              <itunes:author>KaiQu</itunes:author>
+              <itunes:summary>简短摘要</itunes:summary>
+              <description><![CDATA[{long_notes}]]></description>
+              <enclosure url="https://example.com/ep42.mp3" type="audio/mpeg" length="12345"/>
+            </item>
+            <item>
+              <title>Missing Link Episode</title>
+              <guid>7786fd9f-0e57-565e-a0e2-4a681d8a8365</guid>
+              <pubDate>Tue, 08 Dec 2026 10:00:14 +0000</pubDate>
+              <description>Should be skipped because guid is not an http URL.</description>
+            </item>
+          </channel>
+        </rss>""".encode("utf-8")
+        entries = parse_feed(rss, "42章经")
+        self.assertEqual(len(entries), 1)
+        ep = entries[0]
+        self.assertEqual(ep.author, "KaiQu")
+        self.assertTrue((ep.extra or {}).get("is_podcast"))
+        self.assertEqual((ep.extra or {}).get("duration"), "49分15秒")
+        full = (ep.extra or {}).get("full_summary", "")
+        self.assertGreater(len(full), 2200)
+        self.assertLessEqual(len(full), 6000)
+        self.assertIn("嘉宾：", full)
+        self.assertIn("00:10:00", full)
+        self.assertNotIn("<p>", full)
+
+        enriched = enrich_entry_for_distill("sidehustle", ep)
+        self.assertIn("播客时长：49分15秒", enriched)
+        self.assertIn("播客 Show Notes 与章节详情", enriched)
+        self.assertIn("00:80:00", enriched)
+        self.assertEqual(format_duration("3725"), "1小时02分")
+        self.assertEqual(format_duration("00:40:12"), "00:40:12")
 
     def test_youtube_atom_parser(self) -> None:
         atom = b"""<?xml version="1.0" encoding="UTF-8"?>
@@ -255,6 +303,29 @@ class TestDailyFeeds(unittest.TestCase):
             )
             self.assertEqual(summary2["added_after_dedup"], 0)
             self.assertEqual(summary2["archive_total"], 1)
+
+            # Targeted incremental run for sidehustle preserves existing kaggle item
+            called: list[str] = []
+
+            def sh_only():
+                called.append("sidehustle")
+                return FetchResult(entries=[], sources_ok=1)
+
+            def should_not_call():
+                called.append("other")
+                raise AssertionError("Skipped column should not be fetched")
+
+            summary3 = run_pipeline(
+                docs_dir=docs_dir,
+                state_dir=state_dir,
+                llm=_FakeLLM(),
+                fetchers={"kaggle": should_not_call, "rsi": should_not_call, "sidehustle": sh_only},
+                columns=["sidehustle"],
+                now=now,
+            )
+            self.assertEqual(called, ["sidehustle"])
+            self.assertEqual(summary3["archive_total"], 1)
+            self.assertTrue(art_file.exists())
 
     def test_write_all_outputs_empty_state(self) -> None:
         with tempfile.TemporaryDirectory() as td:

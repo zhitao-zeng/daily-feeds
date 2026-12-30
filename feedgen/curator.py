@@ -107,7 +107,7 @@ _COLUMN_PROMPTS: dict[str, dict[str, Any]] = {
             "  4. label='反常识教训与可复制动作'\n"
             "- takeaways (array of 3 concise concrete bullet strings)"
         ),
-        "max_candidates": 24,
+        "max_candidates": 32,
     },
 }
 

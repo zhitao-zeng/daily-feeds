@@ -307,16 +307,38 @@ def enrich_entry_for_distill(
             chunks.append("【精选摘要全文】\n" + str(extra["full_summary"])[:2200])
 
     elif column_key == "sidehustle":
+        full_summary = str(extra.get("full_summary") or "").strip()
+        is_podcast = bool(
+            extra.get("is_podcast")
+            or "xiaoyuzhoufm.com/episode/" in entry.url
+            or "startupsfortherestofus.com/episodes/" in entry.url
+        )
         if "youtube.com/watch" in entry.url:
             yt_text, length_sec = fetch_youtube_digest(entry.url, max_chars=5200)
             if yt_text:
                 chunks.append(yt_text)
+        elif is_podcast:
+            dur = str(extra.get("duration") or "").strip()
+            if dur:
+                chunks.append(f"播客时长：{dur}")
+            if full_summary:
+                chunks.append("【播客 Show Notes 与章节详情】\n" + full_summary[:6000])
+            # Only fetch webpage if RSS show notes are thin and URL is not Xiaoyuzhou SPA shell.
+            if len(full_summary) < 1200 and "xiaoyuzhoufm.com" not in entry.url:
+                page_text = fetch_webpage_digest(entry.url, max_chars=5000)
+                if page_text:
+                    chunks.append("【节目网页正文摘录】\n" + page_text)
         else:
-            page_text = fetch_webpage_digest(entry.url, max_chars=5000)
+            page_text = fetch_webpage_digest(entry.url, max_chars=5800)
             if page_text:
                 chunks.append("【原文正文摘录】\n" + page_text)
+            if full_summary and len(full_summary) >= 400 and (not page_text or len(full_summary) > len(page_text)):
+                chunks.append("【RSS 正文全文】\n" + full_summary[:6000])
 
     if not chunks:
-        return entry.summary[:2200]
-    combined = entry.summary[:800] + "\n\n" + "\n\n".join(chunks)
-    return _clean_whitespace(combined, 6200)
+        return (str(extra.get("full_summary") or "") or entry.summary)[:6000]
+    if extra.get("full_summary") and any("Show Notes" in c or "RSS 正文全文" in c for c in chunks):
+        combined = "\n\n".join(chunks)
+    else:
+        combined = entry.summary[:800] + "\n\n" + "\n\n".join(chunks)
+    return _clean_whitespace(combined, 6800)

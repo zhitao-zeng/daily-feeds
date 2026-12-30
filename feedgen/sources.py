@@ -98,12 +98,19 @@ SIDEHUSTLE_YOUTUBE_FEEDS = [
     ("YT · 硅谷101", "https://www.youtube.com/feeds/videos.xml?channel_id=UCKV2yWPB3wn0RTZh3cTD8YA"),
     ("YT · Tinyfool的胡说八道", "https://www.youtube.com/feeds/videos.xml?channel_id=UCdhngtoCb1xRmJQqkS5DpfA"),
     ("YT · 盈夏AI轻创业", "https://www.youtube.com/feeds/videos.xml?channel_id=UC9y_dhqHFtMYQx8jfZqZCvA"),
+    ("YT · Axton Liu", "https://www.youtube.com/feeds/videos.xml?channel_id=UCBj9S8TBRlCU4QnhTEOdWZQ"),
 ]
 
 # Verified podcasts, newsletters, news RSS, and blogs for Column 3.
 SIDEHUSTLE_RSS_FEEDS = [
     ("Lenny's Newsletter", "https://www.lennysnewsletter.com/feed"),
     ("My First Million Podcast", "https://feeds.megaphone.fm/HS2300184645"),
+    ("Startups For the Rest of Us", "https://feeds.castos.com/mqv6"),
+    # Xiaoyuzhou official feed.xyzfm.space enforces an IP ACL; public rsshub.bestblogs.dev mirrors return full show notes + official episode links.
+    ("硬地骇客", "https://rsshub.bestblogs.dev/xiaoyuzhou/podcast/640ee2438be5d40013fe4a87"),
+    ("42章经", "https://rsshub.bestblogs.dev/xiaoyuzhou/podcast/648b0b641c48983391a63f98"),
+    ("张小珺Jùn｜商业访谈录", "https://rsshub.bestblogs.dev/xiaoyuzhou/podcast/626b46ea9cbbf0451cf5a962"),
+    ("宝玉博客 (baoyu.io)", "https://baoyu.io/feed.xml"),
     ("少数派 sspai", "https://sspai.com/feed"),
     ("阮一峰的网络日志", "https://www.ruanyifeng.com/blog/atom.xml"),
     (

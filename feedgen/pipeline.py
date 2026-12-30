@@ -45,6 +45,7 @@ def run_pipeline(
     state_dir: Path = STATE_DIR,
     llm: PhanthyLLMClient | None = None,
     fetchers: dict[str, Any] | None = None,
+    columns: list[str] | None = None,
     now: datetime | None = None,
     dry_run: bool = False,
 ) -> dict[str, Any]:
@@ -71,9 +72,13 @@ def run_pipeline(
         "total_new": 0,
     }
 
+    active_col_set = {c.strip() for c in columns if c.strip()} if columns else None
     all_new_cards: list[dict[str, Any]] = []
     for col in COLUMNS:
         key = col["key"]
+        if active_col_set is not None and key not in active_col_set:
+            logger.info("Skipping column %s (not in --columns).", key)
+            continue
         logger.info("Fetching column %s (%s)...", key, col["full_title"])
         col_report: dict[str, Any] = {
             "candidates": 0,
@@ -177,6 +182,7 @@ def main(argv: list[str] | None = None) -> int:
     parser = argparse.ArgumentParser(description="Generate curated daily RSS feeds.")
     parser.add_argument("--run-once", action="store_true", help="Execute one full curation cycle.")
     parser.add_argument("--dry-run", action="store_true", help="Run without modifying docs/ or state/.")
+    parser.add_argument("--columns", default="", help="Optional comma-separated column keys to run incrementally.")
     parser.add_argument("--check-privacy", action="store_true", help="Only run privacy guard on docs/.")
     args = parser.parse_args(argv)
 
@@ -190,7 +196,8 @@ def main(argv: list[str] | None = None) -> int:
         parser.print_help()
         return 2
 
-    run_pipeline(dry_run=args.dry_run)
+    selected_cols = [c.strip() for c in args.columns.split(",") if c.strip()] or None
+    run_pipeline(columns=selected_cols, dry_run=args.dry_run)
     return 0
 
 

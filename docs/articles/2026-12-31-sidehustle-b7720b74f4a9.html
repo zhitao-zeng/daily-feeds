@@ -1,0 +1,208 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8"/>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>王慧文说美国 SaaS 会像中国 SaaS 不值钱，沈爱翔偏说 AI 时代 SaaS 更值钱 · 《AI 副业与实战访谈》</title>
+  <meta name="description" content="中国 SaaS 十年极热极冷，王慧文一句「美国 SaaS 会像中国 SaaS 这么不值钱」点破估值幻觉；订单来了创始人沈爱翔的反共识是 AI 时代 SaaS 反而更值钱。真需求不在 ARR 估值表，而在酒店订单这种线下重交付的切口。"/>
+  <style>
+    :root {
+      --bg: #f6f7f9;
+      --card: #ffffff;
+      --text: #111827;
+      --muted: #6b7280;
+      --border: #e5e7eb;
+      --pill-bg: #eef2f7;
+      --primary: #111827;
+      --primary-text: #ffffff;
+      --code-bg: #f3f4f6;
+      --callout-bg: #f1f5f9;
+      --shadow: 0 1px 3px rgba(15, 23, 42, 0.05);
+    }
+    @media (prefers-color-scheme: dark) {
+      :root {
+        --bg: #0b0e14;
+        --card: #131823;
+        --text: #e5e7eb;
+        --muted: #9ca3af;
+        --border: #252c3b;
+        --pill-bg: #1f2735;
+        --primary: #e5e7eb;
+        --primary-text: #0b0e14;
+        --code-bg: #0f141d;
+        --callout-bg: #1a2232;
+        --shadow: 0 1px 4px rgba(0, 0, 0, 0.35);
+      }
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      font-family: -apple-system, BlinkMacSystemFont, "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", "Noto Sans CJK SC", sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      line-height: 1.75;
+      -webkit-font-smoothing: antialiased;
+    }
+    a { color: inherit; }
+    .badge {
+      display: inline-block;
+      padding: 2px 9px;
+      border-radius: 5px;
+      font-size: 12px;
+      font-weight: 600;
+      line-height: 1.45;
+    }
+    .badge-col { color: #ffffff; }
+    .badge-tag { border: 1px solid currentColor; background: transparent; }
+    .badge-score { background: var(--pill-bg); color: var(--text); }
+    .meta-issue { font-size: 12.5px; color: var(--muted); }
+    .art-wrap {
+      max-width: 740px;
+      margin: 0 auto;
+      padding: 28px 20px 64px;
+    }
+    .top-nav {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      margin-bottom: 24px;
+      font-size: 13.5px;
+      color: var(--muted);
+    }
+    .top-nav a {
+      text-decoration: none;
+      font-weight: 600;
+    }
+    .top-nav a:hover { color: var(--text); text-decoration: underline; }
+    .article-card {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-top: 4px solid #059669;
+      border-radius: 14px;
+      padding: clamp(22px, 4vw, 38px);
+      box-shadow: var(--shadow);
+    }
+    .meta-row {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 8px;
+      margin-bottom: 14px;
+    }
+    h1 {
+      margin: 0 0 10px 0;
+      font-size: clamp(22px, 3.6vw, 29px);
+      line-height: 1.32;
+      letter-spacing: -0.015em;
+    }
+    .orig-title {
+      margin: 0 0 10px 0;
+      font-size: 13px;
+      color: var(--muted);
+    }
+    .byline {
+      margin: 0 0 22px 0;
+      font-size: 13px;
+      color: var(--muted);
+      padding-bottom: 16px;
+      border-bottom: 1px solid var(--border);
+    }
+    .tldr {
+      background: var(--callout-bg);
+      border-left: 4px solid #059669;
+      border-radius: 0 8px 8px 0;
+      padding: 14px 16px;
+      margin: 0 0 24px 0;
+      font-size: 15px;
+    }
+    .tldr strong {
+      display: block;
+      font-size: 12.5px;
+      color: #059669;
+      margin-bottom: 4px;
+      letter-spacing: 0.02em;
+    }
+    .tldr p { margin: 0; }
+    .art-sec { margin: 22px 0; }
+    .art-sec h2 {
+      margin: 0 0 10px 0;
+      font-size: 17px;
+      color: #059669;
+      line-height: 1.35;
+    }
+    .art-sec p {
+      margin: 0 0 12px 0;
+      font-size: 15.5px;
+    }
+    .art-sec ul {
+      margin: 6px 0 12px 0;
+      padding-left: 22px;
+      font-size: 15.5px;
+    }
+    .art-sec li { margin-bottom: 7px; }
+    .art-takeaways {
+      background: var(--callout-bg);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 14px 18px 6px;
+    }
+    .art-foot {
+      margin-top: 28px;
+      padding-top: 18px;
+      border-top: 1px solid var(--border);
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      font-size: 13.5px;
+    }
+    .btn-link {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 8px 14px;
+      border-radius: 8px;
+      border: 1px solid var(--border);
+      background: var(--bg);
+      text-decoration: none;
+      font-weight: 600;
+      font-size: 13px;
+    }
+    .btn-link:hover { border-color: var(--muted); }
+    .btn-rss {
+      background: #059669;
+      color: #ffffff;
+      border-color: #059669;
+    }
+  </style>
+</head>
+<body>
+  <div class="art-wrap">
+    <nav class="top-nav">
+      <a href="../">← 返回首页</a>
+      <a href="../issues/2026-12-31.html">本期合集 #001（2026-12-31）</a>
+    </nav>
+    <article class="article-card">
+      <div class="meta-row">
+        <span class="badge badge-col" style="background:#059669">AI 副业与实战访谈</span>
+        <span class="badge badge-tag" style="border-color:#059669;color:#059669">人物访谈</span>
+        <span class="badge badge-score">88/100</span>
+        <span class="meta-issue">#001</span>
+      </div>
+      <h1>王慧文说美国 SaaS 会像中国 SaaS 不值钱，沈爱翔偏说 AI 时代 SaaS 更值钱</h1>
+      <p class="orig-title">原标题：那些年的 SaaS 创业者，今天怎么样了？ | 对谈订单来了创始人爱翔</p>
+      <p class="byline">42章经 · 2026-12-12 21:00 CST</p>
+      <div class="tldr"><strong>核心结论</strong><p>中国 SaaS 十年极热极冷，王慧文一句「美国 SaaS 会像中国 SaaS 这么不值钱」点破估值幻觉；订单来了创始人沈爱翔的反共识是 AI 时代 SaaS 反而更值钱。真需求不在 ARR 估值表，而在酒店订单这种线下重交付的切口。</p></div>
+      <section class="art-sec"><h2>真问题还是伪需求</h2><p style="margin:0 0 12px 0;">过去十年中国 SaaS 极热极冷，王慧文那句「我们曾经以为中国 SaaS 会像美国 SaaS 那么值钱，现在看美国 SaaS 会像中国 SaaS 这么不值钱」直接戳破估值幻觉。42章经曲凯对谈订单来了创始人沈爱翔，问的不是「AI 能不能做 SaaS」，而是「中国 SaaS 到底卡在哪」。伪需求是投资人盯着 ARR 和二级市场估值，真需求是酒店行业要的是能落地的订单交付——订单来了 2016 年做酒店 SaaS，靠的是线下生意的实打实交付，不是 PPT 里的增长曲线。</p></section><section class="art-sec"><h2>商业逻辑、实操流程与 AI 工具链</h2><p style="margin:0 0 12px 0;">沈爱翔的转型路径是「传统 SaaS + AI」，但播客点出三个现实难题：AI 产品按 token、订阅还是按结果收费？Agent 虽强，还缺一个东西（未点名，但指向可靠性与闭环）。订单来了的做法是把 AI 嵌入既有酒店订单流程，而不是重做。工具链细节未披露，但方向明确：不追 AI Coding 替代，做 AI 做不了的事——需要线下信任、合同、对账的环节。</p></section><section class="art-sec"><h2>起量渠道与变现账本</h2><p style="margin:0 0 12px 0;">中国 SaaS 没做起来的原因、三种结局、融资越少的公司越轻松，是这期播客的核心账本。未披露具体 ARR 或客户数，如实点明：没有私榜数据，只有逻辑。中国特色的 SaaS 赚钱模式是「服务换续费」，不是美国式的纯订阅。起量靠行业口碑和线下交付，不是投放。</p></section><section class="art-sec"><h2>反常识教训与可复制动作</h2><p style="margin:0 0 12px 0;">反常识一：市场最热时不受投资人待见，反而逃过一劫；反常识二：融资越少越轻松。可复制动作：选一个线下重、信任重的细分切口（如酒店订单），把 AI 当增效工具而非卖点，收费按结果而非 token。未来两年所有 SaaS 都必须 AI 化，不 AI 化就是等死。</p></section>
+      <section class="art-sec art-takeaways"><h2>可直接带走的要点</h2><ul><li>王慧文的估值判断比任何融资新闻都准：SaaS 的值钱与否取决于交付能力，不是 ARR 数字。</li><li>订单来了 2016 年做酒店 SaaS 的启示：线下重交付的切口，AI 只能增效不能替代。</li><li>收费按结果而非 token，是 AI 时代 SaaS 最可能被验证的变现模式。</li></ul></section>
+      <div class="art-foot">
+        <a class="btn-link" href="https://www.xiaoyuzhoufm.com/episode/6b1aae398b841ef58e5ea55a" target="_blank" rel="noopener noreferrer">查看原始来源 ↗</a>
+        <a class="btn-link btn-rss" href="../feed-sidehustle.xml">订阅本栏 RSS</a>
+      </div>
+    </article>
+  </div>
+</body>
+</html>
