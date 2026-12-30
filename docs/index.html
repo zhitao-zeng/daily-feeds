@@ -1,0 +1,653 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8"/>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>每日精选 RSS · Zhitao</title>
+  <meta name="description" content="零噪音、高信噪比的个人三栏每日精选：Kaggle 观察、RSI 实战专栏、AI 副业与实战访谈。"/>
+  <link rel="alternate" type="application/rss+xml" title="每日精选 RSS · Zhitao（总订阅）" href="https://zhitao-zeng.github.io/daily-feeds/feed.xml"/>
+  <link rel="alternate" type="application/rss+xml" title="《Kaggle 观察》" href="https://zhitao-zeng.github.io/daily-feeds/feed-kaggle.xml"/>
+  <link rel="alternate" type="application/rss+xml" title="《RSI 实战专栏》" href="https://zhitao-zeng.github.io/daily-feeds/feed-rsi.xml"/>
+  <link rel="alternate" type="application/rss+xml" title="《AI 副业与实战访谈》" href="https://zhitao-zeng.github.io/daily-feeds/feed-sidehustle.xml"/>
+  <style>
+    :root {
+      --bg: #f6f7f9;
+      --card: #ffffff;
+      --text: #111827;
+      --muted: #6b7280;
+      --border: #e5e7eb;
+      --pill-bg: #eef2f7;
+      --primary: #111827;
+      --primary-text: #ffffff;
+      --code-bg: #f3f4f6;
+      --shadow: 0 1px 3px rgba(15, 23, 42, 0.05);
+    }
+    @media (prefers-color-scheme: dark) {
+      :root {
+        --bg: #0b0e14;
+        --card: #131823;
+        --text: #e5e7eb;
+        --muted: #9ca3af;
+        --border: #252c3b;
+        --pill-bg: #1f2735;
+        --primary: #e5e7eb;
+        --primary-text: #0b0e14;
+        --code-bg: #0f141d;
+        --shadow: 0 1px 4px rgba(0, 0, 0, 0.35);
+      }
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      font-family: -apple-system, BlinkMacSystemFont, "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", "Noto Sans CJK SC", sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      line-height: 1.65;
+      -webkit-font-smoothing: antialiased;
+    }
+    .wrap {
+      max-width: 980px;
+      margin: 0 auto;
+      padding: 36px 20px 64px;
+    }
+    header {
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+      margin-bottom: 28px;
+    }
+    .eyebrow {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      font-size: 13px;
+      color: var(--muted);
+    }
+    .dot {
+      width: 8px;
+      height: 8px;
+      border-radius: 999px;
+      background: #10b981;
+      display: inline-block;
+    }
+    h1 {
+      margin: 0;
+      font-size: clamp(26px, 4vw, 34px);
+      letter-spacing: -0.02em;
+      line-height: 1.25;
+    }
+    .subtitle {
+      margin: 0;
+      color: var(--muted);
+      font-size: 15px;
+      max-width: 68ch;
+    }
+    .top-actions {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+      margin-top: 6px;
+    }
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      padding: 9px 14px;
+      border-radius: 8px;
+      border: 1px solid var(--border);
+      background: var(--card);
+      color: var(--text);
+      font-size: 13px;
+      font-weight: 600;
+      cursor: pointer;
+      text-decoration: none;
+      transition: transform 0.12s ease, opacity 0.15s ease, border-color 0.15s ease;
+    }
+    .btn:hover { border-color: var(--muted); opacity: 0.92; }
+    .btn:active { transform: translateY(1px); }
+    .btn-primary {
+      background: var(--primary);
+      color: var(--primary-text);
+      border-color: var(--primary);
+    }
+    .sub-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(275px, 1fr));
+      gap: 14px;
+      margin-bottom: 34px;
+    }
+    .sub-card {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-top: 3px solid var(--accent);
+      border-radius: 12px;
+      padding: 16px;
+      box-shadow: var(--shadow);
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+    .sub-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+    }
+    .sub-head h2 {
+      margin: 0;
+      font-size: 16px;
+    }
+    .count-pill {
+      font-size: 12px;
+      color: var(--muted);
+      background: var(--pill-bg);
+      padding: 2px 8px;
+      border-radius: 999px;
+      white-space: nowrap;
+    }
+    .sub-desc {
+      margin: 0;
+      font-size: 13px;
+      color: var(--muted);
+      flex: 1;
+    }
+    .sub-actions {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+    .feed-url {
+      flex: 1;
+      min-width: 0;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+      font-size: 11px;
+      padding: 6px 8px;
+      border-radius: 6px;
+      background: var(--code-bg);
+      color: var(--muted);
+      font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+    }
+    .btn-copy {
+      padding: 6px 10px;
+      font-size: 12px;
+      white-space: nowrap;
+    }
+    .section-bar {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      margin-bottom: 16px;
+    }
+    .section-bar h2 {
+      margin: 0;
+      font-size: 19px;
+    }
+    .filters {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+    }
+    .filter-btn {
+      border: 1px solid var(--border);
+      background: var(--card);
+      color: var(--muted);
+      border-radius: 999px;
+      padding: 5px 12px;
+      font-size: 12px;
+      font-weight: 600;
+      cursor: pointer;
+    }
+    .filter-btn.active {
+      background: var(--primary);
+      color: var(--primary-text);
+      border-color: var(--primary);
+    }
+    .items-list {
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+    }
+    .item-card {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 18px 20px;
+      box-shadow: var(--shadow);
+    }
+    .item-meta {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 6px;
+      margin-bottom: 8px;
+    }
+    .badge {
+      display: inline-block;
+      padding: 2px 8px;
+      border-radius: 4px;
+      font-size: 11.5px;
+      font-weight: 600;
+      line-height: 1.4;
+    }
+    .badge-col { color: #ffffff; }
+    .badge-tag { border: 1px solid currentColor; background: transparent; }
+    .badge-score { background: var(--pill-bg); color: var(--text); }
+    .meta-issue { font-size: 12px; color: var(--muted); margin-left: 2px; }
+    .item-card h3 {
+      margin: 0 0 10px 0;
+      font-size: 17px;
+      line-height: 1.4;
+    }
+    .item-card h3 a {
+      color: var(--text);
+      text-decoration: none;
+    }
+    .item-card h3 a:hover { text-decoration: underline; }
+    .item-body {
+      display: flex;
+      flex-direction: column;
+      gap: 7px;
+      font-size: 14px;
+    }
+    .sec-label { font-weight: 600; }
+    .item-foot {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      margin-top: 12px;
+      padding-top: 10px;
+      border-top: 1px solid var(--border);
+      font-size: 12px;
+      color: var(--muted);
+    }
+    .item-foot a {
+      color: var(--text);
+      text-decoration: none;
+      font-weight: 600;
+    }
+    .item-foot a:hover { text-decoration: underline; }
+    .empty-state {
+      padding: 28px;
+      text-align: center;
+      background: var(--card);
+      border: 1px dashed var(--border);
+      border-radius: 12px;
+      color: var(--muted);
+      font-size: 14px;
+    }
+    footer {
+      margin-top: 40px;
+      padding-top: 18px;
+      border-top: 1px solid var(--border);
+      font-size: 12px;
+      color: var(--muted);
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      gap: 8px;
+    }
+    .toast {
+      position: fixed;
+      bottom: 24px;
+      left: 50%;
+      transform: translateX(-50%);
+      background: var(--primary);
+      color: var(--primary-text);
+      padding: 8px 16px;
+      border-radius: 999px;
+      font-size: 13px;
+      font-weight: 600;
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 0.2s ease;
+    }
+    .toast.show { opacity: 1; }
+  </style>
+</head>
+<body>
+  <div class="wrap">
+    <header>
+      <div class="eyebrow">
+        <span class="dot"></span>
+        <span>每日 08:00 CST 自动更新 · 最新期数：#001（2026-12-31） · 更新于 2026-12-31 01:33 CST</span>
+      </div>
+      <h1>每日精选 RSS · Zhitao</h1>
+      <p class="subtitle">零噪音、高信噪比的个人三栏每日精选：Kaggle 观察、RSI 实战专栏、AI 副业与实战访谈。 质量门槛 ≥ 80 分，每栏每日最多 5 条；没有够格条目就留空，绝不注水。所有来源均为公开信息，可直接订阅到 iOS / macOS NetNewsWire。</p>
+      <div class="top-actions">
+        <button type="button" class="btn btn-primary btn-copy" data-copy="https://zhitao-zeng.github.io/daily-feeds/feed.xml">复制总订阅 feed.xml</button>
+        <a class="btn" href="https://zhitao-zeng.github.io/daily-feeds/subscriptions.opml" download="subscriptions.opml">下载 OPML 一键导入</a>
+        <a class="btn" href="https://github.com/zhitao-zeng/daily-feeds" target="_blank" rel="noopener noreferrer">GitHub 源码 ↗</a>
+      </div>
+    </header>
+
+    <section class="sub-grid" aria-label="分栏订阅">
+      <div class="sub-card" style="--accent:#2563eb">
+          <div class="sub-head">
+            <h2>《Kaggle 观察》</h2>
+            <span class="count-pill">4 条精选</span>
+          </div>
+          <p class="sub-desc">跟踪公开竞赛动态、高赞方案、前沿榜首与值得自动化研究跟进的信号。</p>
+          <div class="sub-actions">
+            <code class="feed-url">https://zhitao-zeng.github.io/daily-feeds/feed-kaggle.xml</code>
+            <button type="button" class="btn btn-copy" data-copy="https://zhitao-zeng.github.io/daily-feeds/feed-kaggle.xml">复制 RSS</button>
+          </div>
+        </div><div class="sub-card" style="--accent:#7c3aed">
+          <div class="sub-head">
+            <h2>《RSI 实战专栏》</h2>
+            <span class="count-pill">5 条精选</span>
+          </div>
+          <p class="sub-desc">聚焦递归自进化（RSI）、Agent Harness、自主研究与验证器机制。</p>
+          <div class="sub-actions">
+            <code class="feed-url">https://zhitao-zeng.github.io/daily-feeds/feed-rsi.xml</code>
+            <button type="button" class="btn btn-copy" data-copy="https://zhitao-zeng.github.io/daily-feeds/feed-rsi.xml">复制 RSS</button>
+          </div>
+        </div><div class="sub-card" style="--accent:#059669">
+          <div class="sub-head">
+            <h2>《AI 副业与实战访谈》</h2>
+            <span class="count-pill">5 条精选</span>
+          </div>
+          <p class="sub-desc">拒绝割韭菜与空洞估值表，只保留真实选品、AI 工具链、起量与变现复盘。</p>
+          <div class="sub-actions">
+            <code class="feed-url">https://zhitao-zeng.github.io/daily-feeds/feed-sidehustle.xml</code>
+            <button type="button" class="btn btn-copy" data-copy="https://zhitao-zeng.github.io/daily-feeds/feed-sidehustle.xml">复制 RSS</button>
+          </div>
+        </div>
+    </section>
+
+    <section aria-label="最新精选预览">
+      <div class="section-bar">
+        <h2>最新精选预览（当前存档 14 条）</h2>
+        <div class="filters" role="tablist">
+          <button type="button" class="filter-btn active" data-filter="all">全部</button>
+          <button type="button" class="filter-btn" data-filter="kaggle">Kaggle 观察</button>
+          <button type="button" class="filter-btn" data-filter="rsi">RSI 实战专栏</button>
+          <button type="button" class="filter-btn" data-filter="sidehustle">AI 副业与实战访谈</button>
+        </div>
+      </div>
+      <div class="items-list" id="items-list">
+        <article class="item-card" data-col="kaggle">
+          <div class="item-meta">
+            <span class="badge badge-col" style="background:#2563eb">Kaggle 观察</span>
+            <span class="badge badge-tag" style="border-color:#2563eb;color:#2563eb">新赛速评</span>
+            <span class="badge badge-score">88/100</span>
+            <span class="meta-issue">#001</span>
+          </div>
+          <h3><a href="https://www.kaggle.com/competitions/santa-2026/leaderboard" target="_blank" rel="noopener noreferrer">Santa 2026 公开榜：The Elf Calculator 前五解析</a></h3>
+          <div class="item-body">
+            <div class="sec"><span class="sec-label" style="color:#2563eb">发生了什么：</span>Santa 2026 - The Elf Calculator（奖金 5 万美元，8235 队，截止 2027-01-28）公开榜 Top 5 由 Cong Lu(118087)、Isaiah@Tufa Labs(118088)、Yash 等四人组(119115)、wata(119117)、67(119136) 占据，多数为 2026-12-29 提交。</div><div class="sec"><span class="sec-label" style="color:#2563eb">核心思路或坑点：</span>Top 5 分数密集（118087-119136），差距极小，公开榜领先不代表私有榜优势；注意截止日期为 2027-01-28，仍有约一个月的冲刺窗口。</div><div class="sec"><span class="sec-label" style="color:#2563eb">跟进建议：</span>关注榜首方案的公开解读与私有榜变化，若目标冲榜需尽早验证方案稳定性，避免截止前最后时刻的提交风险。</div>
+          </div>
+          <div class="item-foot">
+            <span>Kaggle LB · santa-2026 · 2026-12-31 01:34 CST</span>
+            <a href="https://www.kaggle.com/competitions/santa-2026/leaderboard" target="_blank" rel="noopener noreferrer">原文 ↗</a>
+          </div>
+        </article>
+<article class="item-card" data-col="kaggle">
+          <div class="item-meta">
+            <span class="badge badge-col" style="background:#2563eb">Kaggle 观察</span>
+            <span class="badge badge-tag" style="border-color:#2563eb;color:#2563eb">高分方案</span>
+            <span class="badge badge-score">85/100</span>
+            <span class="meta-issue">#001</span>
+          </div>
+          <h3><a href="https://www.kaggle.com/code/martynaplomecka/gga-starter-gemma-4-31b-on-transformers" target="_blank" rel="noopener noreferrer">GGA 新赛：Gemma 4 31B 通用游戏代理入门</a></h3>
+          <div class="item-body">
+            <div class="sec"><span class="sec-label" style="color:#2563eb">发生了什么：</span>Generalist Gaming Agent 竞赛上线，MartynaPlomecka 发布 GGA Starter，基于 Transformers 加载 Gemma 4 31B，835 赞，最近运行于 2026-12-30，CPU 算力。</div><div class="sec"><span class="sec-label" style="color:#2563eb">核心思路或坑点：</span>以 Gemma 4 31B 作为通用游戏代理基线，强调 CPU 可运行的轻量启动方式；注意 31B 模型在 CPU 上的推理速度与显存/内存占用是主要瓶颈。</div><div class="sec"><span class="sec-label" style="color:#2563eb">跟进建议：</span>先跑通 Starter 建立本地基线，再对比官方评测协议；关注竞赛截止日期与后续高分方案对模型蒸馏或量化策略的改进。</div>
+          </div>
+          <div class="item-foot">
+            <span>Kaggle Notebook · generalist-gaming-agent · 2026-12-31 01:34 CST</span>
+            <a href="https://www.kaggle.com/code/martynaplomecka/gga-starter-gemma-4-31b-on-transformers" target="_blank" rel="noopener noreferrer">原文 ↗</a>
+          </div>
+        </article>
+<article class="item-card" data-col="rsi">
+          <div class="item-meta">
+            <span class="badge badge-col" style="background:#7c3aed">RSI 实战专栏</span>
+            <span class="badge badge-tag" style="border-color:#7c3aed;color:#7c3aed">自进化机制</span>
+            <span class="badge badge-score">92/100</span>
+            <span class="meta-issue">#001</span>
+          </div>
+          <h3><a href="https://arxiv.org/abs/2612.46053" target="_blank" rel="noopener noreferrer">Cadence：双节拍有界递归自改进</a></h3>
+          <div class="item-body">
+            <div class="sec"><span class="sec-label" style="color:#7c3aed">一句话核心机制：</span>冻结语言模型通过持久 Harness 执行，动作代码经程序检查完整性后方能进入技能库，形成两 tempo 的有界递归自改进</div><div class="sec"><span class="sec-label" style="color:#7c3aed">改了哪一环：</span>工具/记忆环：技能库作为持久工具记忆，写入前强制程序检查，确保自改进边界明确</div><div class="sec"><span class="sec-label" style="color:#7c3aed">工程借鉴价值：</span>为自改进设定可验证的边界规则，防止模型重写失控，适合高风险场景的受控进化</div>
+          </div>
+          <div class="item-foot">
+            <span>arXiv cs.AI+cs.LG+cs.SE · 2026-12-30 13:00 CST</span>
+            <a href="https://arxiv.org/abs/2612.46053" target="_blank" rel="noopener noreferrer">原文 ↗</a>
+          </div>
+        </article>
+<article class="item-card" data-col="rsi">
+          <div class="item-meta">
+            <span class="badge badge-col" style="background:#7c3aed">RSI 实战专栏</span>
+            <span class="badge badge-tag" style="border-color:#7c3aed;color:#7c3aed">自进化机制</span>
+            <span class="badge badge-score">88/100</span>
+            <span class="meta-issue">#001</span>
+          </div>
+          <h3><a href="https://arxiv.org/abs/2612.45872" target="_blank" rel="noopener noreferrer">CoEMA：在线自适应数据自进化代理</a></h3>
+          <div class="item-body">
+            <div class="sec"><span class="sec-label" style="color:#7c3aed">一句话核心机制：</span>数据代理持续监控分布漂移并在线更新模型，以延迟稀疏反馈机制解决适应策略学习难题</div><div class="sec"><span class="sec-label" style="color:#7c3aed">改了哪一环：</span>记忆环：在线数据记忆持续积累分布漂移信号，驱动模型自适应更新</div><div class="sec"><span class="sec-label" style="color:#7c3aed">工程借鉴价值：</span>为持续模型适应提供可迁移的在线学习范式，适用于数据分布快速变化的生产环境</div>
+          </div>
+          <div class="item-foot">
+            <span>arXiv cs.AI+cs.LG+cs.SE · 2026-12-30 13:00 CST</span>
+            <a href="https://arxiv.org/abs/2612.45872" target="_blank" rel="noopener noreferrer">原文 ↗</a>
+          </div>
+        </article>
+<article class="item-card" data-col="rsi">
+          <div class="item-meta">
+            <span class="badge badge-col" style="background:#7c3aed">RSI 实战专栏</span>
+            <span class="badge badge-tag" style="border-color:#7c3aed;color:#7c3aed">自进化机制</span>
+            <span class="badge badge-score">87/100</span>
+            <span class="meta-issue">#001</span>
+          </div>
+          <h3><a href="https://arxiv.org/abs/2612.45929" target="_blank" rel="noopener noreferrer">小模型权重自编辑：试前向迭代自进化</a></h3>
+          <div class="item-body">
+            <div class="sec"><span class="sec-label" style="color:#7c3aed">核心机制：</span>用短程序直接编辑开放权重模型权重，跳过昂贵训练，实现递归自改进。</div><div class="sec"><span class="sec-label" style="color:#7c3aed">改了哪一环：</span>记忆环节——每轮迭代保留提升分数的编辑结果，形成自进化循环。</div><div class="sec"><span class="sec-label" style="color:#7c3aed">工程借鉴价值：</span>为资源受限场景提供低成本自改进路径，可复用权重编辑范式。</div>
+          </div>
+          <div class="item-foot">
+            <span>arXiv cs.AI+cs.LG+cs.SE · 2026-12-30 13:00 CST</span>
+            <a href="https://arxiv.org/abs/2612.45929" target="_blank" rel="noopener noreferrer">原文 ↗</a>
+          </div>
+        </article>
+<article class="item-card" data-col="rsi">
+          <div class="item-meta">
+            <span class="badge badge-col" style="background:#7c3aed">RSI 实战专栏</span>
+            <span class="badge badge-tag" style="border-color:#7c3aed;color:#7c3aed">裁判与验证</span>
+            <span class="badge badge-score">86/100</span>
+            <span class="meta-issue">#001</span>
+          </div>
+          <h3><a href="https://arxiv.org/abs/2612.46157" target="_blank" rel="noopener noreferrer">VISPO: 验证状态感知的策略优化</a></h3>
+          <div class="item-body">
+            <div class="sec"><span class="sec-label" style="color:#7c3aed">核心机制：</span>训练代理验证器，为多模态推理提供中间验证信号，抑制幻觉传播。</div><div class="sec"><span class="sec-label" style="color:#7c3aed">改了哪一环：</span>裁判验证环节——从稀疏结果监督转向验证状态感知，强化中间推理信号。</div><div class="sec"><span class="sec-label" style="color:#7c3aed">工程借鉴价值：</span>提供可复用的验证器训练范式，提升多模态推理可靠性。</div>
+          </div>
+          <div class="item-foot">
+            <span>arXiv cs.AI+cs.LG+cs.SE · 2026-12-30 13:00 CST</span>
+            <a href="https://arxiv.org/abs/2612.46157" target="_blank" rel="noopener noreferrer">原文 ↗</a>
+          </div>
+        </article>
+<article class="item-card" data-col="rsi">
+          <div class="item-meta">
+            <span class="badge badge-col" style="background:#7c3aed">RSI 实战专栏</span>
+            <span class="badge badge-tag" style="border-color:#7c3aed;color:#7c3aed">裁判与验证</span>
+            <span class="badge badge-score">82/100</span>
+            <span class="meta-issue">#001</span>
+          </div>
+          <h3><a href="https://arxiv.org/abs/2612.45616" target="_blank" rel="noopener noreferrer">离线评估为何挑错闭环智能体</a></h3>
+          <div class="item-body">
+            <div class="sec"><span class="sec-label" style="color:#7c3aed">核心机制：</span>固定历史离线评测只测单步决策，未捕获闭环自读轨迹的分布偏移，导致排名与部署表现脱钩。</div><div class="sec"><span class="sec-label" style="color:#7c3aed">改了哪一环：</span>把“裁判验证”从离线固定历史打分，移到闭环自轨迹回放与分布敏感验证，暴露排名不可靠。</div><div class="sec"><span class="sec-label" style="color:#7c3aed">工程借鉴价值：</span>部署前用自生成轨迹做对抗与闭环校验，避免离线高分在真实循环中翻车；评测应报告闭环一致性而非仅单步准确率。</div>
+          </div>
+          <div class="item-foot">
+            <span>arXiv cs.AI+cs.LG+cs.SE · 2026-12-30 13:00 CST</span>
+            <a href="https://arxiv.org/abs/2612.45616" target="_blank" rel="noopener noreferrer">原文 ↗</a>
+          </div>
+        </article>
+<article class="item-card" data-col="sidehustle">
+          <div class="item-meta">
+            <span class="badge badge-col" style="background:#059669">AI 副业与实战访谈</span>
+            <span class="badge badge-tag" style="border-color:#059669;color:#059669">人物访谈</span>
+            <span class="badge badge-score">85/100</span>
+            <span class="meta-issue">#001</span>
+          </div>
+          <h3><a href="https://www.youtube.com/shorts/EuJ8WNFwaXE" target="_blank" rel="noopener noreferrer">Graphed创始人：把AI营销员工装进Slack</a></h3>
+          <div class="item-body">
+            <div class="sec"><span class="sec-label" style="color:#059669">谁在做 / 做什么：</span>Cody Schneider，Graphed创始人，做可定制的AI营销软件与营销技能目录，主张把营销能力开源化、工具化。</div><div class="sec"><span class="sec-label" style="color:#059669">实操流程与 AI 工具链：</span>直播现场安装Graphed营销技能目录中的工具：UGC广告工作室、广告间谍工具、lead enrichment表格，以及一个常驻Slack的AI营销员工。</div><div class="sec"><span class="sec-label" style="color:#059669">怎么起量与变现（已知数据）：</span>访谈围绕AI UGC广告是否有效、模型与harness快速变化时为何要选灵活工具展开；原文未披露具体收入。</div><div class="sec"><span class="sec-label" style="color:#059669">避坑点与可借用思路：</span>模型层变化快，别把工具链锁死在单一harness上；AI UGC广告先小预算实测再放大。可借鉴：把营销流程做成可插拔技能目录，降低使用门槛。</div>
+          </div>
+          <div class="item-foot">
+            <span>YT · Greg Isenberg · 2026-12-30 11:00 CST</span>
+            <a href="https://www.youtube.com/shorts/EuJ8WNFwaXE" target="_blank" rel="noopener noreferrer">原文 ↗</a>
+          </div>
+        </article>
+<article class="item-card" data-col="sidehustle">
+          <div class="item-meta">
+            <span class="badge badge-col" style="background:#059669">AI 副业与实战访谈</span>
+            <span class="badge badge-tag" style="border-color:#059669;color:#059669">流量与起号</span>
+            <span class="badge badge-score">86/100</span>
+            <span class="meta-issue">#001</span>
+          </div>
+          <h3><a href="https://www.youtube.com/shorts/eX_L63VC_-M" target="_blank" rel="noopener noreferrer">AI 代理跑 Google 广告与营销工具链</a></h3>
+          <div class="item-body">
+            <div class="sec"><span class="sec-label" style="color:#059669">谁在做 / 做什么：</span>Greg Isenberg 访谈 Cody Schneider（Graphed 负责人），演示如何用编码代理把营销“开源化”，自建定制营销软件。</div><div class="sec"><span class="sec-label" style="color:#059669">实操流程与 AI 工具链：</span>现场从 Graphed 营销技能目录安装工具：UGC 广告工作室、广告间谍工具、线索 enrichment 表格、Slack 里的 AI 营销员工。</div><div class="sec"><span class="sec-label" style="color:#059669">怎么起量与变现（已知数据）：</span>原文未披露具体收入/起量数据；仅讨论 AI UGC 广告是否有效及灵活工具重要性。</div><div class="sec"><span class="sec-label" style="color:#059669">避坑点与可借用思路：</span>模型与 harness 变化快，工具要灵活；可借鉴用编码代理搭营销软件、用技能目录快速装工具。</div>
+          </div>
+          <div class="item-foot">
+            <span>YT · Greg Isenberg · 2026-12-30 10:00 CST</span>
+            <a href="https://www.youtube.com/shorts/eX_L63VC_-M" target="_blank" rel="noopener noreferrer">原文 ↗</a>
+          </div>
+        </article>
+<article class="item-card" data-col="sidehustle">
+          <div class="item-meta">
+            <span class="badge badge-col" style="background:#059669">AI 副业与实战访谈</span>
+            <span class="badge badge-tag" style="border-color:#059669;color:#059669">流量与起号</span>
+            <span class="badge badge-score">82/100</span>
+            <span class="meta-issue">#001</span>
+          </div>
+          <h3><a href="https://www.youtube.com/shorts/BPDAzFoqCno" target="_blank" rel="noopener noreferrer">19岁少年Cut AI：UGC视频AI剪辑+TikTok广告月入60万刀</a></h3>
+          <div class="item-body">
+            <div class="sec"><span class="sec-label" style="color:#059669">谁在做 / 做什么：</span>Keoni，19岁，Cut AI创始人，产品用AI帮UGC创作者和TikTok Shop联盟客剪辑视频，是其第一款应用。</div><div class="sec"><span class="sec-label" style="color:#059669">实操流程与 AI 工具链：</span>创作者自发在社媒发布使用Cut AI的视频后，他把这些UGC素材直接投进TikTok广告系统，用AI剪辑批量处理素材。</div><div class="sec"><span class="sec-label" style="color:#059669">怎么起量与变现（已知数据）：</span>零TikTok广告经验，单日广告带来约3.2万美元；Cut AI目前月入约60万美元；单条UGC视频跑出约180万播放。</div><div class="sec"><span class="sec-label" style="color:#059669">避坑点与可借用思路：</span>不必等成为广告专家再投流，先让真实用户内容跑起来；UGC素材+TikTok广告的组合门槛低、可复制，适合AI小工具冷启动。</div>
+          </div>
+          <div class="item-foot">
+            <span>YT · Starter Story · 2026-12-30 06:47 CST</span>
+            <a href="https://www.youtube.com/shorts/BPDAzFoqCno" target="_blank" rel="noopener noreferrer">原文 ↗</a>
+          </div>
+        </article>
+<article class="item-card" data-col="sidehustle">
+          <div class="item-meta">
+            <span class="badge badge-col" style="background:#059669">AI 副业与实战访谈</span>
+            <span class="badge badge-tag" style="border-color:#059669;color:#059669">AI 副业实操</span>
+            <span class="badge badge-score">88/100</span>
+            <span class="meta-issue">#001</span>
+          </div>
+          <h3><a href="https://www.youtube.com/watch?v=yU0G8m9onSU" target="_blank" rel="noopener noreferrer">小红书不露脸AI副业4赛道拆解</a></h3>
+          <div class="item-body">
+            <div class="sec"><span class="sec-label" style="color:#059669">谁在做 / 做什么：</span>UP主盈夏（频道「盈夏AI轻创业」）拆解4个2027年值得研究的小红书不露脸AI赛道：健康知识图文、儿童英语启蒙动画、生活小妙招图文等，主打普通人零专业门槛低成本入局。</div><div class="sec"><span class="sec-label" style="color:#059669">实操流程与 AI 工具链：</span>用ChatGPT分析爆款笔记、生成原创选题与整套图文，并把流程封装成Skill重复调用；儿童英语动画方向用ChatGPT生成故事、3D卡通角色与分镜提示词，可灵制作动画，剪映加中英双语字幕。</div><div class="sec"><span class="sec-label" style="color:#059669">怎么起量与变现（已知数据）：</span>案例数据：健康知识图文账号积累16万粉丝、单条广告报价上万；生活小妙招账号涨粉8.8万；儿童英语启蒙动画账号带货并出售数字产品累计卖出2万多元。</div><div class="sec"><span class="sec-label" style="color:#059669">避坑点与可借用思路：</span>核心差异不在「有没有AI」，而在能否拆解爆款逻辑——有人每天批量发几十篇却没人看。可借鉴点：把成熟流程封装成Skill实现复用，用数字产品+带货双路径变现，不露脸不依赖摄影团队。</div>
+          </div>
+          <div class="item-foot">
+            <span>YT · 盈夏AI轻创业 · 2026-12-29 15:53 CST</span>
+            <a href="https://www.youtube.com/watch?v=yU0G8m9onSU" target="_blank" rel="noopener noreferrer">原文 ↗</a>
+          </div>
+        </article>
+<article class="item-card" data-col="sidehustle">
+          <div class="item-meta">
+            <span class="badge badge-col" style="background:#059669">AI 副业与实战访谈</span>
+            <span class="badge badge-tag" style="border-color:#059669;color:#059669">人物访谈</span>
+            <span class="badge badge-score">80/100</span>
+            <span class="meta-issue">#001</span>
+          </div>
+          <h3><a href="https://news.google.com/rss/articles/CBMiugNBVV95cUxOQUVzelBWWEUtTTVKYk1JY0l4WE9OSEdHQU0tZzR5YWdHa1dUUE5laXRYN05ZZXBHUzdlNXhwUFJRNkdXdUlaaEJ0cVlqRzdqRDlIbVVJbl9MVURnVmxCOHVncXlqTjJ6cUxDTUtRbVR2ZUtta2phTDIzS1F0clRwZHZlRDdSNURYa2FTNFMzYUQ2bUdzTzJMSmtMVW5lSy1qQlVhVl9lY1ZYRUl5Q3hxMTh6THV4UUVFMDdyT09ySlhSX2pfV3FzaHpMeFcyWnlfOGpMY2UzSzE0dXBZRE1FX01YT1pTMG5YY01Lam5wcllwUUoxY3VwZFNkMTJWU2ktV1lVMXA2X0VMNFNYY2tHeGlRZ0lPM0xhd2FldS1wQVc2MF9pX1U3M3Q4ME96dmNPYm9LOHZNZXEtX3RQTjlkbmNLZ3BlZHlCajVhWHo5R1FzX2c3c3VBdXVTbUpuYjZldWhsZ0lLUW5YN2pKWFdYcXE0N0U2Nmw4UVpsZDZRVmMzeXRwU2FzTTQ1ODlEYkw2Q3BXU2xqd2t1VUZuZVcwcnpDM3pyb2NjbE1zanFJSGJZNV9aUjl0aHpB?oc=5" target="_blank" rel="noopener noreferrer">抖音AI萌宠影片兼职月入10万</a></h3>
+          <div class="item-body">
+            <div class="sec"><span class="sec-label" style="color:#059669">谁在做 / 做什么：</span>香港01报道的一名女性兼职创作者，通过制作AI萌宠影片在抖音平台运营，几乎无技术门槛。</div><div class="sec"><span class="sec-label" style="color:#059669">实操流程与 AI 工具链：</span>原文仅披露「每天仅花数小时」，未展开具体AI工具链与制作流程细节。</div><div class="sec"><span class="sec-label" style="color:#059669">怎么起量与变现（已知数据）：</span>据称月入10万元，每天投入数小时。</div><div class="sec"><span class="sec-label" style="color:#059669">避坑点与可借用思路：</span>原文信息有限，未披露选题策略、起量方法与成本结构；此类「月入10万」个案宣传需警惕幸存者偏差，建议将其作为赛道方向参考而非收入承诺。</div>
+          </div>
+          <div class="item-foot">
+            <span>Google News · 抖音AI副业 · 2026-12-20 16:00 CST</span>
+            <a href="https://news.google.com/rss/articles/CBMiugNBVV95cUxOQUVzelBWWEUtTTVKYk1JY0l4WE9OSEdHQU0tZzR5YWdHa1dUUE5laXRYN05ZZXBHUzdlNXhwUFJRNkdXdUlaaEJ0cVlqRzdqRDlIbVVJbl9MVURnVmxCOHVncXlqTjJ6cUxDTUtRbVR2ZUtta2phTDIzS1F0clRwZHZlRDdSNURYa2FTNFMzYUQ2bUdzTzJMSmtMVW5lSy1qQlVhVl9lY1ZYRUl5Q3hxMTh6THV4UUVFMDdyT09ySlhSX2pfV3FzaHpMeFcyWnlfOGpMY2UzSzE0dXBZRE1FX01YT1pTMG5YY01Lam5wcllwUUoxY3VwZFNkMTJWU2ktV1lVMXA2X0VMNFNYY2tHeGlRZ0lPM0xhd2FldS1wQVc2MF9pX1U3M3Q4ME96dmNPYm9LOHZNZXEtX3RQTjlkbmNLZ3BlZHlCajVhWHo5R1FzX2c3c3VBdXVTbUpuYjZldWhsZ0lLUW5YN2pKWFdYcXE0N0U2Nmw4UVpsZDZRVmMzeXRwU2FzTTQ1ODlEYkw2Q3BXU2xqd2t1VUZuZVcwcnpDM3pyb2NjbE1zanFJSGJZNV9aUjl0aHpB?oc=5" target="_blank" rel="noopener noreferrer">原文 ↗</a>
+          </div>
+        </article>
+<article class="item-card" data-col="kaggle">
+          <div class="item-meta">
+            <span class="badge badge-col" style="background:#2563eb">Kaggle 观察</span>
+            <span class="badge badge-tag" style="border-color:#2563eb;color:#2563eb">新赛速评</span>
+            <span class="badge badge-score">90/100</span>
+            <span class="meta-issue">#001</span>
+          </div>
+          <h3><a href="https://www.kaggle.com/competitions/physical-engineerings-last-exam" target="_blank" rel="noopener noreferrer">Google 物理工程终极考试：Agent Harness 竞赛上线</a></h3>
+          <div class="item-body">
+            <div class="sec"><span class="sec-label" style="color:#2563eb">发生了什么：</span>Google 于 2026-11-09 上线 Featured 竞赛 physical-engineerings-last-exam，奖金 40 万美元，已有 646 队报名，截止日期 2027-01-05；要求构建自主 agent harness 解决真实世界的结构、土木、电气与机械任务。</div><div class="sec"><span class="sec-label" style="color:#2563eb">核心思路或坑点：</span>本题考察的是 agent harness 编排与工具调用能力，而非传统建模；注意区分上线日期（2026-11-09）与截止日期（2027-01-05），前期重点是吃透官方评测协议与任务接口。</div><div class="sec"><span class="sec-label" style="color:#2563eb">跟进建议：</span>优先研读官方 baseline 与 agent 评测规范，跟踪截止前榜首方案动态，评估是否值得组队投入。</div>
+          </div>
+          <div class="item-foot">
+            <span>Kaggle Comp · physical-engineerings-last-exam · 2026-11-09 08:00 CST</span>
+            <a href="https://www.kaggle.com/competitions/physical-engineerings-last-exam" target="_blank" rel="noopener noreferrer">原文 ↗</a>
+          </div>
+        </article>
+<article class="item-card" data-col="kaggle">
+          <div class="item-meta">
+            <span class="badge badge-col" style="background:#2563eb">Kaggle 观察</span>
+            <span class="badge badge-tag" style="border-color:#2563eb;color:#2563eb">社区风向</span>
+            <span class="badge badge-score">82/100</span>
+            <span class="meta-issue">#001</span>
+          </div>
+          <h3><a href="https://www.kaggle.com/code/martynaplomecka/starter-notebook-for-name-that-llm-competition" target="_blank" rel="noopener noreferrer">Name That LLM：高赞入门 Notebook 风向</a></h3>
+          <div class="item-body">
+            <div class="sec"><span class="sec-label" style="color:#2563eb">发生了什么：</span>Name That LLM 竞赛的入门 Notebook 获得 1202 赞，作者 MartynaPlomecka，最近运行于 2026-10-14，CPU 算力，为社区高赞公开方案。</div><div class="sec"><span class="sec-label" style="color:#2563eb">核心思路或坑点：</span>作为识别 LLM 的竞赛基线，其高赞反映社区对「模型指纹/特征提取」类任务的关注；CPU 运行意味着方案侧重特征工程而非大模型微调。</div><div class="sec"><span class="sec-label" style="color:#2563eb">跟进建议：</span>跟踪该竞赛的排行榜 Top5 动态，观察高分方案是否引入模型行为探针或输出分布分析；可复用其特征提取思路到其他模型识别任务。</div>
+          </div>
+          <div class="item-foot">
+            <span>Kaggle Notebook · name-that-llm · 2026-10-15 02:27 CST</span>
+            <a href="https://www.kaggle.com/code/martynaplomecka/starter-notebook-for-name-that-llm-competition" target="_blank" rel="noopener noreferrer">原文 ↗</a>
+          </div>
+        </article>
+      </div>
+    </section>
+
+    <footer>
+      <span>仅收录公开来源 · 自动隐私校验后发布</span>
+      <span>支持 NetNewsWire / Reeder / Follow 等标准 RSS 2.0 阅读器</span>
+    </footer>
+  </div>
+  <div class="toast" id="toast">已复制 RSS 地址</div>
+  <script>
+    (function () {
+      var toast = document.getElementById("toast");
+      var timer = null;
+      function showToast(msg) {
+        toast.textContent = msg;
+        toast.classList.add("show");
+        clearTimeout(timer);
+        timer = setTimeout(function () { toast.classList.remove("show"); }, 1600);
+      }
+      document.querySelectorAll("[data-copy]").forEach(function (btn) {
+        btn.addEventListener("click", function () {
+          var text = btn.getAttribute("data-copy");
+          if (navigator.clipboard && navigator.clipboard.writeText) {
+            navigator.clipboard.writeText(text).then(function () {
+              showToast("已复制：" + text.split("/").pop());
+            }).catch(function () {
+              showToast("请手动复制地址");
+            });
+          } else {
+            var ta = document.createElement("textarea");
+            ta.value = text;
+            document.body.appendChild(ta);
+            ta.select();
+            document.execCommand("copy");
+            document.body.removeChild(ta);
+            showToast("已复制：" + text.split("/").pop());
+          }
+        });
+      });
+      var filterBtns = document.querySelectorAll(".filter-btn");
+      var cards = document.querySelectorAll(".item-card");
+      filterBtns.forEach(function (btn) {
+        btn.addEventListener("click", function () {
+          var f = btn.getAttribute("data-filter");
+          filterBtns.forEach(function (b) { b.classList.remove("active"); });
+          btn.classList.add("active");
+          cards.forEach(function (c) {
+            c.style.display = (f === "all" || c.getAttribute("data-col") === f) ? "" : "none";
+          });
+        });
+      });
+    })();
+  </script>
+</body>
+</html>

@@ -1,0 +1,87 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<rss version="2.0" xmlns:atom="http://www.w3.org/2005/Atom">
+  <channel>
+    <title>《RSI 实战专栏》 · 每日精选</title>
+    <link>https://zhitao-zeng.github.io/daily-feeds/</link>
+    <description>聚焦递归自进化（RSI）、Agent Harness、自主研究与验证器机制。</description>
+    <language>zh-CN</language>
+    <lastBuildDate>Wed, 30 Dec 2026 17:33:58 GMT</lastBuildDate>
+    <ttl>720</ttl>
+    <atom:link href="https://zhitao-zeng.github.io/daily-feeds/feed-rsi.xml" rel="self" type="application/rss+xml"/>
+    <item>
+      <title>[92分 · 自进化机制] Cadence：双节拍有界递归自改进</title>
+      <link>https://arxiv.org/abs/2612.46053</link>
+      <guid isPermaLink="false">daily-feeds:rsi:9e8d98298562b9d45404071b</guid>
+      <pubDate>Wed, 30 Dec 2026 05:00:00 GMT</pubDate>
+      <category>自进化机制</category>
+      <description><![CDATA[<div style="font-family:-apple-system,BlinkMacSystemFont,'PingFang SC',sans-serif;line-height:1.68;">
+<p style="margin:0 0 12px 0;"><span style="display:inline-block;padding:2px 8px;border-radius:4px;border:1px solid #7c3aed;color:#7c3aed;font-size:12px;font-weight:600;">自进化机制</span> <span style="display:inline-block;padding:2px 8px;border-radius:4px;background:rgba(127,127,127,0.14);font-size:12px;font-weight:600;">92/100</span> <span style="font-size:12px;opacity:0.75;">#001</span></p>
+<p style="margin:0 0 10px 0;"><strong style="color:#7c3aed;">一句话核心机制：</strong>冻结语言模型通过持久 Harness 执行，动作代码经程序检查完整性后方能进入技能库，形成两 tempo 的有界递归自改进</p>
+<p style="margin:0 0 10px 0;"><strong style="color:#7c3aed;">改了哪一环：</strong>工具/记忆环：技能库作为持久工具记忆，写入前强制程序检查，确保自改进边界明确</p>
+<p style="margin:0 0 10px 0;"><strong style="color:#7c3aed;">工程借鉴价值：</strong>为自改进设定可验证的边界规则，防止模型重写失控，适合高风险场景的受控进化</p>
+<hr style="border:none;border-top:1px solid rgba(127,127,127,0.22);margin:14px 0 10px 0;"/>
+<p style="margin:0;font-size:13px;opacity:0.8;">arXiv cs.AI+cs.LG+cs.SE · Feifan Wang (School of Artificial Intelligence, Xiamen Institute of Technology) · 2026-12-30 13:00 CST &nbsp;|&nbsp; <a href="https://arxiv.org/abs/2612.46053">阅读原文 / 来源 ↗</a></p>
+</div>]]></description>
+    </item>
+    <item>
+      <title>[88分 · 自进化机制] CoEMA：在线自适应数据自进化代理</title>
+      <link>https://arxiv.org/abs/2612.45872</link>
+      <guid isPermaLink="false">daily-feeds:rsi:3e81610e460586928ad58251</guid>
+      <pubDate>Wed, 30 Dec 2026 05:00:00 GMT</pubDate>
+      <category>自进化机制</category>
+      <description><![CDATA[<div style="font-family:-apple-system,BlinkMacSystemFont,'PingFang SC',sans-serif;line-height:1.68;">
+<p style="margin:0 0 12px 0;"><span style="display:inline-block;padding:2px 8px;border-radius:4px;border:1px solid #7c3aed;color:#7c3aed;font-size:12px;font-weight:600;">自进化机制</span> <span style="display:inline-block;padding:2px 8px;border-radius:4px;background:rgba(127,127,127,0.14);font-size:12px;font-weight:600;">88/100</span> <span style="font-size:12px;opacity:0.75;">#001</span></p>
+<p style="margin:0 0 10px 0;"><strong style="color:#7c3aed;">一句话核心机制：</strong>数据代理持续监控分布漂移并在线更新模型，以延迟稀疏反馈机制解决适应策略学习难题</p>
+<p style="margin:0 0 10px 0;"><strong style="color:#7c3aed;">改了哪一环：</strong>记忆环：在线数据记忆持续积累分布漂移信号，驱动模型自适应更新</p>
+<p style="margin:0 0 10px 0;"><strong style="color:#7c3aed;">工程借鉴价值：</strong>为持续模型适应提供可迁移的在线学习范式，适用于数据分布快速变化的生产环境</p>
+<hr style="border:none;border-top:1px solid rgba(127,127,127,0.22);margin:14px 0 10px 0;"/>
+<p style="margin:0;font-size:13px;opacity:0.8;">arXiv cs.AI+cs.LG+cs.SE · Fangfei Liu, Fan Liu, Jindong Han · 2026-12-30 13:00 CST &nbsp;|&nbsp; <a href="https://arxiv.org/abs/2612.45872">阅读原文 / 来源 ↗</a></p>
+</div>]]></description>
+    </item>
+    <item>
+      <title>[87分 · 自进化机制] 小模型权重自编辑：试前向迭代自进化</title>
+      <link>https://arxiv.org/abs/2612.45929</link>
+      <guid isPermaLink="false">daily-feeds:rsi:8138b03b54908be02a8dfc73</guid>
+      <pubDate>Wed, 30 Dec 2026 05:00:00 GMT</pubDate>
+      <category>自进化机制</category>
+      <description><![CDATA[<div style="font-family:-apple-system,BlinkMacSystemFont,'PingFang SC',sans-serif;line-height:1.68;">
+<p style="margin:0 0 12px 0;"><span style="display:inline-block;padding:2px 8px;border-radius:4px;border:1px solid #7c3aed;color:#7c3aed;font-size:12px;font-weight:600;">自进化机制</span> <span style="display:inline-block;padding:2px 8px;border-radius:4px;background:rgba(127,127,127,0.14);font-size:12px;font-weight:600;">87/100</span> <span style="font-size:12px;opacity:0.75;">#001</span></p>
+<p style="margin:0 0 10px 0;"><strong style="color:#7c3aed;">核心机制：</strong>用短程序直接编辑开放权重模型权重，跳过昂贵训练，实现递归自改进。</p>
+<p style="margin:0 0 10px 0;"><strong style="color:#7c3aed;">改了哪一环：</strong>记忆环节——每轮迭代保留提升分数的编辑结果，形成自进化循环。</p>
+<p style="margin:0 0 10px 0;"><strong style="color:#7c3aed;">工程借鉴价值：</strong>为资源受限场景提供低成本自改进路径，可复用权重编辑范式。</p>
+<hr style="border:none;border-top:1px solid rgba(127,127,127,0.22);margin:14px 0 10px 0;"/>
+<p style="margin:0;font-size:13px;opacity:0.8;">arXiv cs.AI+cs.LG+cs.SE · Navapat Nananukul, Mayank Kejriwal · 2026-12-30 13:00 CST &nbsp;|&nbsp; <a href="https://arxiv.org/abs/2612.45929">阅读原文 / 来源 ↗</a></p>
+</div>]]></description>
+    </item>
+    <item>
+      <title>[86分 · 裁判与验证] VISPO: 验证状态感知的策略优化</title>
+      <link>https://arxiv.org/abs/2612.46157</link>
+      <guid isPermaLink="false">daily-feeds:rsi:f17529a25b6ca8330e094c48</guid>
+      <pubDate>Wed, 30 Dec 2026 05:00:00 GMT</pubDate>
+      <category>裁判与验证</category>
+      <description><![CDATA[<div style="font-family:-apple-system,BlinkMacSystemFont,'PingFang SC',sans-serif;line-height:1.68;">
+<p style="margin:0 0 12px 0;"><span style="display:inline-block;padding:2px 8px;border-radius:4px;border:1px solid #7c3aed;color:#7c3aed;font-size:12px;font-weight:600;">裁判与验证</span> <span style="display:inline-block;padding:2px 8px;border-radius:4px;background:rgba(127,127,127,0.14);font-size:12px;font-weight:600;">86/100</span> <span style="font-size:12px;opacity:0.75;">#001</span></p>
+<p style="margin:0 0 10px 0;"><strong style="color:#7c3aed;">核心机制：</strong>训练代理验证器，为多模态推理提供中间验证信号，抑制幻觉传播。</p>
+<p style="margin:0 0 10px 0;"><strong style="color:#7c3aed;">改了哪一环：</strong>裁判验证环节——从稀疏结果监督转向验证状态感知，强化中间推理信号。</p>
+<p style="margin:0 0 10px 0;"><strong style="color:#7c3aed;">工程借鉴价值：</strong>提供可复用的验证器训练范式，提升多模态推理可靠性。</p>
+<hr style="border:none;border-top:1px solid rgba(127,127,127,0.22);margin:14px 0 10px 0;"/>
+<p style="margin:0;font-size:13px;opacity:0.8;">arXiv cs.AI+cs.LG+cs.SE · Yanhui Zhang, Yuchen Zhang, Yue Zhuo, Cangqi Zhou · 2026-12-30 13:00 CST &nbsp;|&nbsp; <a href="https://arxiv.org/abs/2612.46157">阅读原文 / 来源 ↗</a></p>
+</div>]]></description>
+    </item>
+    <item>
+      <title>[82分 · 裁判与验证] 离线评估为何挑错闭环智能体</title>
+      <link>https://arxiv.org/abs/2612.45616</link>
+      <guid isPermaLink="false">daily-feeds:rsi:118208f19846026e52c151aa</guid>
+      <pubDate>Wed, 30 Dec 2026 05:00:00 GMT</pubDate>
+      <category>裁判与验证</category>
+      <description><![CDATA[<div style="font-family:-apple-system,BlinkMacSystemFont,'PingFang SC',sans-serif;line-height:1.68;">
+<p style="margin:0 0 12px 0;"><span style="display:inline-block;padding:2px 8px;border-radius:4px;border:1px solid #7c3aed;color:#7c3aed;font-size:12px;font-weight:600;">裁判与验证</span> <span style="display:inline-block;padding:2px 8px;border-radius:4px;background:rgba(127,127,127,0.14);font-size:12px;font-weight:600;">82/100</span> <span style="font-size:12px;opacity:0.75;">#001</span></p>
+<p style="margin:0 0 10px 0;"><strong style="color:#7c3aed;">核心机制：</strong>固定历史离线评测只测单步决策，未捕获闭环自读轨迹的分布偏移，导致排名与部署表现脱钩。</p>
+<p style="margin:0 0 10px 0;"><strong style="color:#7c3aed;">改了哪一环：</strong>把“裁判验证”从离线固定历史打分，移到闭环自轨迹回放与分布敏感验证，暴露排名不可靠。</p>
+<p style="margin:0 0 10px 0;"><strong style="color:#7c3aed;">工程借鉴价值：</strong>部署前用自生成轨迹做对抗与闭环校验，避免离线高分在真实循环中翻车；评测应报告闭环一致性而非仅单步准确率。</p>
+<hr style="border:none;border-top:1px solid rgba(127,127,127,0.22);margin:14px 0 10px 0;"/>
+<p style="margin:0;font-size:13px;opacity:0.8;">arXiv cs.AI+cs.LG+cs.SE · Bahiskara Ananda Arryanto · 2026-12-30 13:00 CST &nbsp;|&nbsp; <a href="https://arxiv.org/abs/2612.45616">阅读原文 / 来源 ↗</a></p>
+</div>]]></description>
+    </item>
+  </channel>
+</rss>

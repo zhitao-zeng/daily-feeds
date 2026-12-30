@@ -1,0 +1,13 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<opml version="2.0">
+  <head>
+    <title>每日精选 RSS · Zhitao</title>
+  </head>
+  <body>
+    <outline text="每日精选 RSS · Zhitao" title="每日精选 RSS · Zhitao">
+      <outline type="rss" text="《Kaggle 观察》" title="《Kaggle 观察》" description="跟踪公开竞赛动态、高赞方案、前沿榜首与值得自动化研究跟进的信号。" xmlUrl="https://zhitao-zeng.github.io/daily-feeds/feed-kaggle.xml" htmlUrl="https://zhitao-zeng.github.io/daily-feeds/"/>
+      <outline type="rss" text="《RSI 实战专栏》" title="《RSI 实战专栏》" description="聚焦递归自进化（RSI）、Agent Harness、自主研究与验证器机制。" xmlUrl="https://zhitao-zeng.github.io/daily-feeds/feed-rsi.xml" htmlUrl="https://zhitao-zeng.github.io/daily-feeds/"/>
+      <outline type="rss" text="《AI 副业与实战访谈》" title="《AI 副业与实战访谈》" description="拒绝割韭菜与空洞估值表，只保留真实选品、AI 工具链、起量与变现复盘。" xmlUrl="https://zhitao-zeng.github.io/daily-feeds/feed-sidehustle.xml" htmlUrl="https://zhitao-zeng.github.io/daily-feeds/"/>
+    </outline>
+  </body>
+</opml>

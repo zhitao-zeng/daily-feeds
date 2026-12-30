@@ -1,0 +1,11 @@
+[Unit]
+Description=Run zhitao-daily-feeds daily at 08:00 Asia/Shanghai (CST)
+
+[Timer]
+OnCalendar=*-*-* 08:00:00 Asia/Shanghai
+Persistent=true
+RandomizedDelaySec=120
+Unit=zhitao-daily-feeds.service
+
+[Install]
+WantedBy=timers.target

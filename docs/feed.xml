@@ -1,0 +1,227 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<rss version="2.0" xmlns:atom="http://www.w3.org/2005/Atom">
+  <channel>
+    <title>每日精选 RSS · Zhitao（三栏合集）</title>
+    <link>https://zhitao-zeng.github.io/daily-feeds/</link>
+    <description>零噪音、高信噪比的个人三栏每日精选：Kaggle 观察、RSI 实战专栏、AI 副业与实战访谈。</description>
+    <language>zh-CN</language>
+    <lastBuildDate>Wed, 30 Dec 2026 17:33:58 GMT</lastBuildDate>
+    <ttl>720</ttl>
+    <atom:link href="https://zhitao-zeng.github.io/daily-feeds/feed.xml" rel="self" type="application/rss+xml"/>
+    <item>
+      <title>[Kaggle 观察] [新赛速评] Santa 2026 公开榜：The Elf Calculator 前五解析</title>
+      <link>https://www.kaggle.com/competitions/santa-2026/leaderboard</link>
+      <guid isPermaLink="false">daily-feeds:kaggle:274be5b611193ab5ded570e1</guid>
+      <pubDate>Wed, 30 Dec 2026 17:34:01 GMT</pubDate>
+      <category>新赛速评</category>
+      <description><![CDATA[<div style="font-family:-apple-system,BlinkMacSystemFont,'PingFang SC',sans-serif;line-height:1.68;">
+<p style="margin:0 0 12px 0;"><span style="display:inline-block;padding:2px 8px;border-radius:4px;background:#2563eb;color:#ffffff;font-size:12px;font-weight:600;">Kaggle 观察</span> <span style="display:inline-block;padding:2px 8px;border-radius:4px;border:1px solid #2563eb;color:#2563eb;font-size:12px;font-weight:600;">新赛速评</span> <span style="display:inline-block;padding:2px 8px;border-radius:4px;background:rgba(127,127,127,0.14);font-size:12px;font-weight:600;">88/100</span> <span style="font-size:12px;opacity:0.75;">#001</span></p>
+<p style="margin:0 0 10px 0;"><strong style="color:#2563eb;">发生了什么：</strong>Santa 2026 - The Elf Calculator（奖金 5 万美元，8235 队，截止 2027-01-28）公开榜 Top 5 由 Cong Lu(118087)、Isaiah@Tufa Labs(118088)、Yash 等四人组(119115)、wata(119117)、67(119136) 占据，多数为 2026-12-29 提交。</p>
+<p style="margin:0 0 10px 0;"><strong style="color:#2563eb;">核心思路或坑点：</strong>Top 5 分数密集（118087-119136），差距极小，公开榜领先不代表私有榜优势；注意截止日期为 2027-01-28，仍有约一个月的冲刺窗口。</p>
+<p style="margin:0 0 10px 0;"><strong style="color:#2563eb;">跟进建议：</strong>关注榜首方案的公开解读与私有榜变化，若目标冲榜需尽早验证方案稳定性，避免截止前最后时刻的提交风险。</p>
+<hr style="border:none;border-top:1px solid rgba(127,127,127,0.22);margin:14px 0 10px 0;"/>
+<p style="margin:0;font-size:13px;opacity:0.8;">Kaggle LB · santa-2026 · Cong Lu · 2026-12-31 01:34 CST &nbsp;|&nbsp; <a href="https://www.kaggle.com/competitions/santa-2026/leaderboard">阅读原文 / 来源 ↗</a></p>
+</div>]]></description>
+    </item>
+    <item>
+      <title>[Kaggle 观察] [高分方案] GGA 新赛：Gemma 4 31B 通用游戏代理入门</title>
+      <link>https://www.kaggle.com/code/martynaplomecka/gga-starter-gemma-4-31b-on-transformers</link>
+      <guid isPermaLink="false">daily-feeds:kaggle:1052daaf0328850b5bef16f2</guid>
+      <pubDate>Wed, 30 Dec 2026 17:34:01 GMT</pubDate>
+      <category>高分方案</category>
+      <description><![CDATA[<div style="font-family:-apple-system,BlinkMacSystemFont,'PingFang SC',sans-serif;line-height:1.68;">
+<p style="margin:0 0 12px 0;"><span style="display:inline-block;padding:2px 8px;border-radius:4px;background:#2563eb;color:#ffffff;font-size:12px;font-weight:600;">Kaggle 观察</span> <span style="display:inline-block;padding:2px 8px;border-radius:4px;border:1px solid #2563eb;color:#2563eb;font-size:12px;font-weight:600;">高分方案</span> <span style="display:inline-block;padding:2px 8px;border-radius:4px;background:rgba(127,127,127,0.14);font-size:12px;font-weight:600;">85/100</span> <span style="font-size:12px;opacity:0.75;">#001</span></p>
+<p style="margin:0 0 10px 0;"><strong style="color:#2563eb;">发生了什么：</strong>Generalist Gaming Agent 竞赛上线，MartynaPlomecka 发布 GGA Starter，基于 Transformers 加载 Gemma 4 31B，835 赞，最近运行于 2026-12-30，CPU 算力。</p>
+<p style="margin:0 0 10px 0;"><strong style="color:#2563eb;">核心思路或坑点：</strong>以 Gemma 4 31B 作为通用游戏代理基线，强调 CPU 可运行的轻量启动方式；注意 31B 模型在 CPU 上的推理速度与显存/内存占用是主要瓶颈。</p>
+<p style="margin:0 0 10px 0;"><strong style="color:#2563eb;">跟进建议：</strong>先跑通 Starter 建立本地基线，再对比官方评测协议；关注竞赛截止日期与后续高分方案对模型蒸馏或量化策略的改进。</p>
+<hr style="border:none;border-top:1px solid rgba(127,127,127,0.22);margin:14px 0 10px 0;"/>
+<p style="margin:0;font-size:13px;opacity:0.8;">Kaggle Notebook · generalist-gaming-agent · MartynaPlomecka · 2026-12-31 01:34 CST &nbsp;|&nbsp; <a href="https://www.kaggle.com/code/martynaplomecka/gga-starter-gemma-4-31b-on-transformers">阅读原文 / 来源 ↗</a></p>
+</div>]]></description>
+    </item>
+    <item>
+      <title>[RSI 实战专栏] [92分 · 自进化机制] Cadence：双节拍有界递归自改进</title>
+      <link>https://arxiv.org/abs/2612.46053</link>
+      <guid isPermaLink="false">daily-feeds:rsi:9e8d98298562b9d45404071b</guid>
+      <pubDate>Wed, 30 Dec 2026 05:00:00 GMT</pubDate>
+      <category>自进化机制</category>
+      <description><![CDATA[<div style="font-family:-apple-system,BlinkMacSystemFont,'PingFang SC',sans-serif;line-height:1.68;">
+<p style="margin:0 0 12px 0;"><span style="display:inline-block;padding:2px 8px;border-radius:4px;background:#7c3aed;color:#ffffff;font-size:12px;font-weight:600;">RSI 实战专栏</span> <span style="display:inline-block;padding:2px 8px;border-radius:4px;border:1px solid #7c3aed;color:#7c3aed;font-size:12px;font-weight:600;">自进化机制</span> <span style="display:inline-block;padding:2px 8px;border-radius:4px;background:rgba(127,127,127,0.14);font-size:12px;font-weight:600;">92/100</span> <span style="font-size:12px;opacity:0.75;">#001</span></p>
+<p style="margin:0 0 10px 0;"><strong style="color:#7c3aed;">一句话核心机制：</strong>冻结语言模型通过持久 Harness 执行，动作代码经程序检查完整性后方能进入技能库，形成两 tempo 的有界递归自改进</p>
+<p style="margin:0 0 10px 0;"><strong style="color:#7c3aed;">改了哪一环：</strong>工具/记忆环：技能库作为持久工具记忆，写入前强制程序检查，确保自改进边界明确</p>
+<p style="margin:0 0 10px 0;"><strong style="color:#7c3aed;">工程借鉴价值：</strong>为自改进设定可验证的边界规则，防止模型重写失控，适合高风险场景的受控进化</p>
+<hr style="border:none;border-top:1px solid rgba(127,127,127,0.22);margin:14px 0 10px 0;"/>
+<p style="margin:0;font-size:13px;opacity:0.8;">arXiv cs.AI+cs.LG+cs.SE · Feifan Wang (School of Artificial Intelligence, Xiamen Institute of Technology) · 2026-12-30 13:00 CST &nbsp;|&nbsp; <a href="https://arxiv.org/abs/2612.46053">阅读原文 / 来源 ↗</a></p>
+</div>]]></description>
+    </item>
+    <item>
+      <title>[RSI 实战专栏] [88分 · 自进化机制] CoEMA：在线自适应数据自进化代理</title>
+      <link>https://arxiv.org/abs/2612.45872</link>
+      <guid isPermaLink="false">daily-feeds:rsi:3e81610e460586928ad58251</guid>
+      <pubDate>Wed, 30 Dec 2026 05:00:00 GMT</pubDate>
+      <category>自进化机制</category>
+      <description><![CDATA[<div style="font-family:-apple-system,BlinkMacSystemFont,'PingFang SC',sans-serif;line-height:1.68;">
+<p style="margin:0 0 12px 0;"><span style="display:inline-block;padding:2px 8px;border-radius:4px;background:#7c3aed;color:#ffffff;font-size:12px;font-weight:600;">RSI 实战专栏</span> <span style="display:inline-block;padding:2px 8px;border-radius:4px;border:1px solid #7c3aed;color:#7c3aed;font-size:12px;font-weight:600;">自进化机制</span> <span style="display:inline-block;padding:2px 8px;border-radius:4px;background:rgba(127,127,127,0.14);font-size:12px;font-weight:600;">88/100</span> <span style="font-size:12px;opacity:0.75;">#001</span></p>
+<p style="margin:0 0 10px 0;"><strong style="color:#7c3aed;">一句话核心机制：</strong>数据代理持续监控分布漂移并在线更新模型，以延迟稀疏反馈机制解决适应策略学习难题</p>
+<p style="margin:0 0 10px 0;"><strong style="color:#7c3aed;">改了哪一环：</strong>记忆环：在线数据记忆持续积累分布漂移信号，驱动模型自适应更新</p>
+<p style="margin:0 0 10px 0;"><strong style="color:#7c3aed;">工程借鉴价值：</strong>为持续模型适应提供可迁移的在线学习范式，适用于数据分布快速变化的生产环境</p>
+<hr style="border:none;border-top:1px solid rgba(127,127,127,0.22);margin:14px 0 10px 0;"/>
+<p style="margin:0;font-size:13px;opacity:0.8;">arXiv cs.AI+cs.LG+cs.SE · Fangfei Liu, Fan Liu, Jindong Han · 2026-12-30 13:00 CST &nbsp;|&nbsp; <a href="https://arxiv.org/abs/2612.45872">阅读原文 / 来源 ↗</a></p>
+</div>]]></description>
+    </item>
+    <item>
+      <title>[RSI 实战专栏] [87分 · 自进化机制] 小模型权重自编辑：试前向迭代自进化</title>
+      <link>https://arxiv.org/abs/2612.45929</link>
+      <guid isPermaLink="false">daily-feeds:rsi:8138b03b54908be02a8dfc73</guid>
+      <pubDate>Wed, 30 Dec 2026 05:00:00 GMT</pubDate>
+      <category>自进化机制</category>
+      <description><![CDATA[<div style="font-family:-apple-system,BlinkMacSystemFont,'PingFang SC',sans-serif;line-height:1.68;">
+<p style="margin:0 0 12px 0;"><span style="display:inline-block;padding:2px 8px;border-radius:4px;background:#7c3aed;color:#ffffff;font-size:12px;font-weight:600;">RSI 实战专栏</span> <span style="display:inline-block;padding:2px 8px;border-radius:4px;border:1px solid #7c3aed;color:#7c3aed;font-size:12px;font-weight:600;">自进化机制</span> <span style="display:inline-block;padding:2px 8px;border-radius:4px;background:rgba(127,127,127,0.14);font-size:12px;font-weight:600;">87/100</span> <span style="font-size:12px;opacity:0.75;">#001</span></p>
+<p style="margin:0 0 10px 0;"><strong style="color:#7c3aed;">核心机制：</strong>用短程序直接编辑开放权重模型权重，跳过昂贵训练，实现递归自改进。</p>
+<p style="margin:0 0 10px 0;"><strong style="color:#7c3aed;">改了哪一环：</strong>记忆环节——每轮迭代保留提升分数的编辑结果，形成自进化循环。</p>
+<p style="margin:0 0 10px 0;"><strong style="color:#7c3aed;">工程借鉴价值：</strong>为资源受限场景提供低成本自改进路径，可复用权重编辑范式。</p>
+<hr style="border:none;border-top:1px solid rgba(127,127,127,0.22);margin:14px 0 10px 0;"/>
+<p style="margin:0;font-size:13px;opacity:0.8;">arXiv cs.AI+cs.LG+cs.SE · Navapat Nananukul, Mayank Kejriwal · 2026-12-30 13:00 CST &nbsp;|&nbsp; <a href="https://arxiv.org/abs/2612.45929">阅读原文 / 来源 ↗</a></p>
+</div>]]></description>
+    </item>
+    <item>
+      <title>[RSI 实战专栏] [86分 · 裁判与验证] VISPO: 验证状态感知的策略优化</title>
+      <link>https://arxiv.org/abs/2612.46157</link>
+      <guid isPermaLink="false">daily-feeds:rsi:f17529a25b6ca8330e094c48</guid>
+      <pubDate>Wed, 30 Dec 2026 05:00:00 GMT</pubDate>
+      <category>裁判与验证</category>
+      <description><![CDATA[<div style="font-family:-apple-system,BlinkMacSystemFont,'PingFang SC',sans-serif;line-height:1.68;">
+<p style="margin:0 0 12px 0;"><span style="display:inline-block;padding:2px 8px;border-radius:4px;background:#7c3aed;color:#ffffff;font-size:12px;font-weight:600;">RSI 实战专栏</span> <span style="display:inline-block;padding:2px 8px;border-radius:4px;border:1px solid #7c3aed;color:#7c3aed;font-size:12px;font-weight:600;">裁判与验证</span> <span style="display:inline-block;padding:2px 8px;border-radius:4px;background:rgba(127,127,127,0.14);font-size:12px;font-weight:600;">86/100</span> <span style="font-size:12px;opacity:0.75;">#001</span></p>
+<p style="margin:0 0 10px 0;"><strong style="color:#7c3aed;">核心机制：</strong>训练代理验证器，为多模态推理提供中间验证信号，抑制幻觉传播。</p>
+<p style="margin:0 0 10px 0;"><strong style="color:#7c3aed;">改了哪一环：</strong>裁判验证环节——从稀疏结果监督转向验证状态感知，强化中间推理信号。</p>
+<p style="margin:0 0 10px 0;"><strong style="color:#7c3aed;">工程借鉴价值：</strong>提供可复用的验证器训练范式，提升多模态推理可靠性。</p>
+<hr style="border:none;border-top:1px solid rgba(127,127,127,0.22);margin:14px 0 10px 0;"/>
+<p style="margin:0;font-size:13px;opacity:0.8;">arXiv cs.AI+cs.LG+cs.SE · Yanhui Zhang, Yuchen Zhang, Yue Zhuo, Cangqi Zhou · 2026-12-30 13:00 CST &nbsp;|&nbsp; <a href="https://arxiv.org/abs/2612.46157">阅读原文 / 来源 ↗</a></p>
+</div>]]></description>
+    </item>
+    <item>
+      <title>[RSI 实战专栏] [82分 · 裁判与验证] 离线评估为何挑错闭环智能体</title>
+      <link>https://arxiv.org/abs/2612.45616</link>
+      <guid isPermaLink="false">daily-feeds:rsi:118208f19846026e52c151aa</guid>
+      <pubDate>Wed, 30 Dec 2026 05:00:00 GMT</pubDate>
+      <category>裁判与验证</category>
+      <description><![CDATA[<div style="font-family:-apple-system,BlinkMacSystemFont,'PingFang SC',sans-serif;line-height:1.68;">
+<p style="margin:0 0 12px 0;"><span style="display:inline-block;padding:2px 8px;border-radius:4px;background:#7c3aed;color:#ffffff;font-size:12px;font-weight:600;">RSI 实战专栏</span> <span style="display:inline-block;padding:2px 8px;border-radius:4px;border:1px solid #7c3aed;color:#7c3aed;font-size:12px;font-weight:600;">裁判与验证</span> <span style="display:inline-block;padding:2px 8px;border-radius:4px;background:rgba(127,127,127,0.14);font-size:12px;font-weight:600;">82/100</span> <span style="font-size:12px;opacity:0.75;">#001</span></p>
+<p style="margin:0 0 10px 0;"><strong style="color:#7c3aed;">核心机制：</strong>固定历史离线评测只测单步决策，未捕获闭环自读轨迹的分布偏移，导致排名与部署表现脱钩。</p>
+<p style="margin:0 0 10px 0;"><strong style="color:#7c3aed;">改了哪一环：</strong>把“裁判验证”从离线固定历史打分，移到闭环自轨迹回放与分布敏感验证，暴露排名不可靠。</p>
+<p style="margin:0 0 10px 0;"><strong style="color:#7c3aed;">工程借鉴价值：</strong>部署前用自生成轨迹做对抗与闭环校验，避免离线高分在真实循环中翻车；评测应报告闭环一致性而非仅单步准确率。</p>
+<hr style="border:none;border-top:1px solid rgba(127,127,127,0.22);margin:14px 0 10px 0;"/>
+<p style="margin:0;font-size:13px;opacity:0.8;">arXiv cs.AI+cs.LG+cs.SE · Bahiskara Ananda Arryanto · 2026-12-30 13:00 CST &nbsp;|&nbsp; <a href="https://arxiv.org/abs/2612.45616">阅读原文 / 来源 ↗</a></p>
+</div>]]></description>
+    </item>
+    <item>
+      <title>[AI 副业与实战访谈] [人物访谈] Graphed创始人：把AI营销员工装进Slack</title>
+      <link>https://www.youtube.com/shorts/EuJ8WNFwaXE</link>
+      <guid isPermaLink="false">daily-feeds:sidehustle:b2518f0541d32c3941ae969a</guid>
+      <pubDate>Wed, 30 Dec 2026 03:00:09 GMT</pubDate>
+      <category>人物访谈</category>
+      <description><![CDATA[<div style="font-family:-apple-system,BlinkMacSystemFont,'PingFang SC',sans-serif;line-height:1.68;">
+<p style="margin:0 0 12px 0;"><span style="display:inline-block;padding:2px 8px;border-radius:4px;background:#059669;color:#ffffff;font-size:12px;font-weight:600;">AI 副业与实战访谈</span> <span style="display:inline-block;padding:2px 8px;border-radius:4px;border:1px solid #059669;color:#059669;font-size:12px;font-weight:600;">人物访谈</span> <span style="display:inline-block;padding:2px 8px;border-radius:4px;background:rgba(127,127,127,0.14);font-size:12px;font-weight:600;">85/100</span> <span style="font-size:12px;opacity:0.75;">#001</span></p>
+<p style="margin:0 0 10px 0;"><strong style="color:#059669;">谁在做 / 做什么：</strong>Cody Schneider，Graphed创始人，做可定制的AI营销软件与营销技能目录，主张把营销能力开源化、工具化。</p>
+<p style="margin:0 0 10px 0;"><strong style="color:#059669;">实操流程与 AI 工具链：</strong>直播现场安装Graphed营销技能目录中的工具：UGC广告工作室、广告间谍工具、lead enrichment表格，以及一个常驻Slack的AI营销员工。</p>
+<p style="margin:0 0 10px 0;"><strong style="color:#059669;">怎么起量与变现（已知数据）：</strong>访谈围绕AI UGC广告是否有效、模型与harness快速变化时为何要选灵活工具展开；原文未披露具体收入。</p>
+<p style="margin:0 0 10px 0;"><strong style="color:#059669;">避坑点与可借用思路：</strong>模型层变化快，别把工具链锁死在单一harness上；AI UGC广告先小预算实测再放大。可借鉴：把营销流程做成可插拔技能目录，降低使用门槛。</p>
+<hr style="border:none;border-top:1px solid rgba(127,127,127,0.22);margin:14px 0 10px 0;"/>
+<p style="margin:0;font-size:13px;opacity:0.8;">YT · Greg Isenberg · Greg Isenberg · 2026-12-30 11:00 CST &nbsp;|&nbsp; <a href="https://www.youtube.com/shorts/EuJ8WNFwaXE">阅读原文 / 来源 ↗</a></p>
+</div>]]></description>
+    </item>
+    <item>
+      <title>[AI 副业与实战访谈] [流量与起号] AI 代理跑 Google 广告与营销工具链</title>
+      <link>https://www.youtube.com/shorts/eX_L63VC_-M</link>
+      <guid isPermaLink="false">daily-feeds:sidehustle:5aeffb71eb344818ae61196a</guid>
+      <pubDate>Wed, 30 Dec 2026 02:00:29 GMT</pubDate>
+      <category>流量与起号</category>
+      <description><![CDATA[<div style="font-family:-apple-system,BlinkMacSystemFont,'PingFang SC',sans-serif;line-height:1.68;">
+<p style="margin:0 0 12px 0;"><span style="display:inline-block;padding:2px 8px;border-radius:4px;background:#059669;color:#ffffff;font-size:12px;font-weight:600;">AI 副业与实战访谈</span> <span style="display:inline-block;padding:2px 8px;border-radius:4px;border:1px solid #059669;color:#059669;font-size:12px;font-weight:600;">流量与起号</span> <span style="display:inline-block;padding:2px 8px;border-radius:4px;background:rgba(127,127,127,0.14);font-size:12px;font-weight:600;">86/100</span> <span style="font-size:12px;opacity:0.75;">#001</span></p>
+<p style="margin:0 0 10px 0;"><strong style="color:#059669;">谁在做 / 做什么：</strong>Greg Isenberg 访谈 Cody Schneider（Graphed 负责人），演示如何用编码代理把营销“开源化”，自建定制营销软件。</p>
+<p style="margin:0 0 10px 0;"><strong style="color:#059669;">实操流程与 AI 工具链：</strong>现场从 Graphed 营销技能目录安装工具：UGC 广告工作室、广告间谍工具、线索 enrichment 表格、Slack 里的 AI 营销员工。</p>
+<p style="margin:0 0 10px 0;"><strong style="color:#059669;">怎么起量与变现（已知数据）：</strong>原文未披露具体收入/起量数据；仅讨论 AI UGC 广告是否有效及灵活工具重要性。</p>
+<p style="margin:0 0 10px 0;"><strong style="color:#059669;">避坑点与可借用思路：</strong>模型与 harness 变化快，工具要灵活；可借鉴用编码代理搭营销软件、用技能目录快速装工具。</p>
+<hr style="border:none;border-top:1px solid rgba(127,127,127,0.22);margin:14px 0 10px 0;"/>
+<p style="margin:0;font-size:13px;opacity:0.8;">YT · Greg Isenberg · Greg Isenberg · 2026-12-30 10:00 CST &nbsp;|&nbsp; <a href="https://www.youtube.com/shorts/eX_L63VC_-M">阅读原文 / 来源 ↗</a></p>
+</div>]]></description>
+    </item>
+    <item>
+      <title>[AI 副业与实战访谈] [流量与起号] 19岁少年Cut AI：UGC视频AI剪辑+TikTok广告月入60万刀</title>
+      <link>https://www.youtube.com/shorts/BPDAzFoqCno</link>
+      <guid isPermaLink="false">daily-feeds:sidehustle:16cdc69503fe1bbbbcc5cae3</guid>
+      <pubDate>Tue, 29 Dec 2026 22:47:47 GMT</pubDate>
+      <category>流量与起号</category>
+      <description><![CDATA[<div style="font-family:-apple-system,BlinkMacSystemFont,'PingFang SC',sans-serif;line-height:1.68;">
+<p style="margin:0 0 12px 0;"><span style="display:inline-block;padding:2px 8px;border-radius:4px;background:#059669;color:#ffffff;font-size:12px;font-weight:600;">AI 副业与实战访谈</span> <span style="display:inline-block;padding:2px 8px;border-radius:4px;border:1px solid #059669;color:#059669;font-size:12px;font-weight:600;">流量与起号</span> <span style="display:inline-block;padding:2px 8px;border-radius:4px;background:rgba(127,127,127,0.14);font-size:12px;font-weight:600;">82/100</span> <span style="font-size:12px;opacity:0.75;">#001</span></p>
+<p style="margin:0 0 10px 0;"><strong style="color:#059669;">谁在做 / 做什么：</strong>Keoni，19岁，Cut AI创始人，产品用AI帮UGC创作者和TikTok Shop联盟客剪辑视频，是其第一款应用。</p>
+<p style="margin:0 0 10px 0;"><strong style="color:#059669;">实操流程与 AI 工具链：</strong>创作者自发在社媒发布使用Cut AI的视频后，他把这些UGC素材直接投进TikTok广告系统，用AI剪辑批量处理素材。</p>
+<p style="margin:0 0 10px 0;"><strong style="color:#059669;">怎么起量与变现（已知数据）：</strong>零TikTok广告经验，单日广告带来约3.2万美元；Cut AI目前月入约60万美元；单条UGC视频跑出约180万播放。</p>
+<p style="margin:0 0 10px 0;"><strong style="color:#059669;">避坑点与可借用思路：</strong>不必等成为广告专家再投流，先让真实用户内容跑起来；UGC素材+TikTok广告的组合门槛低、可复制，适合AI小工具冷启动。</p>
+<hr style="border:none;border-top:1px solid rgba(127,127,127,0.22);margin:14px 0 10px 0;"/>
+<p style="margin:0;font-size:13px;opacity:0.8;">YT · Starter Story · Starter Story · 2026-12-30 06:47 CST &nbsp;|&nbsp; <a href="https://www.youtube.com/shorts/BPDAzFoqCno">阅读原文 / 来源 ↗</a></p>
+</div>]]></description>
+    </item>
+    <item>
+      <title>[AI 副业与实战访谈] [AI 副业实操] 小红书不露脸AI副业4赛道拆解</title>
+      <link>https://www.youtube.com/watch?v=yU0G8m9onSU</link>
+      <guid isPermaLink="false">daily-feeds:sidehustle:ceaec86b6e512774a0aa62f5</guid>
+      <pubDate>Tue, 29 Dec 2026 07:53:04 GMT</pubDate>
+      <category>AI 副业实操</category>
+      <description><![CDATA[<div style="font-family:-apple-system,BlinkMacSystemFont,'PingFang SC',sans-serif;line-height:1.68;">
+<p style="margin:0 0 12px 0;"><span style="display:inline-block;padding:2px 8px;border-radius:4px;background:#059669;color:#ffffff;font-size:12px;font-weight:600;">AI 副业与实战访谈</span> <span style="display:inline-block;padding:2px 8px;border-radius:4px;border:1px solid #059669;color:#059669;font-size:12px;font-weight:600;">AI 副业实操</span> <span style="display:inline-block;padding:2px 8px;border-radius:4px;background:rgba(127,127,127,0.14);font-size:12px;font-weight:600;">88/100</span> <span style="font-size:12px;opacity:0.75;">#001</span></p>
+<p style="margin:0 0 10px 0;"><strong style="color:#059669;">谁在做 / 做什么：</strong>UP主盈夏（频道「盈夏AI轻创业」）拆解4个2027年值得研究的小红书不露脸AI赛道：健康知识图文、儿童英语启蒙动画、生活小妙招图文等，主打普通人零专业门槛低成本入局。</p>
+<p style="margin:0 0 10px 0;"><strong style="color:#059669;">实操流程与 AI 工具链：</strong>用ChatGPT分析爆款笔记、生成原创选题与整套图文，并把流程封装成Skill重复调用；儿童英语动画方向用ChatGPT生成故事、3D卡通角色与分镜提示词，可灵制作动画，剪映加中英双语字幕。</p>
+<p style="margin:0 0 10px 0;"><strong style="color:#059669;">怎么起量与变现（已知数据）：</strong>案例数据：健康知识图文账号积累16万粉丝、单条广告报价上万；生活小妙招账号涨粉8.8万；儿童英语启蒙动画账号带货并出售数字产品累计卖出2万多元。</p>
+<p style="margin:0 0 10px 0;"><strong style="color:#059669;">避坑点与可借用思路：</strong>核心差异不在「有没有AI」，而在能否拆解爆款逻辑——有人每天批量发几十篇却没人看。可借鉴点：把成熟流程封装成Skill实现复用，用数字产品+带货双路径变现，不露脸不依赖摄影团队。</p>
+<hr style="border:none;border-top:1px solid rgba(127,127,127,0.22);margin:14px 0 10px 0;"/>
+<p style="margin:0;font-size:13px;opacity:0.8;">YT · 盈夏AI轻创业 · 盈夏AI轻创业 · 2026-12-29 15:53 CST &nbsp;|&nbsp; <a href="https://www.youtube.com/watch?v=yU0G8m9onSU">阅读原文 / 来源 ↗</a></p>
+</div>]]></description>
+    </item>
+    <item>
+      <title>[AI 副业与实战访谈] [人物访谈] 抖音AI萌宠影片兼职月入10万</title>
+      <link>https://news.google.com/rss/articles/CBMiugNBVV95cUxOQUVzelBWWEUtTTVKYk1JY0l4WE9OSEdHQU0tZzR5YWdHa1dUUE5laXRYN05ZZXBHUzdlNXhwUFJRNkdXdUlaaEJ0cVlqRzdqRDlIbVVJbl9MVURnVmxCOHVncXlqTjJ6cUxDTUtRbVR2ZUtta2phTDIzS1F0clRwZHZlRDdSNURYa2FTNFMzYUQ2bUdzTzJMSmtMVW5lSy1qQlVhVl9lY1ZYRUl5Q3hxMTh6THV4UUVFMDdyT09ySlhSX2pfV3FzaHpMeFcyWnlfOGpMY2UzSzE0dXBZRE1FX01YT1pTMG5YY01Lam5wcllwUUoxY3VwZFNkMTJWU2ktV1lVMXA2X0VMNFNYY2tHeGlRZ0lPM0xhd2FldS1wQVc2MF9pX1U3M3Q4ME96dmNPYm9LOHZNZXEtX3RQTjlkbmNLZ3BlZHlCajVhWHo5R1FzX2c3c3VBdXVTbUpuYjZldWhsZ0lLUW5YN2pKWFdYcXE0N0U2Nmw4UVpsZDZRVmMzeXRwU2FzTTQ1ODlEYkw2Q3BXU2xqd2t1VUZuZVcwcnpDM3pyb2NjbE1zanFJSGJZNV9aUjl0aHpB?oc=5</link>
+      <guid isPermaLink="false">daily-feeds:sidehustle:17f01b4c6dce03e011eeec0e</guid>
+      <pubDate>Sun, 20 Dec 2026 08:00:00 GMT</pubDate>
+      <category>人物访谈</category>
+      <description><![CDATA[<div style="font-family:-apple-system,BlinkMacSystemFont,'PingFang SC',sans-serif;line-height:1.68;">
+<p style="margin:0 0 12px 0;"><span style="display:inline-block;padding:2px 8px;border-radius:4px;background:#059669;color:#ffffff;font-size:12px;font-weight:600;">AI 副业与实战访谈</span> <span style="display:inline-block;padding:2px 8px;border-radius:4px;border:1px solid #059669;color:#059669;font-size:12px;font-weight:600;">人物访谈</span> <span style="display:inline-block;padding:2px 8px;border-radius:4px;background:rgba(127,127,127,0.14);font-size:12px;font-weight:600;">80/100</span> <span style="font-size:12px;opacity:0.75;">#001</span></p>
+<p style="margin:0 0 10px 0;"><strong style="color:#059669;">谁在做 / 做什么：</strong>香港01报道的一名女性兼职创作者，通过制作AI萌宠影片在抖音平台运营，几乎无技术门槛。</p>
+<p style="margin:0 0 10px 0;"><strong style="color:#059669;">实操流程与 AI 工具链：</strong>原文仅披露「每天仅花数小时」，未展开具体AI工具链与制作流程细节。</p>
+<p style="margin:0 0 10px 0;"><strong style="color:#059669;">怎么起量与变现（已知数据）：</strong>据称月入10万元，每天投入数小时。</p>
+<p style="margin:0 0 10px 0;"><strong style="color:#059669;">避坑点与可借用思路：</strong>原文信息有限，未披露选题策略、起量方法与成本结构；此类「月入10万」个案宣传需警惕幸存者偏差，建议将其作为赛道方向参考而非收入承诺。</p>
+<hr style="border:none;border-top:1px solid rgba(127,127,127,0.22);margin:14px 0 10px 0;"/>
+<p style="margin:0;font-size:13px;opacity:0.8;">Google News · 抖音AI副业 · 2026-12-20 16:00 CST &nbsp;|&nbsp; <a href="https://news.google.com/rss/articles/CBMiugNBVV95cUxOQUVzelBWWEUtTTVKYk1JY0l4WE9OSEdHQU0tZzR5YWdHa1dUUE5laXRYN05ZZXBHUzdlNXhwUFJRNkdXdUlaaEJ0cVlqRzdqRDlIbVVJbl9MVURnVmxCOHVncXlqTjJ6cUxDTUtRbVR2ZUtta2phTDIzS1F0clRwZHZlRDdSNURYa2FTNFMzYUQ2bUdzTzJMSmtMVW5lSy1qQlVhVl9lY1ZYRUl5Q3hxMTh6THV4UUVFMDdyT09ySlhSX2pfV3FzaHpMeFcyWnlfOGpMY2UzSzE0dXBZRE1FX01YT1pTMG5YY01Lam5wcllwUUoxY3VwZFNkMTJWU2ktV1lVMXA2X0VMNFNYY2tHeGlRZ0lPM0xhd2FldS1wQVc2MF9pX1U3M3Q4ME96dmNPYm9LOHZNZXEtX3RQTjlkbmNLZ3BlZHlCajVhWHo5R1FzX2c3c3VBdXVTbUpuYjZldWhsZ0lLUW5YN2pKWFdYcXE0N0U2Nmw4UVpsZDZRVmMzeXRwU2FzTTQ1ODlEYkw2Q3BXU2xqd2t1VUZuZVcwcnpDM3pyb2NjbE1zanFJSGJZNV9aUjl0aHpB?oc=5">阅读原文 / 来源 ↗</a></p>
+</div>]]></description>
+    </item>
+    <item>
+      <title>[Kaggle 观察] [新赛速评] Google 物理工程终极考试：Agent Harness 竞赛上线</title>
+      <link>https://www.kaggle.com/competitions/physical-engineerings-last-exam</link>
+      <guid isPermaLink="false">daily-feeds:kaggle:e71bb1d7c522049b8a405137</guid>
+      <pubDate>Mon, 09 Nov 2026 00:00:00 GMT</pubDate>
+      <category>新赛速评</category>
+      <description><![CDATA[<div style="font-family:-apple-system,BlinkMacSystemFont,'PingFang SC',sans-serif;line-height:1.68;">
+<p style="margin:0 0 12px 0;"><span style="display:inline-block;padding:2px 8px;border-radius:4px;background:#2563eb;color:#ffffff;font-size:12px;font-weight:600;">Kaggle 观察</span> <span style="display:inline-block;padding:2px 8px;border-radius:4px;border:1px solid #2563eb;color:#2563eb;font-size:12px;font-weight:600;">新赛速评</span> <span style="display:inline-block;padding:2px 8px;border-radius:4px;background:rgba(127,127,127,0.14);font-size:12px;font-weight:600;">90/100</span> <span style="font-size:12px;opacity:0.75;">#001</span></p>
+<p style="margin:0 0 10px 0;"><strong style="color:#2563eb;">发生了什么：</strong>Google 于 2026-11-09 上线 Featured 竞赛 physical-engineerings-last-exam，奖金 40 万美元，已有 646 队报名，截止日期 2027-01-05；要求构建自主 agent harness 解决真实世界的结构、土木、电气与机械任务。</p>
+<p style="margin:0 0 10px 0;"><strong style="color:#2563eb;">核心思路或坑点：</strong>本题考察的是 agent harness 编排与工具调用能力，而非传统建模；注意区分上线日期（2026-11-09）与截止日期（2027-01-05），前期重点是吃透官方评测协议与任务接口。</p>
+<p style="margin:0 0 10px 0;"><strong style="color:#2563eb;">跟进建议：</strong>优先研读官方 baseline 与 agent 评测规范，跟踪截止前榜首方案动态，评估是否值得组队投入。</p>
+<hr style="border:none;border-top:1px solid rgba(127,127,127,0.22);margin:14px 0 10px 0;"/>
+<p style="margin:0;font-size:13px;opacity:0.8;">Kaggle Comp · physical-engineerings-last-exam · Google · 2026-11-09 08:00 CST &nbsp;|&nbsp; <a href="https://www.kaggle.com/competitions/physical-engineerings-last-exam">阅读原文 / 来源 ↗</a></p>
+</div>]]></description>
+    </item>
+    <item>
+      <title>[Kaggle 观察] [社区风向] Name That LLM：高赞入门 Notebook 风向</title>
+      <link>https://www.kaggle.com/code/martynaplomecka/starter-notebook-for-name-that-llm-competition</link>
+      <guid isPermaLink="false">daily-feeds:kaggle:58fd6175fdaa3e58f23f4fb6</guid>
+      <pubDate>Wed, 14 Oct 2026 18:27:35 GMT</pubDate>
+      <category>社区风向</category>
+      <description><![CDATA[<div style="font-family:-apple-system,BlinkMacSystemFont,'PingFang SC',sans-serif;line-height:1.68;">
+<p style="margin:0 0 12px 0;"><span style="display:inline-block;padding:2px 8px;border-radius:4px;background:#2563eb;color:#ffffff;font-size:12px;font-weight:600;">Kaggle 观察</span> <span style="display:inline-block;padding:2px 8px;border-radius:4px;border:1px solid #2563eb;color:#2563eb;font-size:12px;font-weight:600;">社区风向</span> <span style="display:inline-block;padding:2px 8px;border-radius:4px;background:rgba(127,127,127,0.14);font-size:12px;font-weight:600;">82/100</span> <span style="font-size:12px;opacity:0.75;">#001</span></p>
+<p style="margin:0 0 10px 0;"><strong style="color:#2563eb;">发生了什么：</strong>Name That LLM 竞赛的入门 Notebook 获得 1202 赞，作者 MartynaPlomecka，最近运行于 2026-10-14，CPU 算力，为社区高赞公开方案。</p>
+<p style="margin:0 0 10px 0;"><strong style="color:#2563eb;">核心思路或坑点：</strong>作为识别 LLM 的竞赛基线，其高赞反映社区对「模型指纹/特征提取」类任务的关注；CPU 运行意味着方案侧重特征工程而非大模型微调。</p>
+<p style="margin:0 0 10px 0;"><strong style="color:#2563eb;">跟进建议：</strong>跟踪该竞赛的排行榜 Top5 动态，观察高分方案是否引入模型行为探针或输出分布分析；可复用其特征提取思路到其他模型识别任务。</p>
+<hr style="border:none;border-top:1px solid rgba(127,127,127,0.22);margin:14px 0 10px 0;"/>
+<p style="margin:0;font-size:13px;opacity:0.8;">Kaggle Notebook · name-that-llm · MartynaPlomecka · 2026-10-15 02:27 CST &nbsp;|&nbsp; <a href="https://www.kaggle.com/code/martynaplomecka/starter-notebook-for-name-that-llm-competition">阅读原文 / 来源 ↗</a></p>
+</div>]]></description>
+    </item>
+  </channel>
+</rss>

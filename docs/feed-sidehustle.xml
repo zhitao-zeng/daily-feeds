@@ -1,0 +1,92 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<rss version="2.0" xmlns:atom="http://www.w3.org/2005/Atom">
+  <channel>
+    <title>《AI 副业与实战访谈》 · 每日精选</title>
+    <link>https://zhitao-zeng.github.io/daily-feeds/</link>
+    <description>拒绝割韭菜与空洞估值表，只保留真实选品、AI 工具链、起量与变现复盘。</description>
+    <language>zh-CN</language>
+    <lastBuildDate>Wed, 30 Dec 2026 17:33:58 GMT</lastBuildDate>
+    <ttl>720</ttl>
+    <atom:link href="https://zhitao-zeng.github.io/daily-feeds/feed-sidehustle.xml" rel="self" type="application/rss+xml"/>
+    <item>
+      <title>[人物访谈] Graphed创始人：把AI营销员工装进Slack</title>
+      <link>https://www.youtube.com/shorts/EuJ8WNFwaXE</link>
+      <guid isPermaLink="false">daily-feeds:sidehustle:b2518f0541d32c3941ae969a</guid>
+      <pubDate>Wed, 30 Dec 2026 03:00:09 GMT</pubDate>
+      <category>人物访谈</category>
+      <description><![CDATA[<div style="font-family:-apple-system,BlinkMacSystemFont,'PingFang SC',sans-serif;line-height:1.68;">
+<p style="margin:0 0 12px 0;"><span style="display:inline-block;padding:2px 8px;border-radius:4px;border:1px solid #059669;color:#059669;font-size:12px;font-weight:600;">人物访谈</span> <span style="display:inline-block;padding:2px 8px;border-radius:4px;background:rgba(127,127,127,0.14);font-size:12px;font-weight:600;">85/100</span> <span style="font-size:12px;opacity:0.75;">#001</span></p>
+<p style="margin:0 0 10px 0;"><strong style="color:#059669;">谁在做 / 做什么：</strong>Cody Schneider，Graphed创始人，做可定制的AI营销软件与营销技能目录，主张把营销能力开源化、工具化。</p>
+<p style="margin:0 0 10px 0;"><strong style="color:#059669;">实操流程与 AI 工具链：</strong>直播现场安装Graphed营销技能目录中的工具：UGC广告工作室、广告间谍工具、lead enrichment表格，以及一个常驻Slack的AI营销员工。</p>
+<p style="margin:0 0 10px 0;"><strong style="color:#059669;">怎么起量与变现（已知数据）：</strong>访谈围绕AI UGC广告是否有效、模型与harness快速变化时为何要选灵活工具展开；原文未披露具体收入。</p>
+<p style="margin:0 0 10px 0;"><strong style="color:#059669;">避坑点与可借用思路：</strong>模型层变化快，别把工具链锁死在单一harness上；AI UGC广告先小预算实测再放大。可借鉴：把营销流程做成可插拔技能目录，降低使用门槛。</p>
+<hr style="border:none;border-top:1px solid rgba(127,127,127,0.22);margin:14px 0 10px 0;"/>
+<p style="margin:0;font-size:13px;opacity:0.8;">YT · Greg Isenberg · Greg Isenberg · 2026-12-30 11:00 CST &nbsp;|&nbsp; <a href="https://www.youtube.com/shorts/EuJ8WNFwaXE">阅读原文 / 来源 ↗</a></p>
+</div>]]></description>
+    </item>
+    <item>
+      <title>[流量与起号] AI 代理跑 Google 广告与营销工具链</title>
+      <link>https://www.youtube.com/shorts/eX_L63VC_-M</link>
+      <guid isPermaLink="false">daily-feeds:sidehustle:5aeffb71eb344818ae61196a</guid>
+      <pubDate>Wed, 30 Dec 2026 02:00:29 GMT</pubDate>
+      <category>流量与起号</category>
+      <description><![CDATA[<div style="font-family:-apple-system,BlinkMacSystemFont,'PingFang SC',sans-serif;line-height:1.68;">
+<p style="margin:0 0 12px 0;"><span style="display:inline-block;padding:2px 8px;border-radius:4px;border:1px solid #059669;color:#059669;font-size:12px;font-weight:600;">流量与起号</span> <span style="display:inline-block;padding:2px 8px;border-radius:4px;background:rgba(127,127,127,0.14);font-size:12px;font-weight:600;">86/100</span> <span style="font-size:12px;opacity:0.75;">#001</span></p>
+<p style="margin:0 0 10px 0;"><strong style="color:#059669;">谁在做 / 做什么：</strong>Greg Isenberg 访谈 Cody Schneider（Graphed 负责人），演示如何用编码代理把营销“开源化”，自建定制营销软件。</p>
+<p style="margin:0 0 10px 0;"><strong style="color:#059669;">实操流程与 AI 工具链：</strong>现场从 Graphed 营销技能目录安装工具：UGC 广告工作室、广告间谍工具、线索 enrichment 表格、Slack 里的 AI 营销员工。</p>
+<p style="margin:0 0 10px 0;"><strong style="color:#059669;">怎么起量与变现（已知数据）：</strong>原文未披露具体收入/起量数据；仅讨论 AI UGC 广告是否有效及灵活工具重要性。</p>
+<p style="margin:0 0 10px 0;"><strong style="color:#059669;">避坑点与可借用思路：</strong>模型与 harness 变化快，工具要灵活；可借鉴用编码代理搭营销软件、用技能目录快速装工具。</p>
+<hr style="border:none;border-top:1px solid rgba(127,127,127,0.22);margin:14px 0 10px 0;"/>
+<p style="margin:0;font-size:13px;opacity:0.8;">YT · Greg Isenberg · Greg Isenberg · 2026-12-30 10:00 CST &nbsp;|&nbsp; <a href="https://www.youtube.com/shorts/eX_L63VC_-M">阅读原文 / 来源 ↗</a></p>
+</div>]]></description>
+    </item>
+    <item>
+      <title>[流量与起号] 19岁少年Cut AI：UGC视频AI剪辑+TikTok广告月入60万刀</title>
+      <link>https://www.youtube.com/shorts/BPDAzFoqCno</link>
+      <guid isPermaLink="false">daily-feeds:sidehustle:16cdc69503fe1bbbbcc5cae3</guid>
+      <pubDate>Tue, 29 Dec 2026 22:47:47 GMT</pubDate>
+      <category>流量与起号</category>
+      <description><![CDATA[<div style="font-family:-apple-system,BlinkMacSystemFont,'PingFang SC',sans-serif;line-height:1.68;">
+<p style="margin:0 0 12px 0;"><span style="display:inline-block;padding:2px 8px;border-radius:4px;border:1px solid #059669;color:#059669;font-size:12px;font-weight:600;">流量与起号</span> <span style="display:inline-block;padding:2px 8px;border-radius:4px;background:rgba(127,127,127,0.14);font-size:12px;font-weight:600;">82/100</span> <span style="font-size:12px;opacity:0.75;">#001</span></p>
+<p style="margin:0 0 10px 0;"><strong style="color:#059669;">谁在做 / 做什么：</strong>Keoni，19岁，Cut AI创始人，产品用AI帮UGC创作者和TikTok Shop联盟客剪辑视频，是其第一款应用。</p>
+<p style="margin:0 0 10px 0;"><strong style="color:#059669;">实操流程与 AI 工具链：</strong>创作者自发在社媒发布使用Cut AI的视频后，他把这些UGC素材直接投进TikTok广告系统，用AI剪辑批量处理素材。</p>
+<p style="margin:0 0 10px 0;"><strong style="color:#059669;">怎么起量与变现（已知数据）：</strong>零TikTok广告经验，单日广告带来约3.2万美元；Cut AI目前月入约60万美元；单条UGC视频跑出约180万播放。</p>
+<p style="margin:0 0 10px 0;"><strong style="color:#059669;">避坑点与可借用思路：</strong>不必等成为广告专家再投流，先让真实用户内容跑起来；UGC素材+TikTok广告的组合门槛低、可复制，适合AI小工具冷启动。</p>
+<hr style="border:none;border-top:1px solid rgba(127,127,127,0.22);margin:14px 0 10px 0;"/>
+<p style="margin:0;font-size:13px;opacity:0.8;">YT · Starter Story · Starter Story · 2026-12-30 06:47 CST &nbsp;|&nbsp; <a href="https://www.youtube.com/shorts/BPDAzFoqCno">阅读原文 / 来源 ↗</a></p>
+</div>]]></description>
+    </item>
+    <item>
+      <title>[AI 副业实操] 小红书不露脸AI副业4赛道拆解</title>
+      <link>https://www.youtube.com/watch?v=yU0G8m9onSU</link>
+      <guid isPermaLink="false">daily-feeds:sidehustle:ceaec86b6e512774a0aa62f5</guid>
+      <pubDate>Tue, 29 Dec 2026 07:53:04 GMT</pubDate>
+      <category>AI 副业实操</category>
+      <description><![CDATA[<div style="font-family:-apple-system,BlinkMacSystemFont,'PingFang SC',sans-serif;line-height:1.68;">
+<p style="margin:0 0 12px 0;"><span style="display:inline-block;padding:2px 8px;border-radius:4px;border:1px solid #059669;color:#059669;font-size:12px;font-weight:600;">AI 副业实操</span> <span style="display:inline-block;padding:2px 8px;border-radius:4px;background:rgba(127,127,127,0.14);font-size:12px;font-weight:600;">88/100</span> <span style="font-size:12px;opacity:0.75;">#001</span></p>
+<p style="margin:0 0 10px 0;"><strong style="color:#059669;">谁在做 / 做什么：</strong>UP主盈夏（频道「盈夏AI轻创业」）拆解4个2027年值得研究的小红书不露脸AI赛道：健康知识图文、儿童英语启蒙动画、生活小妙招图文等，主打普通人零专业门槛低成本入局。</p>
+<p style="margin:0 0 10px 0;"><strong style="color:#059669;">实操流程与 AI 工具链：</strong>用ChatGPT分析爆款笔记、生成原创选题与整套图文，并把流程封装成Skill重复调用；儿童英语动画方向用ChatGPT生成故事、3D卡通角色与分镜提示词，可灵制作动画，剪映加中英双语字幕。</p>
+<p style="margin:0 0 10px 0;"><strong style="color:#059669;">怎么起量与变现（已知数据）：</strong>案例数据：健康知识图文账号积累16万粉丝、单条广告报价上万；生活小妙招账号涨粉8.8万；儿童英语启蒙动画账号带货并出售数字产品累计卖出2万多元。</p>
+<p style="margin:0 0 10px 0;"><strong style="color:#059669;">避坑点与可借用思路：</strong>核心差异不在「有没有AI」，而在能否拆解爆款逻辑——有人每天批量发几十篇却没人看。可借鉴点：把成熟流程封装成Skill实现复用，用数字产品+带货双路径变现，不露脸不依赖摄影团队。</p>
+<hr style="border:none;border-top:1px solid rgba(127,127,127,0.22);margin:14px 0 10px 0;"/>
+<p style="margin:0;font-size:13px;opacity:0.8;">YT · 盈夏AI轻创业 · 盈夏AI轻创业 · 2026-12-29 15:53 CST &nbsp;|&nbsp; <a href="https://www.youtube.com/watch?v=yU0G8m9onSU">阅读原文 / 来源 ↗</a></p>
+</div>]]></description>
+    </item>
+    <item>
+      <title>[人物访谈] 抖音AI萌宠影片兼职月入10万</title>
+      <link>https://news.google.com/rss/articles/CBMiugNBVV95cUxOQUVzelBWWEUtTTVKYk1JY0l4WE9OSEdHQU0tZzR5YWdHa1dUUE5laXRYN05ZZXBHUzdlNXhwUFJRNkdXdUlaaEJ0cVlqRzdqRDlIbVVJbl9MVURnVmxCOHVncXlqTjJ6cUxDTUtRbVR2ZUtta2phTDIzS1F0clRwZHZlRDdSNURYa2FTNFMzYUQ2bUdzTzJMSmtMVW5lSy1qQlVhVl9lY1ZYRUl5Q3hxMTh6THV4UUVFMDdyT09ySlhSX2pfV3FzaHpMeFcyWnlfOGpMY2UzSzE0dXBZRE1FX01YT1pTMG5YY01Lam5wcllwUUoxY3VwZFNkMTJWU2ktV1lVMXA2X0VMNFNYY2tHeGlRZ0lPM0xhd2FldS1wQVc2MF9pX1U3M3Q4ME96dmNPYm9LOHZNZXEtX3RQTjlkbmNLZ3BlZHlCajVhWHo5R1FzX2c3c3VBdXVTbUpuYjZldWhsZ0lLUW5YN2pKWFdYcXE0N0U2Nmw4UVpsZDZRVmMzeXRwU2FzTTQ1ODlEYkw2Q3BXU2xqd2t1VUZuZVcwcnpDM3pyb2NjbE1zanFJSGJZNV9aUjl0aHpB?oc=5</link>
+      <guid isPermaLink="false">daily-feeds:sidehustle:17f01b4c6dce03e011eeec0e</guid>
+      <pubDate>Sun, 20 Dec 2026 08:00:00 GMT</pubDate>
+      <category>人物访谈</category>
+      <description><![CDATA[<div style="font-family:-apple-system,BlinkMacSystemFont,'PingFang SC',sans-serif;line-height:1.68;">
+<p style="margin:0 0 12px 0;"><span style="display:inline-block;padding:2px 8px;border-radius:4px;border:1px solid #059669;color:#059669;font-size:12px;font-weight:600;">人物访谈</span> <span style="display:inline-block;padding:2px 8px;border-radius:4px;background:rgba(127,127,127,0.14);font-size:12px;font-weight:600;">80/100</span> <span style="font-size:12px;opacity:0.75;">#001</span></p>
+<p style="margin:0 0 10px 0;"><strong style="color:#059669;">谁在做 / 做什么：</strong>香港01报道的一名女性兼职创作者，通过制作AI萌宠影片在抖音平台运营，几乎无技术门槛。</p>
+<p style="margin:0 0 10px 0;"><strong style="color:#059669;">实操流程与 AI 工具链：</strong>原文仅披露「每天仅花数小时」，未展开具体AI工具链与制作流程细节。</p>
+<p style="margin:0 0 10px 0;"><strong style="color:#059669;">怎么起量与变现（已知数据）：</strong>据称月入10万元，每天投入数小时。</p>
+<p style="margin:0 0 10px 0;"><strong style="color:#059669;">避坑点与可借用思路：</strong>原文信息有限，未披露选题策略、起量方法与成本结构；此类「月入10万」个案宣传需警惕幸存者偏差，建议将其作为赛道方向参考而非收入承诺。</p>
+<hr style="border:none;border-top:1px solid rgba(127,127,127,0.22);margin:14px 0 10px 0;"/>
+<p style="margin:0;font-size:13px;opacity:0.8;">Google News · 抖音AI副业 · 2026-12-20 16:00 CST &nbsp;|&nbsp; <a href="https://news.google.com/rss/articles/CBMiugNBVV95cUxOQUVzelBWWEUtTTVKYk1JY0l4WE9OSEdHQU0tZzR5YWdHa1dUUE5laXRYN05ZZXBHUzdlNXhwUFJRNkdXdUlaaEJ0cVlqRzdqRDlIbVVJbl9MVURnVmxCOHVncXlqTjJ6cUxDTUtRbVR2ZUtta2phTDIzS1F0clRwZHZlRDdSNURYa2FTNFMzYUQ2bUdzTzJMSmtMVW5lSy1qQlVhVl9lY1ZYRUl5Q3hxMTh6THV4UUVFMDdyT09ySlhSX2pfV3FzaHpMeFcyWnlfOGpMY2UzSzE0dXBZRE1FX01YT1pTMG5YY01Lam5wcllwUUoxY3VwZFNkMTJWU2ktV1lVMXA2X0VMNFNYY2tHeGlRZ0lPM0xhd2FldS1wQVc2MF9pX1U3M3Q4ME96dmNPYm9LOHZNZXEtX3RQTjlkbmNLZ3BlZHlCajVhWHo5R1FzX2c3c3VBdXVTbUpuYjZldWhsZ0lLUW5YN2pKWFdYcXE0N0U2Nmw4UVpsZDZRVmMzeXRwU2FzTTQ1ODlEYkw2Q3BXU2xqd2t1VUZuZVcwcnpDM3pyb2NjbE1zanFJSGJZNV9aUjl0aHpB?oc=5">阅读原文 / 来源 ↗</a></p>
+</div>]]></description>
+    </item>
+  </channel>
+</rss>

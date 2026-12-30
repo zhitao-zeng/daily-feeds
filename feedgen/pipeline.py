@@ -1,0 +1,184 @@
+"""Main orchestration pipeline: fetch -> curate -> privacy check -> render."""
+
+from __future__ import annotations
+
+import argparse
+import json
+import logging
+import shutil
+import sys
+import tempfile
+import time
+from datetime import datetime
+from pathlib import Path
+from typing import Any
+
+from .config import COLUMNS, DOCS_DIR, LOG_PATH, STATE_DIR, TZ
+from .curator import curate_column
+from .fetchers import fetch_kaggle_candidates, fetch_rsi_candidates, fetch_sidehustle_candidates
+from .llm import PhanthyLLMClient
+from .privacy import assert_public_safe
+from .renderer import write_all_outputs
+from .state import FeedState
+
+logger = logging.getLogger("daily_feeds")
+
+
+def _setup_logging(log_path: Path = LOG_PATH) -> None:
+    log_path.parent.mkdir(parents=True, exist_ok=True)
+    handlers: list[logging.Handler] = [logging.StreamHandler(sys.stdout)]
+    try:
+        handlers.append(logging.FileHandler(log_path, encoding="utf-8"))
+    except OSError:
+        pass
+    logging.basicConfig(
+        level=logging.INFO,
+        format="%(asctime)s [%(levelname)s] %(message)s",
+        handlers=handlers,
+        force=True,
+    )
+
+
+def run_pipeline(
+    *,
+    docs_dir: Path = DOCS_DIR,
+    state_dir: Path = STATE_DIR,
+    llm: PhanthyLLMClient | None = None,
+    fetchers: dict[str, Any] | None = None,
+    now: datetime | None = None,
+    dry_run: bool = False,
+) -> dict[str, Any]:
+    """Run one complete curation cycle with atomic staging and privacy gate."""
+    current = (now or datetime.now(TZ)).astimezone(TZ)
+    today_str = current.strftime("%Y-%m-%d")
+
+    state = FeedState(state_dir=state_dir)
+    issue_num, issue_label = state.next_issue_label(today_str)
+    seen_ids = set(state.seen.keys())
+    llm_client = llm or PhanthyLLMClient()
+
+    active_fetchers = fetchers or {
+        "kaggle": lambda: fetch_kaggle_candidates(seen=seen_ids),
+        "rsi": lambda: fetch_rsi_candidates(seen=seen_ids),
+        "sidehustle": lambda: fetch_sidehustle_candidates(seen=seen_ids),
+    }
+
+    summary: dict[str, Any] = {
+        "issue": issue_label,
+        "date": today_str,
+        "run_at": current.isoformat(),
+        "columns": {},
+        "total_new": 0,
+    }
+
+    all_new_cards: list[dict[str, Any]] = []
+    for col in COLUMNS:
+        key = col["key"]
+        logger.info("Fetching column %s (%s)...", key, col["full_title"])
+        col_report: dict[str, Any] = {
+            "candidates": 0,
+            "sources_ok": 0,
+            "sources_failed": 0,
+            "new_count": 0,
+            "model": "none",
+            "titles": [],
+            "errors": [],
+        }
+        try:
+            t0 = time.monotonic()
+            fres = active_fetchers[key]()
+            fetch_sec = time.monotonic() - t0
+            col_report["candidates"] = len(fres.entries)
+            col_report["sources_ok"] = fres.sources_ok
+            col_report["sources_failed"] = fres.sources_failed
+            col_report["errors"] = fres.errors[:10]
+            logger.info(
+                "[%s] fetched %d candidates (%d ok / %d fail) in %.1fs",
+                key, len(fres.entries), fres.sources_ok, fres.sources_failed, fetch_sec,
+            )
+            for err in fres.errors:
+                logger.warning("[%s] source warning: %s", key, err)
+
+            if fres.entries:
+                t1 = time.monotonic()
+                cards, model_used = curate_column(
+                    key,
+                    fres.entries,
+                    llm_client,
+                    issue_label=issue_label,
+                    issue_date=today_str,
+                    now=current,
+                )
+                llm_sec = time.monotonic() - t1
+                logger.info(
+                    "[%s] curated %d/%d items with %s in %.1fs",
+                    key, len(cards), len(fres.entries), model_used, llm_sec,
+                )
+                col_report["model"] = model_used
+                all_new_cards.extend(cards)
+                col_report["new_count"] = len(cards)
+                col_report["titles"] = [
+                    {"title": c["title"], "tag": c["tag"], "score": c["score"], "url": c["url"]}
+                    for c in cards
+                ]
+            else:
+                logger.info("[%s] 0 new candidates; publishing 0 new items.", key)
+        except Exception as exc:
+            logger.exception("[%s] column failed gracefully: %s", key, exc)
+            col_report["errors"].append(str(exc))
+
+        summary["columns"][key] = col_report
+        summary["total_new"] += col_report["new_count"]
+
+    added = state.add_items(all_new_cards, current)
+    summary["added_after_dedup"] = added
+
+    # Render to temporary staging directory and run privacy guard BEFORE touching docs/
+    with tempfile.TemporaryDirectory(prefix="daily-feeds-stage-") as tmp:
+        stage_dir = Path(tmp) / "docs"
+        write_all_outputs(
+            stage_dir,
+            state.items,
+            issue_label=issue_label,
+            issue_date=today_str,
+            now=current,
+        )
+        assert_public_safe(stage_dir)
+        if not dry_run:
+            docs_dir.mkdir(parents=True, exist_ok=True)
+            for item_path in stage_dir.iterdir():
+                target = docs_dir / item_path.name
+                shutil.copy2(item_path, target)
+            # Final guard check on actual docs/ directory
+            assert_public_safe(docs_dir)
+            state.record_run(issue_num, today_str, current)
+            state.save()
+
+    summary["archive_total"] = len(state.items)
+    logger.info("RUN_SUMMARY %s", json.dumps(summary, ensure_ascii=False))
+    return summary
+
+
+def main(argv: list[str] | None = None) -> int:
+    parser = argparse.ArgumentParser(description="Generate curated daily RSS feeds.")
+    parser.add_argument("--run-once", action="store_true", help="Execute one full curation cycle.")
+    parser.add_argument("--dry-run", action="store_true", help="Run without modifying docs/ or state/.")
+    parser.add_argument("--check-privacy", action="store_true", help="Only run privacy guard on docs/.")
+    args = parser.parse_args(argv)
+
+    _setup_logging()
+    if args.check_privacy:
+        assert_public_safe(DOCS_DIR)
+        logger.info("Privacy guard passed for %s", DOCS_DIR)
+        return 0
+
+    if not args.run_once and not args.dry_run:
+        parser.print_help()
+        return 2
+
+    run_pipeline(dry_run=args.dry_run)
+    return 0
+
+
+if __name__ == "__main__":
+    raise SystemExit(main())
