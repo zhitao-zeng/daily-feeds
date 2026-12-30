@@ -108,6 +108,7 @@ def run_pipeline(
                     issue_label=issue_label,
                     issue_date=today_str,
                     now=current,
+                    fetch_meta=fres.meta,
                 )
                 llm_sec = time.monotonic() - t1
                 logger.info(
@@ -118,7 +119,13 @@ def run_pipeline(
                 all_new_cards.extend(cards)
                 col_report["new_count"] = len(cards)
                 col_report["titles"] = [
-                    {"title": c["title"], "tag": c["tag"], "score": c["score"], "url": c["url"]}
+                    {
+                        "title": c["title"],
+                        "tag": c["tag"],
+                        "score": c["score"],
+                        "slug": c.get("slug", ""),
+                        "source_url": c["url"],
+                    }
                     for c in cards
                 ]
             else:
@@ -146,9 +153,16 @@ def run_pipeline(
         assert_public_safe(stage_dir)
         if not dry_run:
             docs_dir.mkdir(parents=True, exist_ok=True)
+            # Cleanly sync staged tree (including articles/ and issues/) into docs/
+            for child in list(docs_dir.iterdir()):
+                if child.name in ("articles", "issues") and child.is_dir():
+                    shutil.rmtree(child)
             for item_path in stage_dir.iterdir():
                 target = docs_dir / item_path.name
-                shutil.copy2(item_path, target)
+                if item_path.is_dir():
+                    shutil.copytree(item_path, target)
+                else:
+                    shutil.copy2(item_path, target)
             # Final guard check on actual docs/ directory
             assert_public_safe(docs_dir)
             state.record_run(issue_num, today_str, current)

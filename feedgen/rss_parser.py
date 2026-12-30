@@ -89,7 +89,7 @@ def parse_feed(xml_bytes: bytes, source_name: str, max_items: int = 25) -> list[
             title = strip_html(_child_text(item, "title"), 300)
             link = _child_text(item, "link", "guid")
             desc = _child_text(item, f"{CONTENT_NS}encoded", "description")
-            summary = strip_html(desc, 1400)
+            summary = strip_html(desc, 2200)
             pub_raw = _child_text(item, "pubDate", f"{DC_NS}date", "updated")
             author = _child_text(item, f"{DC_NS}creator", "author")
             if title and link:

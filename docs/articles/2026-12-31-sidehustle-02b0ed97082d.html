@@ -1,0 +1,208 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8"/>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>AI UGC广告不是slop：Cody Schneider的营销工程师账本 · 《AI 副业与实战访谈》</title>
+  <meta name="description" content="Greg Isenberg请回Cody Schneider演示Graphed的营销技能目录，用Claude Code+SeedDance+Mirage Tesseract把AI UGC广告做成可验证、可替换租用软件的工作流。真需求不是“做个AI广告”，而是用$3头像视频在几小时内验证概念，并把实时数据、工具路由和代码托"/>
+  <style>
+    :root {
+      --bg: #f6f7f9;
+      --card: #ffffff;
+      --text: #111827;
+      --muted: #6b7280;
+      --border: #e5e7eb;
+      --pill-bg: #eef2f7;
+      --primary: #111827;
+      --primary-text: #ffffff;
+      --code-bg: #f3f4f6;
+      --callout-bg: #f1f5f9;
+      --shadow: 0 1px 3px rgba(15, 23, 42, 0.05);
+    }
+    @media (prefers-color-scheme: dark) {
+      :root {
+        --bg: #0b0e14;
+        --card: #131823;
+        --text: #e5e7eb;
+        --muted: #9ca3af;
+        --border: #252c3b;
+        --pill-bg: #1f2735;
+        --primary: #e5e7eb;
+        --primary-text: #0b0e14;
+        --code-bg: #0f141d;
+        --callout-bg: #1a2232;
+        --shadow: 0 1px 4px rgba(0, 0, 0, 0.35);
+      }
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      font-family: -apple-system, BlinkMacSystemFont, "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", "Noto Sans CJK SC", sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      line-height: 1.75;
+      -webkit-font-smoothing: antialiased;
+    }
+    a { color: inherit; }
+    .badge {
+      display: inline-block;
+      padding: 2px 9px;
+      border-radius: 5px;
+      font-size: 12px;
+      font-weight: 600;
+      line-height: 1.45;
+    }
+    .badge-col { color: #ffffff; }
+    .badge-tag { border: 1px solid currentColor; background: transparent; }
+    .badge-score { background: var(--pill-bg); color: var(--text); }
+    .meta-issue { font-size: 12.5px; color: var(--muted); }
+    .art-wrap {
+      max-width: 740px;
+      margin: 0 auto;
+      padding: 28px 20px 64px;
+    }
+    .top-nav {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      margin-bottom: 24px;
+      font-size: 13.5px;
+      color: var(--muted);
+    }
+    .top-nav a {
+      text-decoration: none;
+      font-weight: 600;
+    }
+    .top-nav a:hover { color: var(--text); text-decoration: underline; }
+    .article-card {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-top: 4px solid #059669;
+      border-radius: 14px;
+      padding: clamp(22px, 4vw, 38px);
+      box-shadow: var(--shadow);
+    }
+    .meta-row {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 8px;
+      margin-bottom: 14px;
+    }
+    h1 {
+      margin: 0 0 10px 0;
+      font-size: clamp(22px, 3.6vw, 29px);
+      line-height: 1.32;
+      letter-spacing: -0.015em;
+    }
+    .orig-title {
+      margin: 0 0 10px 0;
+      font-size: 13px;
+      color: var(--muted);
+    }
+    .byline {
+      margin: 0 0 22px 0;
+      font-size: 13px;
+      color: var(--muted);
+      padding-bottom: 16px;
+      border-bottom: 1px solid var(--border);
+    }
+    .tldr {
+      background: var(--callout-bg);
+      border-left: 4px solid #059669;
+      border-radius: 0 8px 8px 0;
+      padding: 14px 16px;
+      margin: 0 0 24px 0;
+      font-size: 15px;
+    }
+    .tldr strong {
+      display: block;
+      font-size: 12.5px;
+      color: #059669;
+      margin-bottom: 4px;
+      letter-spacing: 0.02em;
+    }
+    .tldr p { margin: 0; }
+    .art-sec { margin: 22px 0; }
+    .art-sec h2 {
+      margin: 0 0 10px 0;
+      font-size: 17px;
+      color: #059669;
+      line-height: 1.35;
+    }
+    .art-sec p {
+      margin: 0 0 12px 0;
+      font-size: 15.5px;
+    }
+    .art-sec ul {
+      margin: 6px 0 12px 0;
+      padding-left: 22px;
+      font-size: 15.5px;
+    }
+    .art-sec li { margin-bottom: 7px; }
+    .art-takeaways {
+      background: var(--callout-bg);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 14px 18px 6px;
+    }
+    .art-foot {
+      margin-top: 28px;
+      padding-top: 18px;
+      border-top: 1px solid var(--border);
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      font-size: 13.5px;
+    }
+    .btn-link {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 8px 14px;
+      border-radius: 8px;
+      border: 1px solid var(--border);
+      background: var(--bg);
+      text-decoration: none;
+      font-weight: 600;
+      font-size: 13px;
+    }
+    .btn-link:hover { border-color: var(--muted); }
+    .btn-rss {
+      background: #059669;
+      color: #ffffff;
+      border-color: #059669;
+    }
+  </style>
+</head>
+<body>
+  <div class="art-wrap">
+    <nav class="top-nav">
+      <a href="../">← 返回首页</a>
+      <a href="../issues/2026-12-31.html">本期合集 #001（2026-12-31）</a>
+    </nav>
+    <article class="article-card">
+      <div class="meta-row">
+        <span class="badge badge-col" style="background:#059669">AI 副业与实战访谈</span>
+        <span class="badge badge-tag" style="border-color:#059669;color:#059669">人物访谈</span>
+        <span class="badge badge-score">84/100</span>
+        <span class="meta-issue">#001</span>
+      </div>
+      <h1>AI UGC广告不是slop：Cody Schneider的营销工程师账本</h1>
+      <p class="orig-title">原标题：AI Agents for Marketing FULL COURSE (2027)</p>
+      <p class="byline">YT · Greg Isenberg · Greg Isenberg · 2026-12-29 07:00 CST</p>
+      <div class="tldr"><strong>核心结论</strong><p>Greg Isenberg请回Cody Schneider演示Graphed的营销技能目录，用Claude Code+SeedDance+Mirage Tesseract把AI UGC广告做成可验证、可替换租用软件的工作流。真需求不是“做个AI广告”，而是用$3头像视频在几小时内验证概念，并把实时数据、工具路由和代码托管接进同一个agent。</p></div>
+      <section class="art-sec"><h2>真问题还是伪需求</h2><p style="margin:0 0 12px 0;">伪需求是“AI生成一堆广告素材”，真问题是“哪个概念能跑、多久能验证”。有人把AI UGC广告叫marketing slop，Cody的回应是skill issue：团队每月发货 tens of thousands of ads，并把素材连到live data。$3的avatar video几小时内就能告诉你概念成不成，human reads paying...（正文在此截断，但方向明确：用极低成本素材换快速信号，而不是堆产量。</p></section><section class="art-sec"><h2>商业逻辑、实操流程与 AI 工具链</h2><p style="margin:0 0 12px 0;">流程很具体：Claude Code先research Idea Browser customers，写10条campaign scripts；UGC ad studio把每条script转voice read，送SeedDance生成头像视频；用word-by-word transcript压节奏；脚本丢了直接发screenshot让agent修，再加bulk download按钮，再用Mirage Tesseract做motion graphics。Cody说agent要跑通需要三样东西：live data stream、tool router、host code的地方。技能目录里还装了ad spy tool、lead enrichment tables，以及一个住在Slack里的AI marketing employee。</p></section><section class="art-sec"><h2>起量渠道与变现账本</h2><p style="margin:0 0 12px 0;">渠道是Greg Isenberg播客/YouTube：视频76分51秒，播放95597，发布于2026-12-29。变现闭环没有公开定价表，但能看出三层：一是给自家业务做低成本素材验证；二是把这套skills目录和FREE Marketing Engineering Course作为引流/教学入口；三是面向run business、sell marketing services、想成为marketing engineer的人卖“可安装的工具包”。未披露的是每套skill的定价、转化率与广告ROI，所以别把“tens of thousands ads”直接当成你能复制的收入。</p></section><section class="art-sec"><h2>反常识教训与可复制动作</h2><p style="margin:0 0 12px 0;">反常识有三条：一是模型和harnesses一直在变，所以工具要flexible而不是押注单一agent；二是营销正在被open source，GitHub上skills质量过去五个月明显jump；三是别只让agent写脚本，要让它run the work，并教AI think like you。可复制动作：先装一个UGC ad studio跑10条脚本，再接实时数据看哪个概念几小时内胜出，再决定是否把ad spy/lead enrichment/Slack employee接进同一套工具链。</p></section>
+      <section class="art-sec art-takeaways"><h2>可直接带走的要点</h2><ul><li>用Claude Code写脚本→SeedDance生成头像视频→word-by-word transcript压节奏，$3素材几小时验证概念。</li><li>agent跑通需要live data stream、tool router、host code三件套，技能目录比单点工具更重要。</li><li>别只堆AI UGC产量；把素材连到实时数据，再决定替换哪些租来的软件或卖给谁。</li></ul></section>
+      <div class="art-foot">
+        <a class="btn-link" href="https://www.youtube.com/watch?v=ITJs0RaRNEc" target="_blank" rel="noopener noreferrer">查看原始来源 ↗</a>
+        <a class="btn-link btn-rss" href="../feed-sidehustle.xml">订阅本栏 RSS</a>
+      </div>
+    </article>
+  </div>
+</body>
+</html>

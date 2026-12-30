@@ -72,7 +72,7 @@ COLUMNS = [
         "title": "AI 副业与实战访谈",
         "full_title": "《AI 副业与实战访谈》",
         "filename": "feed-sidehustle.xml",
-        "description": "拒绝割韭菜与空洞估值表，只保留真实选品、AI 工具链、起量与变现复盘。",
+        "description": "拒绝花边暴富短讯与工具清单，聚焦反噱头的 AI 商业常识、真伪需求辨析、创业者访谈与实战复盘。",
         "accent": "#059669",
     },
 ]

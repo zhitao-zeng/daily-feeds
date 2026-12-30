@@ -3,89 +3,45 @@
   <channel>
     <title>《AI 副业与实战访谈》 · 每日精选</title>
     <link>https://zhitao-zeng.github.io/daily-feeds/</link>
-    <description>拒绝割韭菜与空洞估值表，只保留真实选品、AI 工具链、起量与变现复盘。</description>
+    <description>拒绝花边暴富短讯与工具清单，聚焦反噱头的 AI 商业常识、真伪需求辨析、创业者访谈与实战复盘。</description>
     <language>zh-CN</language>
-    <lastBuildDate>Wed, 30 Dec 2026 17:33:58 GMT</lastBuildDate>
+    <lastBuildDate>Wed, 30 Dec 2026 17:51:55 GMT</lastBuildDate>
     <ttl>720</ttl>
     <atom:link href="https://zhitao-zeng.github.io/daily-feeds/feed-sidehustle.xml" rel="self" type="application/rss+xml"/>
     <item>
-      <title>[人物访谈] Graphed创始人：把AI营销员工装进Slack</title>
-      <link>https://www.youtube.com/shorts/EuJ8WNFwaXE</link>
-      <guid isPermaLink="false">daily-feeds:sidehustle:b2518f0541d32c3941ae969a</guid>
-      <pubDate>Wed, 30 Dec 2026 03:00:09 GMT</pubDate>
+      <title>[人物访谈] AI UGC广告不是slop：Cody Schneider的营销工程师账本</title>
+      <link>https://zhitao-zeng.github.io/daily-feeds/articles/2026-12-31-sidehustle-02b0ed97082d.html</link>
+      <guid isPermaLink="false">daily-feeds:sidehustle:02b0ed97082d76377c55b140</guid>
+      <pubDate>Mon, 28 Dec 2026 23:00:14 GMT</pubDate>
       <category>人物访谈</category>
-      <description><![CDATA[<div style="font-family:-apple-system,BlinkMacSystemFont,'PingFang SC',sans-serif;line-height:1.68;">
-<p style="margin:0 0 12px 0;"><span style="display:inline-block;padding:2px 8px;border-radius:4px;border:1px solid #059669;color:#059669;font-size:12px;font-weight:600;">人物访谈</span> <span style="display:inline-block;padding:2px 8px;border-radius:4px;background:rgba(127,127,127,0.14);font-size:12px;font-weight:600;">85/100</span> <span style="font-size:12px;opacity:0.75;">#001</span></p>
-<p style="margin:0 0 10px 0;"><strong style="color:#059669;">谁在做 / 做什么：</strong>Cody Schneider，Graphed创始人，做可定制的AI营销软件与营销技能目录，主张把营销能力开源化、工具化。</p>
-<p style="margin:0 0 10px 0;"><strong style="color:#059669;">实操流程与 AI 工具链：</strong>直播现场安装Graphed营销技能目录中的工具：UGC广告工作室、广告间谍工具、lead enrichment表格，以及一个常驻Slack的AI营销员工。</p>
-<p style="margin:0 0 10px 0;"><strong style="color:#059669;">怎么起量与变现（已知数据）：</strong>访谈围绕AI UGC广告是否有效、模型与harness快速变化时为何要选灵活工具展开；原文未披露具体收入。</p>
-<p style="margin:0 0 10px 0;"><strong style="color:#059669;">避坑点与可借用思路：</strong>模型层变化快，别把工具链锁死在单一harness上；AI UGC广告先小预算实测再放大。可借鉴：把营销流程做成可插拔技能目录，降低使用门槛。</p>
-<hr style="border:none;border-top:1px solid rgba(127,127,127,0.22);margin:14px 0 10px 0;"/>
-<p style="margin:0;font-size:13px;opacity:0.8;">YT · Greg Isenberg · Greg Isenberg · 2026-12-30 11:00 CST &nbsp;|&nbsp; <a href="https://www.youtube.com/shorts/EuJ8WNFwaXE">阅读原文 / 来源 ↗</a></p>
+      <description><![CDATA[<div style="font-family:-apple-system,BlinkMacSystemFont,'PingFang SC',sans-serif;line-height:1.72;">
+<p style="margin:0 0 14px 0;"><span style="display:inline-block;padding:2px 8px;border-radius:4px;border:1px solid #059669;color:#059669;font-size:12px;font-weight:600;">人物访谈</span> <span style="display:inline-block;padding:2px 8px;border-radius:4px;background:rgba(127,127,127,0.14);font-size:12px;font-weight:600;">84/100</span> <span style="font-size:12px;opacity:0.75;">#001</span></p>
+<blockquote style="margin:0 0 16px 0;padding:10px 14px;border-left:3px solid #059669;background:rgba(127,127,127,0.08);border-radius:0 6px 6px 0;"><strong>核心结论：</strong>Greg Isenberg请回Cody Schneider演示Graphed的营销技能目录，用Claude Code+SeedDance+Mirage Tesseract把AI UGC广告做成可验证、可替换租用软件的工作流。真需求不是“做个AI广告”，而是用$3头像视频在几小时内验证概念，并把实时数据、工具路由和代码托管接进同一个agent。</blockquote>
+<h3 style="margin:16px 0 8px 0;font-size:15px;color:#059669;">真问题还是伪需求</h3><p style="margin:0 0 12px 0;">伪需求是“AI生成一堆广告素材”，真问题是“哪个概念能跑、多久能验证”。有人把AI UGC广告叫marketing slop，Cody的回应是skill issue：团队每月发货 tens of thousands of ads，并把素材连到live data。$3的avatar video几小时内就能告诉你概念成不成，human reads paying...（正文在此截断，但方向明确：用极低成本素材换快速信号，而不是堆产量。</p>
+<h3 style="margin:16px 0 8px 0;font-size:15px;color:#059669;">商业逻辑、实操流程与 AI 工具链</h3><p style="margin:0 0 12px 0;">流程很具体：Claude Code先research Idea Browser customers，写10条campaign scripts；UGC ad studio把每条script转voice read，送SeedDance生成头像视频；用word-by-word transcript压节奏；脚本丢了直接发screenshot让agent修，再加bulk download按钮，再用Mirage Tesseract做motion graphics。Cody说agent要跑通需要三样东西：live data stream、tool router、host code的地方。技能目录里还装了ad spy tool、lead enrichment tables，以及一个住在Slack里的AI marketing employee。</p>
+<h3 style="margin:16px 0 8px 0;font-size:15px;color:#059669;">起量渠道与变现账本</h3><p style="margin:0 0 12px 0;">渠道是Greg Isenberg播客/YouTube：视频76分51秒，播放95597，发布于2026-12-29。变现闭环没有公开定价表，但能看出三层：一是给自家业务做低成本素材验证；二是把这套skills目录和FREE Marketing Engineering Course作为引流/教学入口；三是面向run business、sell marketing services、想成为marketing engineer的人卖“可安装的工具包”。未披露的是每套skill的定价、转化率与广告ROI，所以别把“tens of thousands ads”直接当成你能复制的收入。</p>
+<h3 style="margin:16px 0 8px 0;font-size:15px;color:#059669;">反常识教训与可复制动作</h3><p style="margin:0 0 12px 0;">反常识有三条：一是模型和harnesses一直在变，所以工具要flexible而不是押注单一agent；二是营销正在被open source，GitHub上skills质量过去五个月明显jump；三是别只让agent写脚本，要让它run the work，并教AI think like you。可复制动作：先装一个UGC ad studio跑10条脚本，再接实时数据看哪个概念几小时内胜出，再决定是否把ad spy/lead enrichment/Slack employee接进同一套工具链。</p>
+<h3 style="margin:16px 0 8px 0;font-size:15px;color:#059669;">可直接带走的要点</h3><ul style="margin:0 0 12px 0;padding-left:20px;"><li style="margin:0 0 6px 0;">用Claude Code写脚本→SeedDance生成头像视频→word-by-word transcript压节奏，$3素材几小时验证概念。</li><li style="margin:0 0 6px 0;">agent跑通需要live data stream、tool router、host code三件套，技能目录比单点工具更重要。</li><li style="margin:0 0 6px 0;">别只堆AI UGC产量；把素材连到实时数据，再决定替换哪些租来的软件或卖给谁。</li></ul>
+<hr style="border:none;border-top:1px solid rgba(127,127,127,0.22);margin:18px 0 10px 0;"/>
+<p style="margin:0;font-size:13px;opacity:0.82;">YT · Greg Isenberg · Greg Isenberg · 2026-12-29 07:00 CST<br/><a href="https://zhitao-zeng.github.io/daily-feeds/articles/2026-12-31-sidehustle-02b0ed97082d.html">网页排版阅读</a> &nbsp;|&nbsp; <a href="https://www.youtube.com/watch?v=ITJs0RaRNEc">原始来源 ↗</a></p>
 </div>]]></description>
     </item>
     <item>
-      <title>[流量与起号] AI 代理跑 Google 广告与营销工具链</title>
-      <link>https://www.youtube.com/shorts/eX_L63VC_-M</link>
-      <guid isPermaLink="false">daily-feeds:sidehustle:5aeffb71eb344818ae61196a</guid>
-      <pubDate>Wed, 30 Dec 2026 02:00:29 GMT</pubDate>
-      <category>流量与起号</category>
-      <description><![CDATA[<div style="font-family:-apple-system,BlinkMacSystemFont,'PingFang SC',sans-serif;line-height:1.68;">
-<p style="margin:0 0 12px 0;"><span style="display:inline-block;padding:2px 8px;border-radius:4px;border:1px solid #059669;color:#059669;font-size:12px;font-weight:600;">流量与起号</span> <span style="display:inline-block;padding:2px 8px;border-radius:4px;background:rgba(127,127,127,0.14);font-size:12px;font-weight:600;">86/100</span> <span style="font-size:12px;opacity:0.75;">#001</span></p>
-<p style="margin:0 0 10px 0;"><strong style="color:#059669;">谁在做 / 做什么：</strong>Greg Isenberg 访谈 Cody Schneider（Graphed 负责人），演示如何用编码代理把营销“开源化”，自建定制营销软件。</p>
-<p style="margin:0 0 10px 0;"><strong style="color:#059669;">实操流程与 AI 工具链：</strong>现场从 Graphed 营销技能目录安装工具：UGC 广告工作室、广告间谍工具、线索 enrichment 表格、Slack 里的 AI 营销员工。</p>
-<p style="margin:0 0 10px 0;"><strong style="color:#059669;">怎么起量与变现（已知数据）：</strong>原文未披露具体收入/起量数据；仅讨论 AI UGC 广告是否有效及灵活工具重要性。</p>
-<p style="margin:0 0 10px 0;"><strong style="color:#059669;">避坑点与可借用思路：</strong>模型与 harness 变化快，工具要灵活；可借鉴用编码代理搭营销软件、用技能目录快速装工具。</p>
-<hr style="border:none;border-top:1px solid rgba(127,127,127,0.22);margin:14px 0 10px 0;"/>
-<p style="margin:0;font-size:13px;opacity:0.8;">YT · Greg Isenberg · Greg Isenberg · 2026-12-30 10:00 CST &nbsp;|&nbsp; <a href="https://www.youtube.com/shorts/eX_L63VC_-M">阅读原文 / 来源 ↗</a></p>
-</div>]]></description>
-    </item>
-    <item>
-      <title>[流量与起号] 19岁少年Cut AI：UGC视频AI剪辑+TikTok广告月入60万刀</title>
-      <link>https://www.youtube.com/shorts/BPDAzFoqCno</link>
-      <guid isPermaLink="false">daily-feeds:sidehustle:16cdc69503fe1bbbbcc5cae3</guid>
-      <pubDate>Tue, 29 Dec 2026 22:47:47 GMT</pubDate>
-      <category>流量与起号</category>
-      <description><![CDATA[<div style="font-family:-apple-system,BlinkMacSystemFont,'PingFang SC',sans-serif;line-height:1.68;">
-<p style="margin:0 0 12px 0;"><span style="display:inline-block;padding:2px 8px;border-radius:4px;border:1px solid #059669;color:#059669;font-size:12px;font-weight:600;">流量与起号</span> <span style="display:inline-block;padding:2px 8px;border-radius:4px;background:rgba(127,127,127,0.14);font-size:12px;font-weight:600;">82/100</span> <span style="font-size:12px;opacity:0.75;">#001</span></p>
-<p style="margin:0 0 10px 0;"><strong style="color:#059669;">谁在做 / 做什么：</strong>Keoni，19岁，Cut AI创始人，产品用AI帮UGC创作者和TikTok Shop联盟客剪辑视频，是其第一款应用。</p>
-<p style="margin:0 0 10px 0;"><strong style="color:#059669;">实操流程与 AI 工具链：</strong>创作者自发在社媒发布使用Cut AI的视频后，他把这些UGC素材直接投进TikTok广告系统，用AI剪辑批量处理素材。</p>
-<p style="margin:0 0 10px 0;"><strong style="color:#059669;">怎么起量与变现（已知数据）：</strong>零TikTok广告经验，单日广告带来约3.2万美元；Cut AI目前月入约60万美元；单条UGC视频跑出约180万播放。</p>
-<p style="margin:0 0 10px 0;"><strong style="color:#059669;">避坑点与可借用思路：</strong>不必等成为广告专家再投流，先让真实用户内容跑起来；UGC素材+TikTok广告的组合门槛低、可复制，适合AI小工具冷启动。</p>
-<hr style="border:none;border-top:1px solid rgba(127,127,127,0.22);margin:14px 0 10px 0;"/>
-<p style="margin:0;font-size:13px;opacity:0.8;">YT · Starter Story · Starter Story · 2026-12-30 06:47 CST &nbsp;|&nbsp; <a href="https://www.youtube.com/shorts/BPDAzFoqCno">阅读原文 / 来源 ↗</a></p>
-</div>]]></description>
-    </item>
-    <item>
-      <title>[AI 副业实操] 小红书不露脸AI副业4赛道拆解</title>
-      <link>https://www.youtube.com/watch?v=yU0G8m9onSU</link>
-      <guid isPermaLink="false">daily-feeds:sidehustle:ceaec86b6e512774a0aa62f5</guid>
-      <pubDate>Tue, 29 Dec 2026 07:53:04 GMT</pubDate>
-      <category>AI 副业实操</category>
-      <description><![CDATA[<div style="font-family:-apple-system,BlinkMacSystemFont,'PingFang SC',sans-serif;line-height:1.68;">
-<p style="margin:0 0 12px 0;"><span style="display:inline-block;padding:2px 8px;border-radius:4px;border:1px solid #059669;color:#059669;font-size:12px;font-weight:600;">AI 副业实操</span> <span style="display:inline-block;padding:2px 8px;border-radius:4px;background:rgba(127,127,127,0.14);font-size:12px;font-weight:600;">88/100</span> <span style="font-size:12px;opacity:0.75;">#001</span></p>
-<p style="margin:0 0 10px 0;"><strong style="color:#059669;">谁在做 / 做什么：</strong>UP主盈夏（频道「盈夏AI轻创业」）拆解4个2027年值得研究的小红书不露脸AI赛道：健康知识图文、儿童英语启蒙动画、生活小妙招图文等，主打普通人零专业门槛低成本入局。</p>
-<p style="margin:0 0 10px 0;"><strong style="color:#059669;">实操流程与 AI 工具链：</strong>用ChatGPT分析爆款笔记、生成原创选题与整套图文，并把流程封装成Skill重复调用；儿童英语动画方向用ChatGPT生成故事、3D卡通角色与分镜提示词，可灵制作动画，剪映加中英双语字幕。</p>
-<p style="margin:0 0 10px 0;"><strong style="color:#059669;">怎么起量与变现（已知数据）：</strong>案例数据：健康知识图文账号积累16万粉丝、单条广告报价上万；生活小妙招账号涨粉8.8万；儿童英语启蒙动画账号带货并出售数字产品累计卖出2万多元。</p>
-<p style="margin:0 0 10px 0;"><strong style="color:#059669;">避坑点与可借用思路：</strong>核心差异不在「有没有AI」，而在能否拆解爆款逻辑——有人每天批量发几十篇却没人看。可借鉴点：把成熟流程封装成Skill实现复用，用数字产品+带货双路径变现，不露脸不依赖摄影团队。</p>
-<hr style="border:none;border-top:1px solid rgba(127,127,127,0.22);margin:14px 0 10px 0;"/>
-<p style="margin:0;font-size:13px;opacity:0.8;">YT · 盈夏AI轻创业 · 盈夏AI轻创业 · 2026-12-29 15:53 CST &nbsp;|&nbsp; <a href="https://www.youtube.com/watch?v=yU0G8m9onSU">阅读原文 / 来源 ↗</a></p>
-</div>]]></description>
-    </item>
-    <item>
-      <title>[人物访谈] 抖音AI萌宠影片兼职月入10万</title>
-      <link>https://news.google.com/rss/articles/CBMiugNBVV95cUxOQUVzelBWWEUtTTVKYk1JY0l4WE9OSEdHQU0tZzR5YWdHa1dUUE5laXRYN05ZZXBHUzdlNXhwUFJRNkdXdUlaaEJ0cVlqRzdqRDlIbVVJbl9MVURnVmxCOHVncXlqTjJ6cUxDTUtRbVR2ZUtta2phTDIzS1F0clRwZHZlRDdSNURYa2FTNFMzYUQ2bUdzTzJMSmtMVW5lSy1qQlVhVl9lY1ZYRUl5Q3hxMTh6THV4UUVFMDdyT09ySlhSX2pfV3FzaHpMeFcyWnlfOGpMY2UzSzE0dXBZRE1FX01YT1pTMG5YY01Lam5wcllwUUoxY3VwZFNkMTJWU2ktV1lVMXA2X0VMNFNYY2tHeGlRZ0lPM0xhd2FldS1wQVc2MF9pX1U3M3Q4ME96dmNPYm9LOHZNZXEtX3RQTjlkbmNLZ3BlZHlCajVhWHo5R1FzX2c3c3VBdXVTbUpuYjZldWhsZ0lLUW5YN2pKWFdYcXE0N0U2Nmw4UVpsZDZRVmMzeXRwU2FzTTQ1ODlEYkw2Q3BXU2xqd2t1VUZuZVcwcnpDM3pyb2NjbE1zanFJSGJZNV9aUjl0aHpB?oc=5</link>
-      <guid isPermaLink="false">daily-feeds:sidehustle:17f01b4c6dce03e011eeec0e</guid>
-      <pubDate>Sun, 20 Dec 2026 08:00:00 GMT</pubDate>
+      <title>[人物访谈] 百人公司如何用MAGI-2把视频模型成本打下来？</title>
+      <link>https://zhitao-zeng.github.io/daily-feeds/articles/2026-12-31-sidehustle-9ac0e25f7440.html</link>
+      <guid isPermaLink="false">daily-feeds:sidehustle:9ac0e25f744054f105dca6f8</guid>
+      <pubDate>Wed, 23 Dec 2026 16:28:47 GMT</pubDate>
       <category>人物访谈</category>
-      <description><![CDATA[<div style="font-family:-apple-system,BlinkMacSystemFont,'PingFang SC',sans-serif;line-height:1.68;">
-<p style="margin:0 0 12px 0;"><span style="display:inline-block;padding:2px 8px;border-radius:4px;border:1px solid #059669;color:#059669;font-size:12px;font-weight:600;">人物访谈</span> <span style="display:inline-block;padding:2px 8px;border-radius:4px;background:rgba(127,127,127,0.14);font-size:12px;font-weight:600;">80/100</span> <span style="font-size:12px;opacity:0.75;">#001</span></p>
-<p style="margin:0 0 10px 0;"><strong style="color:#059669;">谁在做 / 做什么：</strong>香港01报道的一名女性兼职创作者，通过制作AI萌宠影片在抖音平台运营，几乎无技术门槛。</p>
-<p style="margin:0 0 10px 0;"><strong style="color:#059669;">实操流程与 AI 工具链：</strong>原文仅披露「每天仅花数小时」，未展开具体AI工具链与制作流程细节。</p>
-<p style="margin:0 0 10px 0;"><strong style="color:#059669;">怎么起量与变现（已知数据）：</strong>据称月入10万元，每天投入数小时。</p>
-<p style="margin:0 0 10px 0;"><strong style="color:#059669;">避坑点与可借用思路：</strong>原文信息有限，未披露选题策略、起量方法与成本结构；此类「月入10万」个案宣传需警惕幸存者偏差，建议将其作为赛道方向参考而非收入承诺。</p>
-<hr style="border:none;border-top:1px solid rgba(127,127,127,0.22);margin:14px 0 10px 0;"/>
-<p style="margin:0;font-size:13px;opacity:0.8;">Google News · 抖音AI副业 · 2026-12-20 16:00 CST &nbsp;|&nbsp; <a href="https://news.google.com/rss/articles/CBMiugNBVV95cUxOQUVzelBWWEUtTTVKYk1JY0l4WE9OSEdHQU0tZzR5YWdHa1dUUE5laXRYN05ZZXBHUzdlNXhwUFJRNkdXdUlaaEJ0cVlqRzdqRDlIbVVJbl9MVURnVmxCOHVncXlqTjJ6cUxDTUtRbVR2ZUtta2phTDIzS1F0clRwZHZlRDdSNURYa2FTNFMzYUQ2bUdzTzJMSmtMVW5lSy1qQlVhVl9lY1ZYRUl5Q3hxMTh6THV4UUVFMDdyT09ySlhSX2pfV3FzaHpMeFcyWnlfOGpMY2UzSzE0dXBZRE1FX01YT1pTMG5YY01Lam5wcllwUUoxY3VwZFNkMTJWU2ktV1lVMXA2X0VMNFNYY2tHeGlRZ0lPM0xhd2FldS1wQVc2MF9pX1U3M3Q4ME96dmNPYm9LOHZNZXEtX3RQTjlkbmNLZ3BlZHlCajVhWHo5R1FzX2c3c3VBdXVTbUpuYjZldWhsZ0lLUW5YN2pKWFdYcXE0N0U2Nmw4UVpsZDZRVmMzeXRwU2FzTTQ1ODlEYkw2Q3BXU2xqd2t1VUZuZVcwcnpDM3pyb2NjbE1zanFJSGJZNV9aUjl0aHpB?oc=5">阅读原文 / 来源 ↗</a></p>
+      <description><![CDATA[<div style="font-family:-apple-system,BlinkMacSystemFont,'PingFang SC',sans-serif;line-height:1.72;">
+<p style="margin:0 0 14px 0;"><span style="display:inline-block;padding:2px 8px;border-radius:4px;border:1px solid #059669;color:#059669;font-size:12px;font-weight:600;">人物访谈</span> <span style="display:inline-block;padding:2px 8px;border-radius:4px;background:rgba(127,127,127,0.14);font-size:12px;font-weight:600;">92/100</span> <span style="font-size:12px;opacity:0.75;">#001</span></p>
+<blockquote style="margin:0 0 16px 0;padding:10px 14px;border-left:3px solid #059669;background:rgba(127,127,127,0.08);border-radius:0 6px 6px 0;"><strong>核心结论：</strong>MAGI-2靠480B MoE+自研Infra把推理成本压到对手1/10，但低价只是获客，毛利要靠数据噪声与参考路数控制。榜单登顶不是护城河，Higgsfield接入与MAGI-3智能评测才是后续验证。</blockquote>
+<h3 style="margin:16px 0 8px 0;font-size:15px;color:#059669;">真问题还是伪需求</h3><p style="margin:0 0 12px 0;">不是问AI能不能做视频，而是巨头重兵压境下，百人公司如何在480B MoE上跑通原生音视频同构、30秒长镜头、20路多模态参考，并把推理成本压到对手1/10。伪需求是追逐参数榜单，真需求是交付稳定长镜头与可控多模态参考；MAGI-2在Artificial Analysis登顶，但HappyWan、Kling 4.5、PixVerse V7、Seedance 2.6接连发布，说明榜单只是入场券，不是护城河。</p>
+<h3 style="margin:16px 0 8px 0;font-size:15px;color:#059669;">商业逻辑、实操流程与AI工具链</h3><p style="margin:0 0 12px 0;">从GAGA到MoE，团队选择自研Infra，用MoE把算力成本摊薄；训练数据不能洗太干净，保留噪声与真实分布，避免模型变成精致但无用的演示。MAGI-1的苦涩教训让MAGI-2转向原生音视频同构，而不是先训视频再补音频。Code-to-Video冲击下，团队把代码生成与视频生成并入同一参考体系，20路多模态参考让文本、图像、音频、代码同时约束画面。</p>
+<h3 style="margin:16px 0 8px 0;font-size:15px;color:#059669;">起量渠道与变现账本</h3><p style="margin:0 0 12px 0;">发布后两周，MAGI-2刷屏，但播客未披露API定价、月活、收入与毛利率；只确认低价与毛利的选择是主动决策，推理成本到对手1/10。Higgsfield闪电接入说明渠道不是自建社区，而是接入现有创作者工作流。百人公司没有汇报线，靠有组织的科研推进，MAGI-3与智能评测在规划中，但商业化负责人王佳未给出ARR或客户名单，商业闭环仍待验证。</p>
+<h3 style="margin:16px 0 8px 0;font-size:15px;color:#059669;">反常识教训与可复制动作</h3><p style="margin:0 0 12px 0;">第一，成本底气来自自研Infra与MoE，不是模型规模本身；第二，数据保留噪声比过度清洗更能维持真实感；第三，低价是获客手段，毛利要靠推理成本与参考路数控制。可复制动作：先选一个长镜头+多模态参考的细分场景，用自研Infra压推理成本，再让Higgsfield类渠道接入，而不是先做通用视频平台。</p>
+<h3 style="margin:16px 0 8px 0;font-size:15px;color:#059669;">可直接带走的要点</h3><ul style="margin:0 0 12px 0;padding-left:20px;"><li style="margin:0 0 6px 0;">MAGI-2的1/10推理成本来自480B MoE+自研Infra，不是单纯堆参数。</li><li style="margin:0 0 6px 0;">数据不能洗太干净，噪声与真实分布是长镜头与多模态参考的稳定性来源。</li><li style="margin:0 0 6px 0;">低价获客后，毛利验证要看Higgsfield接入、MAGI-3智能评测与真实客户付费。</li></ul>
+<hr style="border:none;border-top:1px solid rgba(127,127,127,0.22);margin:18px 0 10px 0;"/>
+<p style="margin:0;font-size:13px;opacity:0.82;">YT · 十字路口Crossing · Koji杨远骋 · 2026-12-24 00:28 CST<br/><a href="https://zhitao-zeng.github.io/daily-feeds/articles/2026-12-31-sidehustle-9ac0e25f7440.html">网页排版阅读</a> &nbsp;|&nbsp; <a href="https://www.youtube.com/watch?v=pIXMNT_dDNY">原始来源 ↗</a></p>
 </div>]]></description>
     </item>
   </channel>

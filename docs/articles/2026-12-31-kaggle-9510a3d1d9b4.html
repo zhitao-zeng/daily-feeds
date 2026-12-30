@@ -1,0 +1,208 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8"/>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>manwithacat 的 VQCC 公开前沿：DQI 零失败代价排序与 REL_TIE=0 的挑选规则 · 《Kaggle 观察》</title>
+  <meta name="description" content="manwithacat 用 vqcc_picks 把公开电路按任务排序，DQI 任务用 dqi_zero_failure_cost=R(0 failures)×Q²×平均 Toffoli 作为排序代价，REL_TIE=0.0 意味着任何严格更低的代价都直接替换当前 pick。公开前沿由 release time 与相对"/>
+  <style>
+    :root {
+      --bg: #f6f7f9;
+      --card: #ffffff;
+      --text: #111827;
+      --muted: #6b7280;
+      --border: #e5e7eb;
+      --pill-bg: #eef2f7;
+      --primary: #111827;
+      --primary-text: #ffffff;
+      --code-bg: #f3f4f6;
+      --callout-bg: #f1f5f9;
+      --shadow: 0 1px 3px rgba(15, 23, 42, 0.05);
+    }
+    @media (prefers-color-scheme: dark) {
+      :root {
+        --bg: #0b0e14;
+        --card: #131823;
+        --text: #e5e7eb;
+        --muted: #9ca3af;
+        --border: #252c3b;
+        --pill-bg: #1f2735;
+        --primary: #e5e7eb;
+        --primary-text: #0b0e14;
+        --code-bg: #0f141d;
+        --callout-bg: #1a2232;
+        --shadow: 0 1px 4px rgba(0, 0, 0, 0.35);
+      }
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      font-family: -apple-system, BlinkMacSystemFont, "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", "Noto Sans CJK SC", sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      line-height: 1.75;
+      -webkit-font-smoothing: antialiased;
+    }
+    a { color: inherit; }
+    .badge {
+      display: inline-block;
+      padding: 2px 9px;
+      border-radius: 5px;
+      font-size: 12px;
+      font-weight: 600;
+      line-height: 1.45;
+    }
+    .badge-col { color: #ffffff; }
+    .badge-tag { border: 1px solid currentColor; background: transparent; }
+    .badge-score { background: var(--pill-bg); color: var(--text); }
+    .meta-issue { font-size: 12.5px; color: var(--muted); }
+    .art-wrap {
+      max-width: 740px;
+      margin: 0 auto;
+      padding: 28px 20px 64px;
+    }
+    .top-nav {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      margin-bottom: 24px;
+      font-size: 13.5px;
+      color: var(--muted);
+    }
+    .top-nav a {
+      text-decoration: none;
+      font-weight: 600;
+    }
+    .top-nav a:hover { color: var(--text); text-decoration: underline; }
+    .article-card {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-top: 4px solid #2563eb;
+      border-radius: 14px;
+      padding: clamp(22px, 4vw, 38px);
+      box-shadow: var(--shadow);
+    }
+    .meta-row {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 8px;
+      margin-bottom: 14px;
+    }
+    h1 {
+      margin: 0 0 10px 0;
+      font-size: clamp(22px, 3.6vw, 29px);
+      line-height: 1.32;
+      letter-spacing: -0.015em;
+    }
+    .orig-title {
+      margin: 0 0 10px 0;
+      font-size: 13px;
+      color: var(--muted);
+    }
+    .byline {
+      margin: 0 0 22px 0;
+      font-size: 13px;
+      color: var(--muted);
+      padding-bottom: 16px;
+      border-bottom: 1px solid var(--border);
+    }
+    .tldr {
+      background: var(--callout-bg);
+      border-left: 4px solid #2563eb;
+      border-radius: 0 8px 8px 0;
+      padding: 14px 16px;
+      margin: 0 0 24px 0;
+      font-size: 15px;
+    }
+    .tldr strong {
+      display: block;
+      font-size: 12.5px;
+      color: #2563eb;
+      margin-bottom: 4px;
+      letter-spacing: 0.02em;
+    }
+    .tldr p { margin: 0; }
+    .art-sec { margin: 22px 0; }
+    .art-sec h2 {
+      margin: 0 0 10px 0;
+      font-size: 17px;
+      color: #2563eb;
+      line-height: 1.35;
+    }
+    .art-sec p {
+      margin: 0 0 12px 0;
+      font-size: 15.5px;
+    }
+    .art-sec ul {
+      margin: 6px 0 12px 0;
+      padding-left: 22px;
+      font-size: 15.5px;
+    }
+    .art-sec li { margin-bottom: 7px; }
+    .art-takeaways {
+      background: var(--callout-bg);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 14px 18px 6px;
+    }
+    .art-foot {
+      margin-top: 28px;
+      padding-top: 18px;
+      border-top: 1px solid var(--border);
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      font-size: 13.5px;
+    }
+    .btn-link {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 8px 14px;
+      border-radius: 8px;
+      border: 1px solid var(--border);
+      background: var(--bg);
+      text-decoration: none;
+      font-weight: 600;
+      font-size: 13px;
+    }
+    .btn-link:hover { border-color: var(--muted); }
+    .btn-rss {
+      background: #2563eb;
+      color: #ffffff;
+      border-color: #2563eb;
+    }
+  </style>
+</head>
+<body>
+  <div class="art-wrap">
+    <nav class="top-nav">
+      <a href="../">← 返回首页</a>
+      <a href="../issues/2026-12-31.html">本期合集 #001（2026-12-31）</a>
+    </nav>
+    <article class="article-card">
+      <div class="meta-row">
+        <span class="badge badge-col" style="background:#2563eb">Kaggle 观察</span>
+        <span class="badge badge-tag" style="border-color:#2563eb;color:#2563eb">新赛速评</span>
+        <span class="badge badge-score">82/100</span>
+        <span class="meta-issue">#001</span>
+      </div>
+      <h1>manwithacat 的 VQCC 公开前沿：DQI 零失败代价排序与 REL_TIE=0 的挑选规则</h1>
+      <p class="orig-title">原标题：[Google Quantum AI - Verifiable Quantum Circuit Compilation] The Real $150K Was the Friends We Made (258赞)</p>
+      <p class="byline">Kaggle Notebook · google-verifiable-quantum-circuit-compilation · manwithacat · 2026-12-30 22:59 CST</p>
+      <div class="tldr"><strong>核心结论</strong><p>manwithacat 用 vqcc_picks 把公开电路按任务排序，DQI 任务用 dqi_zero_failure_cost=R(0 failures)×Q²×平均 Toffoli 作为排序代价，REL_TIE=0.0 意味着任何严格更低的代价都直接替换当前 pick。公开前沿由 release time 与相对 reference 的便宜倍数构成阶梯，化学任务按 word 表 W01/W02… 分段记录切换。</p></div>
+      <section class="art-sec"><h2>赛题机制与核心难点</h2><p style="margin:0 0 12px 0;">本 Notebook 服务 Google Quantum AI - Verifiable Quantum Circuit Compilation 赛题，解决的是「从海量公开电路里挑出每个任务当前最优」这一步。赛题评分是几何平均：reference cost 与选手电路 cost 之比，覆盖三个任务（DQI、invsqrt、chemistry）。核心难点在于官方 verifier 的代价函数不是单一数字——DQI 用 dqi_zero_failure_cost，即 48 次 salt 抽样的零失败期望，且排序时还要处理字节级重复与发布顺序的 tie 规则。</p></section><section class="art-sec"><h2>公开方案真实做法与关键代码</h2><p style="margin:0 0 12px 0;">作者把整套挑选逻辑封装成 vqcc_picks 模块：vp.best(&quot;dqi&quot;) 返回 path、SHA-256、qubits、cost、author、source；vp.write_submission(&quot;/kaggle/working/submission.zip&quot;) 逐任务组装并提交。排序函数 rank_cost 对 dqi 任务取 keys=(&quot;dqi_zero_failure_cost&quot;, &quot;local_task_score&quot;)，其余任务只取 local_task_score。REL_TIE=0.0（2026-12-08 起）使任何严格更低的代价都直接替换 pick；tie_key 用 earliest public circuit 作为原始基准，字节不同的副本会改变 verifier 测量结果。前沿图按 release time 与「比 reference 便宜多少倍」放置每个公开电路，阶梯上编号标记为记录刷新点，gain 来源拆成 qubits 减少（左移）与 Toffoli 减少（下移）两轴。</p></section><section class="art-sec"><h2>路线对比与差异化切口</h2><p style="margin:0 0 12px 0;">与榜单前沿其他作者直接提交单个电路不同，manwithacat 的切口是「维护一个可审计的公开前沿」：每个 circuit 按发布时间与便宜倍数落位，frontier_steps.csv 记录每一步刷新，chemistry 任务按 word 表（W01、W02… 按首次公开命名）分段，parts/ 文件夹保存每张表的历史与 per-loader 数据。Hedge Wizardry overlay 作为组合端口口的叠加层被点名。差异在于他把「挑电路」做成一个随时间演化的数据集产品，而非一次性提交；瓶颈也在此——前沿只反映公开社区贡献的分布，对未公开或私有改进不敏感。</p></section><section class="art-sec"><h2>可借鉴思路与具体避坑点</h2><ul style="margin:6px 0 12px 0;padding-left:20px;"><li style="margin:0 0 6px 0;">用 vqcc_picks 的 rank_order 逻辑复现挑选：先按 rank_cost 排序，scored 为空时跳过，tie 组内 earliest public 优先，missing dates 放最后。</li><li style="margin:0 0 6px 0;">复现 frontier 图时按 (release time, reference/cost) 两轴落点，用 darker 标记区分 later 记录，避免把「便宜倍数」误当 leaderboard 分。</li><li style="margin:0 0 6px 0;">化学任务盯 word 表切换点：每张表的历史在 parts/ 里，切换时 cost 下降主要来自 QROM loader 的 λ_eff 变化，别把局部表内改进当成全局突破。</li><li style="margin:0 0 6px 0;">提交前核对 manifest 的 sha256 前 16 位与 EXPECTED_MANIFEST 是否一致，否则 write_submission 会拒绝组装。</li></ul></section>
+      <section class="art-sec art-takeaways"><h2>可直接带走的要点</h2><ul><li>DQI 排序代价 = R(0 failures) × Q² × 默认 salt 运行的平均 Toffoli，比单纯看期望代价更严格。</li><li>REL_TIE=0.0 下任何严格更低的代价都直接换 pick，tie 按最早公开电路破局。</li><li>公开前沿按便宜倍数与发布时间阶梯化，chemistry 按 word 表 W01/W02 分段，parts/ 保留每张表历史。</li></ul></section>
+      <div class="art-foot">
+        <a class="btn-link" href="https://www.kaggle.com/code/manwithacat/the-real-150k-was-the-friends-we-made" target="_blank" rel="noopener noreferrer">查看原始来源 ↗</a>
+        <a class="btn-link btn-rss" href="../feed-kaggle.xml">订阅本栏 RSS</a>
+      </div>
+    </article>
+  </div>
+</body>
+</html>

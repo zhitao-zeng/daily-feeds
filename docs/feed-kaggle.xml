@@ -5,67 +5,97 @@
     <link>https://zhitao-zeng.github.io/daily-feeds/</link>
     <description>跟踪公开竞赛动态、高赞方案、前沿榜首与值得自动化研究跟进的信号。</description>
     <language>zh-CN</language>
-    <lastBuildDate>Wed, 30 Dec 2026 17:33:58 GMT</lastBuildDate>
+    <lastBuildDate>Wed, 30 Dec 2026 17:51:55 GMT</lastBuildDate>
     <ttl>720</ttl>
     <atom:link href="https://zhitao-zeng.github.io/daily-feeds/feed-kaggle.xml" rel="self" type="application/rss+xml"/>
     <item>
-      <title>[新赛速评] Santa 2026 公开榜：The Elf Calculator 前五解析</title>
-      <link>https://www.kaggle.com/competitions/santa-2026/leaderboard</link>
-      <guid isPermaLink="false">daily-feeds:kaggle:274be5b611193ab5ded570e1</guid>
-      <pubDate>Wed, 30 Dec 2026 17:34:01 GMT</pubDate>
-      <category>新赛速评</category>
-      <description><![CDATA[<div style="font-family:-apple-system,BlinkMacSystemFont,'PingFang SC',sans-serif;line-height:1.68;">
-<p style="margin:0 0 12px 0;"><span style="display:inline-block;padding:2px 8px;border-radius:4px;border:1px solid #2563eb;color:#2563eb;font-size:12px;font-weight:600;">新赛速评</span> <span style="display:inline-block;padding:2px 8px;border-radius:4px;background:rgba(127,127,127,0.14);font-size:12px;font-weight:600;">88/100</span> <span style="font-size:12px;opacity:0.75;">#001</span></p>
-<p style="margin:0 0 10px 0;"><strong style="color:#2563eb;">发生了什么：</strong>Santa 2026 - The Elf Calculator（奖金 5 万美元，8235 队，截止 2027-01-28）公开榜 Top 5 由 Cong Lu(118087)、Isaiah@Tufa Labs(118088)、Yash 等四人组(119115)、wata(119117)、67(119136) 占据，多数为 2026-12-29 提交。</p>
-<p style="margin:0 0 10px 0;"><strong style="color:#2563eb;">核心思路或坑点：</strong>Top 5 分数密集（118087-119136），差距极小，公开榜领先不代表私有榜优势；注意截止日期为 2027-01-28，仍有约一个月的冲刺窗口。</p>
-<p style="margin:0 0 10px 0;"><strong style="color:#2563eb;">跟进建议：</strong>关注榜首方案的公开解读与私有榜变化，若目标冲榜需尽早验证方案稳定性，避免截止前最后时刻的提交风险。</p>
-<hr style="border:none;border-top:1px solid rgba(127,127,127,0.22);margin:14px 0 10px 0;"/>
-<p style="margin:0;font-size:13px;opacity:0.8;">Kaggle LB · santa-2026 · Cong Lu · 2026-12-31 01:34 CST &nbsp;|&nbsp; <a href="https://www.kaggle.com/competitions/santa-2026/leaderboard">阅读原文 / 来源 ↗</a></p>
-</div>]]></description>
-    </item>
-    <item>
-      <title>[高分方案] GGA 新赛：Gemma 4 31B 通用游戏代理入门</title>
-      <link>https://www.kaggle.com/code/martynaplomecka/gga-starter-gemma-4-31b-on-transformers</link>
+      <title>[高分方案] Gemma 4 31B 直出工具调用：GGA 轻量决策 Agent 拆解</title>
+      <link>https://zhitao-zeng.github.io/daily-feeds/articles/2026-12-31-kaggle-1052daaf0328.html</link>
       <guid isPermaLink="false">daily-feeds:kaggle:1052daaf0328850b5bef16f2</guid>
-      <pubDate>Wed, 30 Dec 2026 17:34:01 GMT</pubDate>
+      <pubDate>Wed, 30 Dec 2026 17:43:13 GMT</pubDate>
       <category>高分方案</category>
-      <description><![CDATA[<div style="font-family:-apple-system,BlinkMacSystemFont,'PingFang SC',sans-serif;line-height:1.68;">
-<p style="margin:0 0 12px 0;"><span style="display:inline-block;padding:2px 8px;border-radius:4px;border:1px solid #2563eb;color:#2563eb;font-size:12px;font-weight:600;">高分方案</span> <span style="display:inline-block;padding:2px 8px;border-radius:4px;background:rgba(127,127,127,0.14);font-size:12px;font-weight:600;">85/100</span> <span style="font-size:12px;opacity:0.75;">#001</span></p>
-<p style="margin:0 0 10px 0;"><strong style="color:#2563eb;">发生了什么：</strong>Generalist Gaming Agent 竞赛上线，MartynaPlomecka 发布 GGA Starter，基于 Transformers 加载 Gemma 4 31B，835 赞，最近运行于 2026-12-30，CPU 算力。</p>
-<p style="margin:0 0 10px 0;"><strong style="color:#2563eb;">核心思路或坑点：</strong>以 Gemma 4 31B 作为通用游戏代理基线，强调 CPU 可运行的轻量启动方式；注意 31B 模型在 CPU 上的推理速度与显存/内存占用是主要瓶颈。</p>
-<p style="margin:0 0 10px 0;"><strong style="color:#2563eb;">跟进建议：</strong>先跑通 Starter 建立本地基线，再对比官方评测协议；关注竞赛截止日期与后续高分方案对模型蒸馏或量化策略的改进。</p>
-<hr style="border:none;border-top:1px solid rgba(127,127,127,0.22);margin:14px 0 10px 0;"/>
-<p style="margin:0;font-size:13px;opacity:0.8;">Kaggle Notebook · generalist-gaming-agent · MartynaPlomecka · 2026-12-31 01:34 CST &nbsp;|&nbsp; <a href="https://www.kaggle.com/code/martynaplomecka/gga-starter-gemma-4-31b-on-transformers">阅读原文 / 来源 ↗</a></p>
+      <description><![CDATA[<div style="font-family:-apple-system,BlinkMacSystemFont,'PingFang SC',sans-serif;line-height:1.72;">
+<p style="margin:0 0 14px 0;"><span style="display:inline-block;padding:2px 8px;border-radius:4px;border:1px solid #2563eb;color:#2563eb;font-size:12px;font-weight:600;">高分方案</span> <span style="display:inline-block;padding:2px 8px;border-radius:4px;background:rgba(127,127,127,0.14);font-size:12px;font-weight:600;">88/100</span> <span style="font-size:12px;opacity:0.75;">#001</span></p>
+<blockquote style="margin:0 0 16px 0;padding:10px 14px;border-left:3px solid #2563eb;background:rgba(127,127,127,0.08);border-radius:0 6px 6px 0;"><strong>核心结论：</strong>MartynaPlomecka 用 Gemma 4 31B（gemma-4-31b-it-qat-w4a16-ct）在 plain transformers 中做视觉-工具调用决策，Agent.step(obs, tools) 返回 Action，prompt_lookup_num_tokens=20 让回复约翻倍且内容不变。该 Notebook 把可替换模块收敛到 Agent.step，并用 remove_dispatch(model) 与无头 Playwright 设置解决 4-bit 权重下的延迟与运行环境问题。</blockquote>
+<h3 style="margin:16px 0 8px 0;font-size:15px;color:#2563eb;">赛题机制与核心难点</h3><p style="margin:0 0 12px 0;">Generalist Gaming Agent 要求单个 Agent 在每局游戏里依次决策，Agent.step(obs, tools) 返回一个 Action；游戏在等待决策时继续运行，因此延迟与格式正确性直接决定可玩性。本 Notebook 解决的是“看屏幕→选工具→输出参数”的推理决策环节，并给出可提交版本。难点在于：模型要理解游戏画面、遵守 {&quot;tool&quot;: ..., &quot;params&quot;: ...} 协议、在有限时间内给出可执行动作，且提交后由竞赛推理服务器逐局回放评分，本地运行并不读取竞赛计数器。</p>
+<h3 style="margin:16px 0 8px 0;font-size:15px;color:#2563eb;">公开方案真实做法与关键代码</h3><p style="margin:0 0 12px 0;">作者 MartynaPlomecka 用 Gemma 4 31B（gemma-4-31b-it-qat-w4a16-ct，4-bit weights）在 plain transformers 中加载，dtype=torch.bfloat16；用 compressed_tensors 读取 safetensors，并在加载后 remove_dispatch(model) 去掉每层 wrapper。Agent.step 把 frame 经 AutoProcessor 编码，prompt 用 apply_chat_template(add_generation_prompt=True)+START，调用 model.generate(max_new_tokens=64, do_sample=False, prompt_lookup_num_tokens=20)。回复以 {&quot;tool&quot;:&quot; 开头，非 JSON 时 play skip；坐标在 0-999 网格，经 to_pixels 缩放到游戏像素。prompt lookup 从规则示例与前一步动作猜 next tokens，回复速度约翻倍且内容不变；greedy decoding 与 REPLY_SECONDS 只保证可重复。</p>
+<h3 style="margin:16px 0 8px 0;font-size:15px;color:#2563eb;">路线对比与差异化切口</h3><p style="margin:0 0 12px 0;">与榜单上更重的端到端强化学习/多模型编排相比，GGA Starter 走“视觉语言模型直接决策+工具调用协议”的轻量路线，算力标注为 CPU/RTX Pro 6000、internet off，靠 4-bit 权重与 prompt_lookup 压延迟。差异点是把 Agent.step 做成唯一可替换模块，其余 Setup/Play/Submit 固定；瓶颈也在此：greedy 与固定 max_new_tokens=64 限制了复杂关卡的策略空间，prompt lookup 只加速不改变回复质量，且 AGENT_VIEW 的 live/每帧/仅截图三种视角切换不影响评分逻辑。</p>
+<h3 style="margin:16px 0 8px 0;font-size:15px;color:#2563eb;">可借鉴思路与具体避坑点</h3><ul style="margin:6px 0 12px 0;padding-left:20px;"><li style="margin:0 0 6px 0;">加载后执行 remove_dispatch(model)，否则 compressed-tensors 留下的 wrapper 会让每个 token 变慢；- 设置 DISPLAY=:99、PLAYWRIGHT_BROWSERS_PATH=/tmp/browsers、GGA_SEED=&#x27;0&#x27;，保证 Playwright/Chromium 在无头环境可用；- 提交前 Save &amp; Run All 生成 placeholder submission.parquet，再把版本提交给 GGAInferenceServer；- 本地 play_live 只展示 median(replies) 与 max(replies)，竞赛分数由服务器计数器决定，不要拿本地中位数当榜单预测。</li></ul>
+<h3 style="margin:16px 0 8px 0;font-size:15px;color:#2563eb;">可直接带走的要点</h3><ul style="margin:0 0 12px 0;padding-left:20px;"><li style="margin:0 0 6px 0;">用 Gemma 4 31B qat w4a16 + prompt_lookup_num_tokens=20 做视觉工具调用决策，greedy 解码即可满足 GGA 延迟要求。</li><li style="margin:0 0 6px 0;">把 Agent.step(obs, tools) 做成唯一可替换模块，其余 Setup/Play/Submit 固定，便于直接提交与本地 live 调试。</li><li style="margin:0 0 6px 0;">加载 4-bit safetensors 后必须 remove_dispatch(model)，并用 DISPLAY=:99、PLAYWRIGHT_BROWSERS_PATH=/tmp/browsers、GGA_SEED=&#x27;0&#x27; 保证无头 Playwright/Chromium 运行。</li></ul>
+<hr style="border:none;border-top:1px solid rgba(127,127,127,0.22);margin:18px 0 10px 0;"/>
+<p style="margin:0;font-size:13px;opacity:0.82;">Kaggle Notebook · generalist-gaming-agent · MartynaPlomecka · 2026-12-31 01:43 CST<br/><a href="https://zhitao-zeng.github.io/daily-feeds/articles/2026-12-31-kaggle-1052daaf0328.html">网页排版阅读</a> &nbsp;|&nbsp; <a href="https://www.kaggle.com/code/martynaplomecka/gga-starter-gemma-4-31b-on-transformers">原始来源 ↗</a></p>
 </div>]]></description>
     </item>
     <item>
-      <title>[新赛速评] Google 物理工程终极考试：Agent Harness 竞赛上线</title>
-      <link>https://www.kaggle.com/competitions/physical-engineerings-last-exam</link>
-      <guid isPermaLink="false">daily-feeds:kaggle:e71bb1d7c522049b8a405137</guid>
-      <pubDate>Mon, 09 Nov 2026 00:00:00 GMT</pubDate>
+      <title>[高分方案] Santa 2026 三向退火压缩指令到125,012</title>
+      <link>https://zhitao-zeng.github.io/daily-feeds/articles/2026-12-31-kaggle-02f429a66c71.html</link>
+      <guid isPermaLink="false">daily-feeds:kaggle:02f429a66c71f1fff823c18c</guid>
+      <pubDate>Wed, 30 Dec 2026 17:43:13 GMT</pubDate>
+      <category>高分方案</category>
+      <description><![CDATA[<div style="font-family:-apple-system,BlinkMacSystemFont,'PingFang SC',sans-serif;line-height:1.72;">
+<p style="margin:0 0 14px 0;"><span style="display:inline-block;padding:2px 8px;border-radius:4px;border:1px solid #2563eb;color:#2563eb;font-size:12px;font-weight:600;">高分方案</span> <span style="display:inline-block;padding:2px 8px;border-radius:4px;background:rgba(127,127,127,0.14);font-size:12px;font-weight:600;">83/100</span> <span style="font-size:12px;opacity:0.75;">#001</span></p>
+<blockquote style="margin:0 0 16px 0;padding:10px 14px;border-left:3px solid #2563eb;background:rgba(127,127,127,0.08);border-radius:0 6px 6px 0;"><strong>核心结论：</strong>goodpjw2008 用 C++20 引擎 triwalk 对 Santa 2026 的 1,000 个 puzzle 做值-DAG 搜索与 90 秒实时退火，把 LB 压到 125,012。它把程序看作由 a+b=c、a×b=c 三元组维持的值集合，22→21 指令改进实例删掉 5、133、272 并加入 32、968。</blockquote>
+<h3 style="margin:16px 0 8px 0;font-size:15px;color:#2563eb;">赛题机制与核心难点</h3><p style="margin:0 0 12px 0;">Santa 2026 - The Elf Calculator 要求 48 个寄存器，初始值在 R[0..k-1]，指令 [&quot;op&quot;, i, j, d] 写 R[i] op R[j] 到 R[d]，op ∈ {+, −, ×, ÷}；结果必须是 ≤ value_limit 的正整数，除法必须精确，且每个 target 至少在某个寄存器出现一次。目标是 1,000 个 puzzle 的总指令数越低越好，LB 125,012 意味着平均每个 puzzle 约 125 条指令，任何冗余指令都会直接抬高总分。</p>
+<h3 style="margin:16px 0 8px 0;font-size:15px;color:#2563eb;">公开方案真实做法与关键代码</h3><p style="margin:0 0 12px 0;">goodpjw2008 的 Notebook 用 C++20 编译 triwalk.cpp，对 22 Nov 的 public programs 挑 4 个 puzzle、每 puzzle 一进程退火 90 秒；引擎先接受更长程序再冷却，Light line 是当前状态、Dark line 是 48 寄存器合法最佳程序。代码里 Puzzle 类保存 id、starts、targets、limit、registers，read_submission 读 our_programs.csv、public_frontier.csv、frontier_22nov.csv，search_stats.csv 记录 pass、gain、hours、runs；它把程序 n 条指令视为 n 个值，用 a+b=c、a×b=c 三元组重建值-DAG，22→21 指令改进删掉 5、133、272 并加入 32、968。</p>
+<h3 style="margin:16px 0 8px 0;font-size:15px;color:#2563eb;">路线对比与差异化切口</h3><p style="margin:0 0 12px 0;">公开前沿 22 Nov 09:00 KST 是 132,236，397 小时后降到 125,012；它比 Hillside Open Frontier Verified 的 125,013 少 1 条指令。与 Hillside 的“Open Frontier Verified”相比，triwalk 不依赖黑盒 frontier 复制，而是显式维护值集合与三元组并做 live annealing；瓶颈是 90 秒对多数 puzzle 节省更少、每次运行结果不同，且 dashboard 显示 20 CPU cores 上搜索收益随时间递减。</p>
+<h3 style="margin:16px 0 8px 0;font-size:15px;color:#2563eb;">可借鉴思路与具体避坑点</h3><p style="margin:0 0 12px 0;">把程序压缩成值-DAG 后，优先删除能由剩余三元组推导出的值，例如 22→21 时删 5、133、272 加 32、968；用 search_stats.csv 的 gain/hours 筛选仍有效的 search pass，别把 live demo 结果直接写 submission.csv，因为该 cell 明确 Nothing from this cell goes into submission.csv；验证时重放 referee，确保除法精确、结果 ≤ value_limit、48 寄存器内所有 target 出现。</p>
+<h3 style="margin:16px 0 8px 0;font-size:15px;color:#2563eb;">可直接带走的要点</h3><ul style="margin:0 0 12px 0;padding-left:20px;"><li style="margin:0 0 6px 0;">用值-DAG 和 a+b=c、a×b=c 三元组替代指令顺序，可把 22 条指令压到 21 条。</li><li style="margin:0 0 6px 0;">triwalk 的 90 秒 live annealing 在 20 CPU cores 上对 4 个 puzzle 有效，但多数 puzzle 节省更少且每次运行不同。</li><li style="margin:0 0 6px 0;">用 search_stats.csv 的 gain/hours 选 pass，并把结果交给 referee 重放验证，别把 demo cell 写入 submission.csv。</li></ul>
+<hr style="border:none;border-top:1px solid rgba(127,127,127,0.22);margin:18px 0 10px 0;"/>
+<p style="margin:0;font-size:13px;opacity:0.82;">Kaggle Notebook · santa-2026 · goodpjw2008 · 2026-12-31 01:43 CST<br/><a href="https://zhitao-zeng.github.io/daily-feeds/articles/2026-12-31-kaggle-02f429a66c71.html">网页排版阅读</a> &nbsp;|&nbsp; <a href="https://www.kaggle.com/code/goodpjw2008/santa-2026-triwalk-live-annealing-lb-125-012">原始来源 ↗</a></p>
+</div>]]></description>
+    </item>
+    <item>
+      <title>[新赛速评] manwithacat 的 VQCC 公开前沿：DQI 零失败代价排序与 REL_TIE=0 的挑选规则</title>
+      <link>https://zhitao-zeng.github.io/daily-feeds/articles/2026-12-31-kaggle-9510a3d1d9b4.html</link>
+      <guid isPermaLink="false">daily-feeds:kaggle:9510a3d1d9b46e6b5b2898f8</guid>
+      <pubDate>Wed, 30 Dec 2026 14:59:42 GMT</pubDate>
       <category>新赛速评</category>
-      <description><![CDATA[<div style="font-family:-apple-system,BlinkMacSystemFont,'PingFang SC',sans-serif;line-height:1.68;">
-<p style="margin:0 0 12px 0;"><span style="display:inline-block;padding:2px 8px;border-radius:4px;border:1px solid #2563eb;color:#2563eb;font-size:12px;font-weight:600;">新赛速评</span> <span style="display:inline-block;padding:2px 8px;border-radius:4px;background:rgba(127,127,127,0.14);font-size:12px;font-weight:600;">90/100</span> <span style="font-size:12px;opacity:0.75;">#001</span></p>
-<p style="margin:0 0 10px 0;"><strong style="color:#2563eb;">发生了什么：</strong>Google 于 2026-11-09 上线 Featured 竞赛 physical-engineerings-last-exam，奖金 40 万美元，已有 646 队报名，截止日期 2027-01-05；要求构建自主 agent harness 解决真实世界的结构、土木、电气与机械任务。</p>
-<p style="margin:0 0 10px 0;"><strong style="color:#2563eb;">核心思路或坑点：</strong>本题考察的是 agent harness 编排与工具调用能力，而非传统建模；注意区分上线日期（2026-11-09）与截止日期（2027-01-05），前期重点是吃透官方评测协议与任务接口。</p>
-<p style="margin:0 0 10px 0;"><strong style="color:#2563eb;">跟进建议：</strong>优先研读官方 baseline 与 agent 评测规范，跟踪截止前榜首方案动态，评估是否值得组队投入。</p>
-<hr style="border:none;border-top:1px solid rgba(127,127,127,0.22);margin:14px 0 10px 0;"/>
-<p style="margin:0;font-size:13px;opacity:0.8;">Kaggle Comp · physical-engineerings-last-exam · Google · 2026-11-09 08:00 CST &nbsp;|&nbsp; <a href="https://www.kaggle.com/competitions/physical-engineerings-last-exam">阅读原文 / 来源 ↗</a></p>
+      <description><![CDATA[<div style="font-family:-apple-system,BlinkMacSystemFont,'PingFang SC',sans-serif;line-height:1.72;">
+<p style="margin:0 0 14px 0;"><span style="display:inline-block;padding:2px 8px;border-radius:4px;border:1px solid #2563eb;color:#2563eb;font-size:12px;font-weight:600;">新赛速评</span> <span style="display:inline-block;padding:2px 8px;border-radius:4px;background:rgba(127,127,127,0.14);font-size:12px;font-weight:600;">82/100</span> <span style="font-size:12px;opacity:0.75;">#001</span></p>
+<blockquote style="margin:0 0 16px 0;padding:10px 14px;border-left:3px solid #2563eb;background:rgba(127,127,127,0.08);border-radius:0 6px 6px 0;"><strong>核心结论：</strong>manwithacat 用 vqcc_picks 把公开电路按任务排序，DQI 任务用 dqi_zero_failure_cost=R(0 failures)×Q²×平均 Toffoli 作为排序代价，REL_TIE=0.0 意味着任何严格更低的代价都直接替换当前 pick。公开前沿由 release time 与相对 reference 的便宜倍数构成阶梯，化学任务按 word 表 W01/W02… 分段记录切换。</blockquote>
+<h3 style="margin:16px 0 8px 0;font-size:15px;color:#2563eb;">赛题机制与核心难点</h3><p style="margin:0 0 12px 0;">本 Notebook 服务 Google Quantum AI - Verifiable Quantum Circuit Compilation 赛题，解决的是「从海量公开电路里挑出每个任务当前最优」这一步。赛题评分是几何平均：reference cost 与选手电路 cost 之比，覆盖三个任务（DQI、invsqrt、chemistry）。核心难点在于官方 verifier 的代价函数不是单一数字——DQI 用 dqi_zero_failure_cost，即 48 次 salt 抽样的零失败期望，且排序时还要处理字节级重复与发布顺序的 tie 规则。</p>
+<h3 style="margin:16px 0 8px 0;font-size:15px;color:#2563eb;">公开方案真实做法与关键代码</h3><p style="margin:0 0 12px 0;">作者把整套挑选逻辑封装成 vqcc_picks 模块：vp.best(&quot;dqi&quot;) 返回 path、SHA-256、qubits、cost、author、source；vp.write_submission(&quot;/kaggle/working/submission.zip&quot;) 逐任务组装并提交。排序函数 rank_cost 对 dqi 任务取 keys=(&quot;dqi_zero_failure_cost&quot;, &quot;local_task_score&quot;)，其余任务只取 local_task_score。REL_TIE=0.0（2026-12-08 起）使任何严格更低的代价都直接替换 pick；tie_key 用 earliest public circuit 作为原始基准，字节不同的副本会改变 verifier 测量结果。前沿图按 release time 与「比 reference 便宜多少倍」放置每个公开电路，阶梯上编号标记为记录刷新点，gain 来源拆成 qubits 减少（左移）与 Toffoli 减少（下移）两轴。</p>
+<h3 style="margin:16px 0 8px 0;font-size:15px;color:#2563eb;">路线对比与差异化切口</h3><p style="margin:0 0 12px 0;">与榜单前沿其他作者直接提交单个电路不同，manwithacat 的切口是「维护一个可审计的公开前沿」：每个 circuit 按发布时间与便宜倍数落位，frontier_steps.csv 记录每一步刷新，chemistry 任务按 word 表（W01、W02… 按首次公开命名）分段，parts/ 文件夹保存每张表的历史与 per-loader 数据。Hedge Wizardry overlay 作为组合端口口的叠加层被点名。差异在于他把「挑电路」做成一个随时间演化的数据集产品，而非一次性提交；瓶颈也在此——前沿只反映公开社区贡献的分布，对未公开或私有改进不敏感。</p>
+<h3 style="margin:16px 0 8px 0;font-size:15px;color:#2563eb;">可借鉴思路与具体避坑点</h3><ul style="margin:6px 0 12px 0;padding-left:20px;"><li style="margin:0 0 6px 0;">用 vqcc_picks 的 rank_order 逻辑复现挑选：先按 rank_cost 排序，scored 为空时跳过，tie 组内 earliest public 优先，missing dates 放最后。</li><li style="margin:0 0 6px 0;">复现 frontier 图时按 (release time, reference/cost) 两轴落点，用 darker 标记区分 later 记录，避免把「便宜倍数」误当 leaderboard 分。</li><li style="margin:0 0 6px 0;">化学任务盯 word 表切换点：每张表的历史在 parts/ 里，切换时 cost 下降主要来自 QROM loader 的 λ_eff 变化，别把局部表内改进当成全局突破。</li><li style="margin:0 0 6px 0;">提交前核对 manifest 的 sha256 前 16 位与 EXPECTED_MANIFEST 是否一致，否则 write_submission 会拒绝组装。</li></ul>
+<h3 style="margin:16px 0 8px 0;font-size:15px;color:#2563eb;">可直接带走的要点</h3><ul style="margin:0 0 12px 0;padding-left:20px;"><li style="margin:0 0 6px 0;">DQI 排序代价 = R(0 failures) × Q² × 默认 salt 运行的平均 Toffoli，比单纯看期望代价更严格。</li><li style="margin:0 0 6px 0;">REL_TIE=0.0 下任何严格更低的代价都直接换 pick，tie 按最早公开电路破局。</li><li style="margin:0 0 6px 0;">公开前沿按便宜倍数与发布时间阶梯化，chemistry 按 word 表 W01/W02 分段，parts/ 保留每张表历史。</li></ul>
+<hr style="border:none;border-top:1px solid rgba(127,127,127,0.22);margin:18px 0 10px 0;"/>
+<p style="margin:0;font-size:13px;opacity:0.82;">Kaggle Notebook · google-verifiable-quantum-circuit-compilation · manwithacat · 2026-12-30 22:59 CST<br/><a href="https://zhitao-zeng.github.io/daily-feeds/articles/2026-12-31-kaggle-9510a3d1d9b4.html">网页排版阅读</a> &nbsp;|&nbsp; <a href="https://www.kaggle.com/code/manwithacat/the-real-150k-was-the-friends-we-made">原始来源 ↗</a></p>
 </div>]]></description>
     </item>
     <item>
-      <title>[社区风向] Name That LLM：高赞入门 Notebook 风向</title>
-      <link>https://www.kaggle.com/code/martynaplomecka/starter-notebook-for-name-that-llm-competition</link>
-      <guid isPermaLink="false">daily-feeds:kaggle:58fd6175fdaa3e58f23f4fb6</guid>
-      <pubDate>Wed, 14 Oct 2026 18:27:35 GMT</pubDate>
-      <category>社区风向</category>
-      <description><![CDATA[<div style="font-family:-apple-system,BlinkMacSystemFont,'PingFang SC',sans-serif;line-height:1.68;">
-<p style="margin:0 0 12px 0;"><span style="display:inline-block;padding:2px 8px;border-radius:4px;border:1px solid #2563eb;color:#2563eb;font-size:12px;font-weight:600;">社区风向</span> <span style="display:inline-block;padding:2px 8px;border-radius:4px;background:rgba(127,127,127,0.14);font-size:12px;font-weight:600;">82/100</span> <span style="font-size:12px;opacity:0.75;">#001</span></p>
-<p style="margin:0 0 10px 0;"><strong style="color:#2563eb;">发生了什么：</strong>Name That LLM 竞赛的入门 Notebook 获得 1202 赞，作者 MartynaPlomecka，最近运行于 2026-10-14，CPU 算力，为社区高赞公开方案。</p>
-<p style="margin:0 0 10px 0;"><strong style="color:#2563eb;">核心思路或坑点：</strong>作为识别 LLM 的竞赛基线，其高赞反映社区对「模型指纹/特征提取」类任务的关注；CPU 运行意味着方案侧重特征工程而非大模型微调。</p>
-<p style="margin:0 0 10px 0;"><strong style="color:#2563eb;">跟进建议：</strong>跟踪该竞赛的排行榜 Top5 动态，观察高分方案是否引入模型行为探针或输出分布分析；可复用其特征提取思路到其他模型识别任务。</p>
-<hr style="border:none;border-top:1px solid rgba(127,127,127,0.22);margin:14px 0 10px 0;"/>
-<p style="margin:0;font-size:13px;opacity:0.8;">Kaggle Notebook · name-that-llm · MartynaPlomecka · 2026-10-15 02:27 CST &nbsp;|&nbsp; <a href="https://www.kaggle.com/code/martynaplomecka/starter-notebook-for-name-that-llm-competition">阅读原文 / 来源 ↗</a></p>
+      <title>[高分方案] Qwen3.8-27B 四读者投票 + 精确后验：Name That LLM 0.730</title>
+      <link>https://zhitao-zeng.github.io/daily-feeds/articles/2026-12-31-kaggle-53cdadbe6f8b.html</link>
+      <guid isPermaLink="false">daily-feeds:kaggle:53cdadbe6f8b1cfa4721cd7c</guid>
+      <pubDate>Tue, 29 Dec 2026 21:22:39 GMT</pubDate>
+      <category>高分方案</category>
+      <description><![CDATA[<div style="font-family:-apple-system,BlinkMacSystemFont,'PingFang SC',sans-serif;line-height:1.72;">
+<p style="margin:0 0 14px 0;"><span style="display:inline-block;padding:2px 8px;border-radius:4px;border:1px solid #2563eb;color:#2563eb;font-size:12px;font-weight:600;">高分方案</span> <span style="display:inline-block;padding:2px 8px;border-radius:4px;background:rgba(127,127,127,0.14);font-size:12px;font-weight:600;">85/100</span> <span style="font-size:12px;opacity:0.75;">#001</span></p>
+<blockquote style="margin:0 0 16px 0;padding:10px 14px;border-left:3px solid #2563eb;background:rgba(127,127,127,0.08);border-radius:0 6px 6px 0;"><strong>核心结论：</strong>Vladislav Lavrentev 用 Qwen3 embedding 在 0.70 相似度下聚类回复，配合 Phi-4/Qwen3-14B/Mistral Small 24B/Gemma 4 31B 四读者加权投票达到 0.730。核心创新是 prompt_dp.py 中的 gaussian_log_marginals 精确后验计算，以及把 GPT 词重叠阈值从 0.16 降到 0.05。</blockquote>
+<h3 style="margin:16px 0 8px 0;font-size:15px;color:#2563eb;">赛题机制与核心难点</h3><p style="margin:0 0 12px 0;">Name That LLM 要求根据模型回复推断其作者（GPT 系列）。核心难点是同一作者的不同回复用词差异大，且一个推断 prompt 下可能混入多个作者的回答。本 Notebook 解决的是&quot;配对评审&quot;环节：当两个回复在 specialist votes 后仍指向同一 GPT 作者时，用词重叠测试阻止 plausible alternative 进入比较。</p>
+<h3 style="margin:16px 0 8px 0;font-size:15px;color:#2563eb;">公开方案真实做法与关键代码</h3><p style="margin:0 0 12px 0;">用 Qwen3 embedding 在 0.70 相似度下把回复按 prompt 聚类，每个 Bi-Cluster reader 看最多 6 个回复（推理用 6 个，与 ArtKoo 实验一致）。四个读者 Phi-4、Qwen3-14B、Mistral Small 24B、Gemma 4 31B 各占 25% 权重（系数 0.209075），温度分别为 0.9482/1.0122/0.9844/0.9116，logits 除以温度后归一化。注意力掩码分离无关 prompt，8 层深度池化 end token 与答案 token 均值，一个 head 直接看答案，另一个看与组均值的差，并加 0.15 倍中心 log 概率。代码上 prompt_dp.py 用 gaussian_log_marginals 做精确后验，结合 ledoit_wolf_shrinkage 收缩协方差，em_marginals 做 EM 边际化；prompt_groups.py 用 capped_agglo 做层次聚类。</p>
+<h3 style="margin:16px 0 8px 0;font-size:15px;color:#2563eb;">路线对比与差异化切口</h3><p style="margin:0 0 12px 0;">参考系是 dennis6886 的 V9（0.785，配对 Kimi 评审），作者把 GPT 词重叠阈值从 0.16 降到 0.05，其余投票固定。相比 Areeb Ali 的 0.781（配对 token 特征 + Kimi 系数）和 Harshita Kumari 的 0.783（全训练先验 + 类调整），本方案走&quot;嵌入聚类 + 多读者加权 + 精确后验&quot;路线，不依赖 Kimi 作为评审，但 0.730 落后于这些 0.78+ 方案，瓶颈在读者权重与温度调参空间。</p>
+<h3 style="margin:16px 0 8px 0;font-size:15px;color:#2563eb;">可借鉴思路与具体避坑点</h3><ul style="margin:6px 0 12px 0;padding-left:20px;"><li style="margin:0 0 6px 0;">用 Qwen3 embedding 0.70 阈值做 prompt 聚类，比按训练配置列的 4 个 prompt 更灵活。</li><li style="margin:0 0 6px 0;">双 head 设计：一个看答案本身，一个看与组均值的差，能捕捉相对风格信号。</li><li style="margin:0 0 6px 0;">词重叠阈值调参要按作者类别分开（GPT 降到 0.05），不要全局统一改。</li><li style="margin:0 0 6px 0;">注意 validate_submission 用 blake2s 校验，提交前必须确保列名为 id/model 且模型在 VALID_LABELS 内。</li></ul>
+<h3 style="margin:16px 0 8px 0;font-size:15px;color:#2563eb;">可直接带走的要点</h3><ul style="margin:0 0 12px 0;padding-left:20px;"><li style="margin:0 0 6px 0;">Qwen3.8-27B 嵌入聚类 + 四读者加权投票是 0.730 的核心骨架，权重系数 0.209075、温度 0.91–1.01 可直接复用。</li><li style="margin:0 0 6px 0;">prompt_dp.py 的 gaussian_log_marginals + EM 边际化提供精确后验，比启发式投票更严谨，可复用到其他配对评审任务。</li><li style="margin:0 0 6px 0;">词重叠阈值按作者类别调参（GPT 从 0.16 降到 0.05）是关键微调点，全局统一改会破坏保护机制。</li></ul>
+<hr style="border:none;border-top:1px solid rgba(127,127,127,0.22);margin:18px 0 10px 0;"/>
+<p style="margin:0;font-size:13px;opacity:0.82;">Kaggle Notebook · name-that-llm · Vladislav Lavrentev · 2026-12-30 05:22 CST<br/><a href="https://zhitao-zeng.github.io/daily-feeds/articles/2026-12-31-kaggle-53cdadbe6f8b.html">网页排版阅读</a> &nbsp;|&nbsp; <a href="https://www.kaggle.com/code/lightningv08/0-730-qwen3-8-27b-pb115-54-feature-glm-vote">原始来源 ↗</a></p>
+</div>]]></description>
+    </item>
+    <item>
+      <title>[新赛速评] 反转提交拆解双半C：Novartis乳腺癌进展预测的线性规划侦察</title>
+      <link>https://zhitao-zeng.github.io/daily-feeds/articles/2026-12-31-kaggle-8dc5e234242b.html</link>
+      <guid isPermaLink="false">daily-feeds:kaggle:8dc5e234242b4803ac363513</guid>
+      <pubDate>Tue, 22 Dec 2026 07:57:19 GMT</pubDate>
+      <category>新赛速评</category>
+      <description><![CDATA[<div style="font-family:-apple-system,BlinkMacSystemFont,'PingFang SC',sans-serif;line-height:1.72;">
+<p style="margin:0 0 14px 0;"><span style="display:inline-block;padding:2px 8px;border-radius:4px;border:1px solid #2563eb;color:#2563eb;font-size:12px;font-weight:600;">新赛速评</span> <span style="display:inline-block;padding:2px 8px;border-radius:4px;background:rgba(127,127,127,0.14);font-size:12px;font-weight:600;">85/100</span> <span style="font-size:12px;opacity:0.75;">#001</span></p>
+<blockquote style="margin:0 0 16px 0;padding:10px 14px;border-left:3px solid #2563eb;background:rgba(127,127,127,0.08);border-radius:0 6px 6px 0;"><strong>核心结论：</strong>prvsiyan 用「registry 顺序反转」的额外提交把双半 Harrell&#x27;s C 拆开（registry=printed−reversed+0.5，trial=printed+reversed−0.5），再用 scipy.optimize.linprog 对 17 条公开得分做线性规划，给出每种 recipe 的 C 上下界；0.70→0.71 的提升大概率来自 registry 半区而非 trial 半区。</blockquote>
+<h3 style="margin:16px 0 8px 0;font-size:15px;color:#2563eb;">赛题机制与核心难点</h3><p style="margin:0 0 12px 0;">本赛题得分是两个 Harrell&#x27;s C 的均值：registry 患者半区 + 试验（trial）患者半区。作者 prvsiyan 的关键设计是：把同一份 submission 的 registry 顺序反转后二次提交，registry 半区的 C 会变成 1−C，trial 半区不变，两次打印得分相加减即可反解出两半区各自的 C，误差各在 0.01 以内。公式为 registry = printed − reversed + 0.5，trial = printed + reversed − 0.5。难点在于：本地 folds 只能校验 registry 半区，trial 半区只能在公开榜读取；且榜上 0.02 的 C 只换算 0.01 的总分，trial 半区 C 更高并不证明模型更适合那些患者，可能只是更容易排序。反转文件故意得分很低，且消耗当天三次提交中的一次，绝不能选作最终提交。</p>
+<h3 style="margin:16px 0 8px 0;font-size:15px;color:#2563eb;">公开方案真实做法与关键代码</h3><p style="margin:0 0 12px 0;">作者 12 月 17–21 日共发 15 次提交，结合另一位作者的 notebook 得到 17 条「(registry recipe, trial recipe, 得分)」读数，喂给 score_ranges 函数做线性规划（scipy.optimize.linprog），求出每种 recipe 在全部得分约束下 C 的最低与最高值。公开配方包括：ridge Cox + stumps（0.68）、ridge Cox + stumps + TabPFN（0.70）、version 1 + kalidenaiarys&#x27; panel（0.70）、version 1 + dropout scores（0.62），最新打印得分 0.71/0.55。TabPFN v2 在无网环境运行：wheel 从数据集取、权重从官方 Kaggle Models 页面下载，REPEATS=3、SEED=2026。另有用 beat_old_best 对比两次榜单文件判断队伍是否进步的工具函数。</p>
+<h3 style="margin:16px 0 8px 0;font-size:15px;color:#2563eb;">路线对比与差异化切口</h3><p style="margin:0 0 12px 0;">线性规划结果显示：没有任何 recipe 在 trial 患者上明显优于 notebook 第一版（version 1）。12 月 20 日 0.70→0.71 的步增最可能来自 registry 半区而非 trial 半区，因为 trial 半区的范围区间没有变化。各路线差异集中在 registry 半区：ridge Cox + stumps 是基线，加入 TabPFN 后升到 0.70，而 kalidenaiarys&#x27; panel 与 dropout scores 两条 trial 侧路线得分反而更低（0.62–0.70）。瓶颈清晰：trial 半区 C 的上界被读数约束死，继续堆模型只能换 registry 半区的边际收益。</p>
+<h3 style="margin:16px 0 8px 0;font-size:15px;color:#2563eb;">可借鉴思路与具体避坑点</h3><ul style="margin:6px 0 12px 0;padding-left:20px;"><li style="margin:0 0 6px 0;">用反转 registry 顺序的「自耗提交」换双半区 C 分解，但务必把它当作侦察手段，绝不选为最终提交，因为每天只有三次提交额度。- 把多条公开得分打包进 linprog 做线性规划，比单看一次提交更能收紧每种 recipe 的 C 区间；读数里 registry recipe 为 None 时按 2×score−0.5 处理。- TabPFN v2 离线部署走「数据集取 wheel + Kaggle Models 页面取权重」的路径，REPEATS=3 已够给出足够窄的误差棒，不必盲目加重复次数。</li></ul>
+<h3 style="margin:16px 0 8px 0;font-size:15px;color:#2563eb;">可直接带走的要点</h3><ul style="margin:0 0 12px 0;padding-left:20px;"><li style="margin:0 0 6px 0;">registry 反转提交把双半 C 拆开：registry=printed−reversed+0.5，trial=printed+reversed−0.5，误差各 0.01。</li><li style="margin:0 0 6px 0;">17 条读数喂 linprog 后确认：0.70→0.71 来自 registry 半区，trial 半区无任何 recipe 优于 version 1。</li><li style="margin:0 0 6px 0;">TabPFN v2 离线跑通靠数据集 wheel + Kaggle Models 权重，REPEATS=3、SEED=2026。</li></ul>
+<hr style="border:none;border-top:1px solid rgba(127,127,127,0.22);margin:18px 0 10px 0;"/>
+<p style="margin:0;font-size:13px;opacity:0.82;">Kaggle Notebook · novartis-breastcancer · prvsiyan · 2026-12-22 15:57 CST<br/><a href="https://zhitao-zeng.github.io/daily-feeds/articles/2026-12-31-kaggle-8dc5e234242b.html">网页排版阅读</a> &nbsp;|&nbsp; <a href="https://www.kaggle.com/code/prvsiyan/breasts-and-hope">原始来源 ↗</a></p>
 </div>]]></description>
     </item>
   </channel>

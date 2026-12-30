@@ -1,17 +1,20 @@
-"""Two-stage LLM filtering, scoring, and Chinese structured card generation.
+"""Two-stage deep curation: compact screening -> live deep fetch -> rich Chinese article distillation.
 
-Stage 1: Fast compact screening over up to ~32 diversified candidates (returns top <=5 indices).
-Stage 2: Focused Chinese card distillation for 1-2 selected winners per small call so
-         reasoning models never time out or exhaust completion tokens.
+Stage 1: Fast compact screening over up to ~24 diversified candidates (top <=5 indices).
+Stage 2: Pull REAL full source body for each winner (Kaggle .ipynb, arXiv HTML, YouTube full
+         description/captions, open article text) and distill 1 deep Chinese article per call
+         (500-800 chars + TL;DR + concrete takeaways) so zero filler sneaks in.
 """
 
 from __future__ import annotations
 
 import logging
+import re
 from datetime import datetime, timezone
 from typing import Any
 
 from .config import MAX_NEW_PER_COLUMN, MIN_QUALITY_SCORE, TZ
+from .deep_fetch import enrich_entry_for_distill
 from .llm import PhanthyLLMClient
 from .privacy import sanitize_item_text, scan_text
 from .rss_parser import RawEntry
@@ -19,21 +22,36 @@ from .state import item_fingerprint
 
 logger = logging.getLogger(__name__)
 
+_ANTI_FILLER_RULE = (
+    "严格禁止套话与空话：禁止写“注意截止日期”“公开榜不代表私榜”“需要进一步观察”"
+    "“原文未披露具体数据因此建议小步试错”“关注官方指标”等任何通用废话。"
+    "每一条分析必须引用输入正文中的具体算法名、模型名、工具名、代码细节、作者/团队名、章节或量化数字。"
+    "如果输入正文信息单薄、无法支撑一篇 500 字以上的扎实中文拆解，请直接给出 score < 80（不要硬凑字数）。"
+)
+
 _COLUMN_PROMPTS: dict[str, dict[str, Any]] = {
     "kaggle": {
         "system": (
-            "你是《Kaggle 观察》主编，为熟悉机器学习竞赛与自动化研究代理的读者做每日零噪音精选。"
-            "严格宁缺毋滥：只选出真正高信息量（score >= 80）的条目，尽量覆盖新赛、高赞公开方案和榜首动态，最多 5 条；"
-            "如果没有够格条目，返回 {\"items\": []}。"
-            "绝对禁止泄露或臆造任何私有团队成绩、内部服务器、路径、密钥或账号排名。"
+            "你是《Kaggle 观察》首席侦察编辑，服务于做机器学习竞赛与自动化研究代理的技术读者。"
+            "每篇成品是发布在独立网页的中文深度侦察稿（500–800字），不是标题搬运或榜单报数。"
+            + _ANTI_FILLER_RULE
+            + "绝对禁止泄露或臆造任何私有团队成绩、内部服务器、路径、密钥或账号排名。"
             "请极简思考，只输出合法 JSON。"
         ),
         "allowed_tags": ["新赛速评", "社区风向", "高分方案", "人物与榜单"],
         "field_spec": (
-            "每条字段：candidate_index(int), score(int 0-100), "
-            "tag(按内容精准选择：竞赛总览=新赛速评，公开Notebook/代码=高分方案，排行榜/Top5=人物与榜单，趋势讨论=社区风向), "
-            "title_zh(≤38字中文标题), sections(恰好3项：发生了什么 / 核心思路或坑点 / 跟进建议，每项{label,text}；"
-            "只依据输入事实，竞赛日期请区分上线日期与截止日期)。"
+            "输出字段：\n"
+            "- candidate_index (int)\n"
+            "- score (int 0-100): 干货充足且值得精读 >= 80，否则 < 80\n"
+            "- tag (string): 竞赛侦察=新赛速评，公开Notebook深拆=高分方案，社区趋势=社区风向\n"
+            "- title_zh (string): 具体有力、一眼看出核心技术/方案的中文标题（≤38字）\n"
+            "- tldr (string): 2句话核心结论（具体说出用了什么方法/分数或关键发现，不要空话）\n"
+            "- sections (array of {label, text}, 恰好 4 项，总计 500–800 中文字，可用换行与 '- ' 列表)：\n"
+            "  1. label='赛题机制与核心难点'（若是 Notebook 则写清它解决赛题哪一步）\n"
+            "  2. label='公开方案真实做法与关键代码'（具体算法、库、特征、提示词、验证策略、分数/参数）\n"
+            "  3. label='路线对比与差异化切口'（与榜单前沿或其他公开作者路线的异同与瓶颈）\n"
+            "  4. label='可借鉴思路与具体避坑点'（必须落到具体技术动作，禁止泛泛建议）\n"
+            "- takeaways (array of 3 concise concrete bullet strings)"
         ),
         "max_candidates": 24,
     },
@@ -41,34 +59,53 @@ _COLUMN_PROMPTS: dict[str, dict[str, Any]] = {
         "system": (
             "你是《RSI 实战专栏》主编，只关注递归自进化（RSI）、Agent Harness、自主研究、验证器/裁判与多工具路由。"
             "严格排除：泛 LLM 发布新闻、纯 AI 安全哲学/政策、宏观新闻、公司公关稿、与 Harness/自进化/验证器无关的论文。"
-            "严格宁缺毋滥：只保留 score >= 80 的硬核内容，最多 5 条；没有够格条目就返回 {\"items\": []}。"
-            "绝对禁止提及任何内部仓库名、内网地址、服务器名或私有信息。"
+            "每篇成品是发布在独立网页的中文技术精读稿（500–800字），必须基于抓到的论文/博客正文写透机制和实验数字。"
+            + _ANTI_FILLER_RULE
+            + "绝对禁止提及任何内部仓库名、内网地址、服务器名或私有信息。"
             "请极简思考，只输出合法 JSON。"
         ),
         "allowed_tags": ["Agent Harness", "自进化机制", "裁判与验证", "多工具路由"],
         "field_spec": (
-            "每条字段：candidate_index(int), score(int 0-100), "
-            "tag(按核心机制精准选择：Harness/框架/控制=Agent Harness，自改进/进化/自我迭代=自进化机制，"
-            "裁判/验证/奖励黑客/评测=裁判与验证，路由/多工具调度=多工具路由), "
-            "title_zh(≤40字精准中文标题), sections(恰好3项：一句话核心机制 / 改了哪一环 / 工程借鉴价值，每项{label,text}；"
-            "第二项明确指向 规划/记忆/工具/裁判验证/路由 中的哪一环)。"
+            "输出字段：\n"
+            "- candidate_index (int)\n"
+            "- score (int 0-100): 干货充足且高度相关 >= 80，否则 < 80\n"
+            "- tag (string): 仅限 Agent Harness / 自进化机制 / 裁判与验证 / 多工具路由\n"
+            "- title_zh (string): 精准技术中文标题（≤40字）\n"
+            "- tldr (string): 2句话核心结论（直接点出方法名与关键实验量化结果）\n"
+            "- sections (array of {label, text}, 恰好 4 项，总计 500–800 中文字，可用换行与 '- ' 列表)：\n"
+            "  1. label='核心问题与反直觉发现'\n"
+            "  2. label='具体机制与关键步骤'（按输入正文写清流程、公式直觉、约束与组件）\n"
+            "  3. label='实验数据与基线对比'（保留原论文真实 benchmark 名与具体数字；正文没给数字请直说具体缺哪项）\n"
+            "  4. label='改了哪一环与工程局限性'（明确指向 规划/记忆/工具/裁判验证/路由，并写清复现/落地局限）\n"
+            "- takeaways (array of 3 concise concrete bullet strings)"
         ),
         "max_candidates": 24,
     },
     "sidehustle": {
         "system": (
-            "你是《AI 副业与实战访谈》主编。读者要接地气的真实 AI 副业实操和创业者/创作者访谈——"
-            "讲清楚选细分切口、用什么 AI 工具链、怎么通过 YouTube/TikTok/抖音/小红书/X/SEO/社区起量与变现。"
-            "严格拒绝：干瘪的 VC 融资/ARR 估值新闻表、卖课引流（如'扣666领资料'、标题党暴富噱头）、纯晒截图炫耀、空洞鸡汤、普通科技硬件/咖啡新闻。"
-            "严格宁缺毋滥：只保留 score >= 80 且有具体实操/流程/数据/访谈价值的条目，最多 5 条；不够格就返回 {\"items\": []}。"
-            "请极简思考，只输出合法 JSON。"
+            "你是《AI 副业与实战访谈》主编。读者的审美锚点非常明确——类似《如何无限增加赚钱难度：让AI消灭你的商业常识》："
+            "要锋利、接地气、反噱头的真实 AI 商业常识、真伪需求辨析、变现坑点与深度复盘/创业者访谈——"
+            "讲透为什么很多人用 AI 反而更难赚钱、怎么选真需求与细分切口、真实工作流与 AI 工具链、以及渠道起量与变现账本。"
+            "严格拒绝：港媒/门户式“兼职月入10万AI萌宠”花边短讯、卖课引流（'扣666领资料'、暴富噱头）、"
+            "干瘪的 VC 融资/ARR 估值表、纯工具清单合集、纯晒截图炫耀、空洞鸡汤、普通科技硬件/咖啡新闻。"
+            "每篇成品是发布在独立网页的中文深度拆解稿（500–800字）。"
+            + _ANTI_FILLER_RULE
+            + "请极简思考，只输出合法 JSON。"
         ),
-        "allowed_tags": ["人物访谈", "AI 副业实操", "流量与起号", "出海小工具"],
+        "allowed_tags": ["商业常识", "人物访谈", "AI 副业实操", "出海小工具"],
         "field_spec": (
-            "每条字段：candidate_index(int), score(int 0-100), "
-            "tag(按内容精准选择：访谈/对谈=人物访谈，具体AI副业工作流=AI 副业实操，小红书/抖音/YouTube/SEO起号=流量与起号，独立AI小工具/MicroSaaS=出海小工具), "
-            "title_zh(≤40字务实中文标题), sections(恰好4项：谁在做 / 做什么 | 实操流程与 AI 工具链 | "
-            "怎么起量与变现（已知数据） | 避坑点与可借用思路，每项{label,text}；未披露收入请如实写'原文未披露具体收入'，绝不编造)。"
+            "输出字段：\n"
+            "- candidate_index (int)\n"
+            "- score (int 0-100): 必须有真实商业逻辑、真伪需求判断、具体工作流/工具/渠道细节或深度访谈干货才给 >= 80；花边短讯/工具清单/空泛个案直接 < 80\n"
+            "- tag (string): 仅限 商业常识 / 人物访谈 / AI 副业实操 / 出海小工具\n"
+            "- title_zh (string): 锋利务实的中文标题（≤40字，不写标题党）\n"
+            "- tldr (string): 2句话核心结论（直接点出反直觉商业判断、切口或真实变现逻辑）\n"
+            "- sections (array of {label, text}, 恰好 4 项，总计 500–800 中文字，可用换行与 '- ' 列表)：\n"
+            "  1. label='真问题还是伪需求'（切中了谁的什么痛点，或反面案例错在哪）\n"
+            "  2. label='商业逻辑、实操流程与 AI 工具链'（具体步骤、工具、产品/内容做法与交付成本）\n"
+            "  3. label='起量渠道与变现账本'（已知的流量打法、定价、转化与真实数据，未披露之处如实点明并分析商业闭环）\n"
+            "  4. label='反常识教训与可复制动作'\n"
+            "- takeaways (array of 3 concise concrete bullet strings)"
         ),
         "max_candidates": 24,
     },
@@ -79,27 +116,19 @@ def _format_screening_list(entries: list[RawEntry]) -> str:
     lines: list[str] = []
     for idx, e in enumerate(entries):
         pub_s = e.published.astimezone(TZ).strftime("%Y-%m-%d") if e.published else "未知"
-        short_sum = (e.summary or "").replace("\n", " ")[:120]
+        short_sum = (e.summary or "").replace("\n", " ")[:140]
         lines.append(f"[{idx}] {e.source_name} | {pub_s} | {e.title} | {short_sum}")
     return "\n".join(lines)
 
 
-def _format_detail_items(entries_with_idx: list[tuple[int, RawEntry]]) -> str:
-    blocks: list[str] = []
-    for idx, e in entries_with_idx:
-        pub_s = e.published.astimezone(TZ).strftime("%Y-%m-%d") if e.published else "未知日期"
-        blocks.append(
-            f"[{idx}] 来源: {e.source_name} | 日期: {pub_s} | 作者: {e.author or '未知'}\n"
-            f"标题: {e.title}\n"
-            f"链接: {e.url}\n"
-            f"摘要: {e.summary[:520]}"
-        )
-    return "\n\n---\n\n".join(blocks)
-
-
 def _is_single_shot_fake(llm: Any) -> bool:
-    """Detect lightweight test doubles that expect single-call curation."""
     return type(llm).__name__ != "PhanthyLLMClient"
+
+
+def _build_slug(issue_date: str, column_key: str, fp: str) -> str:
+    d = re.sub(r"[^0-9-]", "", issue_date)[:10] or "issue"
+    c = re.sub(r"[^a-z0-9]", "", column_key.lower()) or "item"
+    return f"{d}-{c}-{fp[:12]}"
 
 
 def _parse_cards(
@@ -137,6 +166,7 @@ def _parse_cards(
         if tag not in spec["allowed_tags"]:
             tag = spec["allowed_tags"][0]
         title_zh = sanitize_item_text(str(row.get("title_zh") or src.title))
+        tldr = sanitize_item_text(str(row.get("tldr") or ""))
         sections_clean: list[dict[str, str]] = []
         for sec in row.get("sections") or []:
             if not isinstance(sec, dict):
@@ -147,8 +177,14 @@ def _parse_cards(
                 sections_clean.append({"label": label, "text": text})
         if not sections_clean:
             continue
+        takeaways = [
+            sanitize_item_text(str(t))
+            for t in (row.get("takeaways") or [])
+            if sanitize_item_text(str(t))
+        ][:5]
         card = {
             "id": fp,
+            "slug": _build_slug(issue_date, column_key, fp),
             "column": column_key,
             "issue_label": issue_label,
             "issue_date": issue_date,
@@ -156,16 +192,19 @@ def _parse_cards(
             "tag": tag,
             "title": title_zh,
             "original_title": sanitize_item_text(src.title),
+            "tldr": tldr,
             "url": src.url,
             "source_name": sanitize_item_text(src.source_name),
             "author": sanitize_item_text(src.author),
             "published_at": (src.published or now).astimezone(timezone.utc).isoformat(),
             "curated_at": now.astimezone(timezone.utc).isoformat(),
             "sections": sections_clean,
+            "takeaways": takeaways,
         }
         blob = " ".join(
-            [card["title"], card["url"], card["source_name"], card["author"]]
+            [card["title"], card["tldr"], card["url"], card["source_name"], card["author"]]
             + [s["label"] + " " + s["text"] for s in card["sections"]]
+            + card["takeaways"]
         )
         violations = scan_text(blob, f"card:{column_key}:{fp}")
         if violations:
@@ -187,8 +226,9 @@ def curate_column(
     now: datetime,
     min_score: int = MIN_QUALITY_SCORE,
     max_items: int = MAX_NEW_PER_COLUMN,
+    fetch_meta: dict[str, Any] | None = None,
 ) -> tuple[list[dict[str, Any]], str]:
-    """Curate raw entries into structured Chinese cards. Returns (cards, model_used)."""
+    """Curate raw entries into deep Chinese articles. Returns (cards, model_used)."""
     if not entries:
         return [], "none"
     spec = _COLUMN_PROMPTS[column_key]
@@ -212,13 +252,14 @@ def curate_column(
         cards.sort(key=lambda c: (c["score"], c["published_at"]), reverse=True)
         return cards, model_used
 
-    # Stage 1: Compact screening — pick up to max_items indices scoring >= min_score
+    # Stage 1: Compact screening — pick up to max_items diverse candidates scoring >= min_score
     tags_str = " / ".join(spec["allowed_tags"])
     screen_prompt = (
         f"本期：{issue_label}（{issue_date}）\n"
-        f"请仅做快速筛选，从下面 {len(pool)} 条公开候选中挑出最值得收录、评分 >= {min_score} 的条目（最多 {max_items} 条，尽量来源与子主题多样；同一位受访者、同一场访谈或同一事件最多只选 1 条）。\n"
-        f"tag 必须从 [{tags_str}] 中按实际内容精准选择，不要全填同一个。\n"
-        f"只输出合法 JSON：{{\"picks\":[{{\"candidate_index\":0,\"score\":90,\"tag\":\"{tags_str}\"}}]}}\n"
+        f"请仅做快速筛选，从下面 {len(pool)} 条公开候选中挑出信息密度最高、值得深挖成 500–800 字中文拆解稿的条目（最多 {max_items} 条，评分 >= {min_score}）。\n"
+        f"多样性要求：同一位受访者、同一场访谈、同一竞赛的重复条目或同一事件最多只选 1 条；优先完整长视频/论文/高赞 Notebook。\n"
+        f"tag 必须从 [{tags_str}] 中按实际内容精准选择。\n"
+        f"只输出合法 JSON：{{\"picks\":[{{\"candidate_index\":0,\"score\":90,\"tag\":\"{spec['allowed_tags'][0]}\"}}]}}\n"
         f"如果没有够格条目，输出 {{\"picks\":[]}}。\n\n"
         f"{_format_screening_list(pool)}"
     )
@@ -250,28 +291,44 @@ def curate_column(
 
     logger.info("[%s] screening picked %d items via %s: %s", column_key, len(selected), model_used, [i for i, _, _ in selected])
 
-    # Stage 2: Distill 1–2 items per call so responses are fast & never hit gateway timeout
+    # Stage 2: Deep-fetch full source body and distill 1 rich article per call
     cards: list[dict[str, Any]] = []
     used_indices: set[int] = set()
     used_fps: set[str] = set()
-    for start in range(0, len(selected), 2):
-        chunk = selected[start : start + 2]
-        detail_pairs = [(idx, pool[idx]) for idx, _, _ in chunk]
-        hint_lines = ", ".join(f"[{idx}] 建议评分={sc} 标签={tg}" for idx, sc, tg in chunk)
+    top_kernels_by_slug = (fetch_meta or {}).get("top_kernels_by_slug") or {}
+
+    for idx, hint_score, hint_tag in selected:
+        entry = pool[idx]
+        deep_body = enrich_entry_for_distill(
+            column_key,
+            entry,
+            kaggle_top_kernels_by_slug=top_kernels_by_slug,
+        )
+        logger.info("[%s] deep-fetched [%d] (%d chars): %s", column_key, idx, len(deep_body), entry.title[:60])
+
+        pub_s = entry.published.astimezone(TZ).strftime("%Y-%m-%d") if entry.published else "未知日期"
         distill_prompt = (
             f"本期：{issue_label}（{issue_date}）\n"
-            f"请为以下 {len(chunk)} 条已入选条目撰写中文精选卡片（{hint_lines}）。\n"
+            f"请基于下面抓取的真实正文，撰写 1 篇发布在独立网页的中文深度拆解稿（建议评分={hint_score}，建议标签={hint_tag}；若正文干货不足请如实把 score 降到 79 以下）。\n"
             f"{spec['field_spec']}\n"
-            f"只输出合法 JSON：{{\"items\":[ ... ]}}\n\n"
-            f"{_format_detail_items(detail_pairs)}"
+            f"只输出合法 JSON：{{\"item\": {{ ... }}}}\n\n"
+            f"[{idx}] 来源: {entry.source_name} | 日期: {pub_s} | 作者: {entry.author or '未知'}\n"
+            f"标题: {entry.title}\n"
+            f"链接: {entry.url}\n\n"
+            f"{deep_body}"
         )
         try:
-            distilled, d_model = llm.chat_json(spec["system"], distill_prompt, max_tokens=4096, temperature=0.2)
+            distilled, d_model = llm.chat_json(spec["system"], distill_prompt, max_tokens=4096, temperature=0.25)
             model_used = d_model
-            raw_items = distilled.get("items", []) if isinstance(distilled, dict) else (distilled if isinstance(distilled, list) else [])
+            raw_obj = distilled.get("item") if isinstance(distilled, dict) and isinstance(distilled.get("item"), dict) else None
+            if raw_obj is None and isinstance(distilled, dict) and distilled.get("items"):
+                raw_obj = distilled["items"][0]
+            if raw_obj is None:
+                continue
+            raw_obj["candidate_index"] = idx
             cards.extend(
                 _parse_cards(
-                    raw_items,
+                    [raw_obj],
                     pool,
                     column_key,
                     spec,
@@ -284,7 +341,7 @@ def curate_column(
                 )
             )
         except Exception as exc:
-            logger.warning("[%s] distill chunk %s failed: %s", column_key, [i for i, _, _ in chunk], exc)
+            logger.warning("[%s] distill item [%d] failed: %s", column_key, idx, exc)
 
     cards.sort(key=lambda c: (c["score"], c["published_at"]), reverse=True)
     return cards[:max_items], model_used

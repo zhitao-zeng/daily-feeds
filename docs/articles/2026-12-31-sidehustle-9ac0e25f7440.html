@@ -1,0 +1,208 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8"/>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>百人公司如何用MAGI-2把视频模型成本打下来？ · 《AI 副业与实战访谈》</title>
+  <meta name="description" content="MAGI-2靠480B MoE+自研Infra把推理成本压到对手1/10，但低价只是获客，毛利要靠数据噪声与参考路数控制。榜单登顶不是护城河，Higgsfield接入与MAGI-3智能评测才是后续验证。"/>
+  <style>
+    :root {
+      --bg: #f6f7f9;
+      --card: #ffffff;
+      --text: #111827;
+      --muted: #6b7280;
+      --border: #e5e7eb;
+      --pill-bg: #eef2f7;
+      --primary: #111827;
+      --primary-text: #ffffff;
+      --code-bg: #f3f4f6;
+      --callout-bg: #f1f5f9;
+      --shadow: 0 1px 3px rgba(15, 23, 42, 0.05);
+    }
+    @media (prefers-color-scheme: dark) {
+      :root {
+        --bg: #0b0e14;
+        --card: #131823;
+        --text: #e5e7eb;
+        --muted: #9ca3af;
+        --border: #252c3b;
+        --pill-bg: #1f2735;
+        --primary: #e5e7eb;
+        --primary-text: #0b0e14;
+        --code-bg: #0f141d;
+        --callout-bg: #1a2232;
+        --shadow: 0 1px 4px rgba(0, 0, 0, 0.35);
+      }
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      font-family: -apple-system, BlinkMacSystemFont, "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", "Noto Sans CJK SC", sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      line-height: 1.75;
+      -webkit-font-smoothing: antialiased;
+    }
+    a { color: inherit; }
+    .badge {
+      display: inline-block;
+      padding: 2px 9px;
+      border-radius: 5px;
+      font-size: 12px;
+      font-weight: 600;
+      line-height: 1.45;
+    }
+    .badge-col { color: #ffffff; }
+    .badge-tag { border: 1px solid currentColor; background: transparent; }
+    .badge-score { background: var(--pill-bg); color: var(--text); }
+    .meta-issue { font-size: 12.5px; color: var(--muted); }
+    .art-wrap {
+      max-width: 740px;
+      margin: 0 auto;
+      padding: 28px 20px 64px;
+    }
+    .top-nav {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      margin-bottom: 24px;
+      font-size: 13.5px;
+      color: var(--muted);
+    }
+    .top-nav a {
+      text-decoration: none;
+      font-weight: 600;
+    }
+    .top-nav a:hover { color: var(--text); text-decoration: underline; }
+    .article-card {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-top: 4px solid #059669;
+      border-radius: 14px;
+      padding: clamp(22px, 4vw, 38px);
+      box-shadow: var(--shadow);
+    }
+    .meta-row {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 8px;
+      margin-bottom: 14px;
+    }
+    h1 {
+      margin: 0 0 10px 0;
+      font-size: clamp(22px, 3.6vw, 29px);
+      line-height: 1.32;
+      letter-spacing: -0.015em;
+    }
+    .orig-title {
+      margin: 0 0 10px 0;
+      font-size: 13px;
+      color: var(--muted);
+    }
+    .byline {
+      margin: 0 0 22px 0;
+      font-size: 13px;
+      color: var(--muted);
+      padding-bottom: 16px;
+      border-bottom: 1px solid var(--border);
+    }
+    .tldr {
+      background: var(--callout-bg);
+      border-left: 4px solid #059669;
+      border-radius: 0 8px 8px 0;
+      padding: 14px 16px;
+      margin: 0 0 24px 0;
+      font-size: 15px;
+    }
+    .tldr strong {
+      display: block;
+      font-size: 12.5px;
+      color: #059669;
+      margin-bottom: 4px;
+      letter-spacing: 0.02em;
+    }
+    .tldr p { margin: 0; }
+    .art-sec { margin: 22px 0; }
+    .art-sec h2 {
+      margin: 0 0 10px 0;
+      font-size: 17px;
+      color: #059669;
+      line-height: 1.35;
+    }
+    .art-sec p {
+      margin: 0 0 12px 0;
+      font-size: 15.5px;
+    }
+    .art-sec ul {
+      margin: 6px 0 12px 0;
+      padding-left: 22px;
+      font-size: 15.5px;
+    }
+    .art-sec li { margin-bottom: 7px; }
+    .art-takeaways {
+      background: var(--callout-bg);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 14px 18px 6px;
+    }
+    .art-foot {
+      margin-top: 28px;
+      padding-top: 18px;
+      border-top: 1px solid var(--border);
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      font-size: 13.5px;
+    }
+    .btn-link {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 8px 14px;
+      border-radius: 8px;
+      border: 1px solid var(--border);
+      background: var(--bg);
+      text-decoration: none;
+      font-weight: 600;
+      font-size: 13px;
+    }
+    .btn-link:hover { border-color: var(--muted); }
+    .btn-rss {
+      background: #059669;
+      color: #ffffff;
+      border-color: #059669;
+    }
+  </style>
+</head>
+<body>
+  <div class="art-wrap">
+    <nav class="top-nav">
+      <a href="../">← 返回首页</a>
+      <a href="../issues/2026-12-31.html">本期合集 #001（2026-12-31）</a>
+    </nav>
+    <article class="article-card">
+      <div class="meta-row">
+        <span class="badge badge-col" style="background:#059669">AI 副业与实战访谈</span>
+        <span class="badge badge-tag" style="border-color:#059669;color:#059669">人物访谈</span>
+        <span class="badge badge-score">92/100</span>
+        <span class="meta-issue">#001</span>
+      </div>
+      <h1>百人公司如何用MAGI-2把视频模型成本打下来？</h1>
+      <p class="orig-title">原标题：【十字路口】巨头环伺之下，如何做出世界第一的视频模型？｜对谈 Sand AI，复盘 MAGI-2 的几个关键决策【视频播客】</p>
+      <p class="byline">YT · 十字路口Crossing · Koji杨远骋 · 2026-12-24 00:28 CST</p>
+      <div class="tldr"><strong>核心结论</strong><p>MAGI-2靠480B MoE+自研Infra把推理成本压到对手1/10，但低价只是获客，毛利要靠数据噪声与参考路数控制。榜单登顶不是护城河，Higgsfield接入与MAGI-3智能评测才是后续验证。</p></div>
+      <section class="art-sec"><h2>真问题还是伪需求</h2><p style="margin:0 0 12px 0;">不是问AI能不能做视频，而是巨头重兵压境下，百人公司如何在480B MoE上跑通原生音视频同构、30秒长镜头、20路多模态参考，并把推理成本压到对手1/10。伪需求是追逐参数榜单，真需求是交付稳定长镜头与可控多模态参考；MAGI-2在Artificial Analysis登顶，但HappyWan、Kling 4.5、PixVerse V7、Seedance 2.6接连发布，说明榜单只是入场券，不是护城河。</p></section><section class="art-sec"><h2>商业逻辑、实操流程与AI工具链</h2><p style="margin:0 0 12px 0;">从GAGA到MoE，团队选择自研Infra，用MoE把算力成本摊薄；训练数据不能洗太干净，保留噪声与真实分布，避免模型变成精致但无用的演示。MAGI-1的苦涩教训让MAGI-2转向原生音视频同构，而不是先训视频再补音频。Code-to-Video冲击下，团队把代码生成与视频生成并入同一参考体系，20路多模态参考让文本、图像、音频、代码同时约束画面。</p></section><section class="art-sec"><h2>起量渠道与变现账本</h2><p style="margin:0 0 12px 0;">发布后两周，MAGI-2刷屏，但播客未披露API定价、月活、收入与毛利率；只确认低价与毛利的选择是主动决策，推理成本到对手1/10。Higgsfield闪电接入说明渠道不是自建社区，而是接入现有创作者工作流。百人公司没有汇报线，靠有组织的科研推进，MAGI-3与智能评测在规划中，但商业化负责人王佳未给出ARR或客户名单，商业闭环仍待验证。</p></section><section class="art-sec"><h2>反常识教训与可复制动作</h2><p style="margin:0 0 12px 0;">第一，成本底气来自自研Infra与MoE，不是模型规模本身；第二，数据保留噪声比过度清洗更能维持真实感；第三，低价是获客手段，毛利要靠推理成本与参考路数控制。可复制动作：先选一个长镜头+多模态参考的细分场景，用自研Infra压推理成本，再让Higgsfield类渠道接入，而不是先做通用视频平台。</p></section>
+      <section class="art-sec art-takeaways"><h2>可直接带走的要点</h2><ul><li>MAGI-2的1/10推理成本来自480B MoE+自研Infra，不是单纯堆参数。</li><li>数据不能洗太干净，噪声与真实分布是长镜头与多模态参考的稳定性来源。</li><li>低价获客后，毛利验证要看Higgsfield接入、MAGI-3智能评测与真实客户付费。</li></ul></section>
+      <div class="art-foot">
+        <a class="btn-link" href="https://www.youtube.com/watch?v=pIXMNT_dDNY" target="_blank" rel="noopener noreferrer">查看原始来源 ↗</a>
+        <a class="btn-link btn-rss" href="../feed-sidehustle.xml">订阅本栏 RSS</a>
+      </div>
+    </article>
+  </div>
+</body>
+</html>

@@ -1,0 +1,164 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8"/>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>#001（2026-12-31） · 每日精选 RSS · Zhitao</title>
+  <style>
+    :root {
+      --bg: #f6f7f9;
+      --card: #ffffff;
+      --text: #111827;
+      --muted: #6b7280;
+      --border: #e5e7eb;
+      --pill-bg: #eef2f7;
+      --primary: #111827;
+      --primary-text: #ffffff;
+      --code-bg: #f3f4f6;
+      --callout-bg: #f1f5f9;
+      --shadow: 0 1px 3px rgba(15, 23, 42, 0.05);
+    }
+    @media (prefers-color-scheme: dark) {
+      :root {
+        --bg: #0b0e14;
+        --card: #131823;
+        --text: #e5e7eb;
+        --muted: #9ca3af;
+        --border: #252c3b;
+        --pill-bg: #1f2735;
+        --primary: #e5e7eb;
+        --primary-text: #0b0e14;
+        --code-bg: #0f141d;
+        --callout-bg: #1a2232;
+        --shadow: 0 1px 4px rgba(0, 0, 0, 0.35);
+      }
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      font-family: -apple-system, BlinkMacSystemFont, "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", "Noto Sans CJK SC", sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      line-height: 1.75;
+      -webkit-font-smoothing: antialiased;
+    }
+    a { color: inherit; }
+    .badge {
+      display: inline-block;
+      padding: 2px 9px;
+      border-radius: 5px;
+      font-size: 12px;
+      font-weight: 600;
+      line-height: 1.45;
+    }
+    .badge-col { color: #ffffff; }
+    .badge-tag { border: 1px solid currentColor; background: transparent; }
+    .badge-score { background: var(--pill-bg); color: var(--text); }
+    .meta-issue { font-size: 12.5px; color: var(--muted); }
+    .wrap { max-width: 820px; margin: 0 auto; padding: 30px 20px 64px; }
+    .top-nav { margin-bottom: 18px; font-size: 13.5px; color: var(--muted); }
+    .top-nav a { text-decoration: none; font-weight: 600; }
+    h1 { margin: 0 0 6px 0; font-size: 28px; line-height: 1.3; }
+    .sub { margin: 0 0 28px 0; color: var(--muted); font-size: 14px; }
+    .col-block { margin-bottom: 30px; }
+    .col-block h2 { margin: 0 0 12px 0; font-size: 19px; padding-left: 10px; border-left: 4px solid var(--accent); }
+    .digest-list { display: flex; flex-direction: column; gap: 12px; }
+    .digest-row {
+      display: block; text-decoration: none; background: var(--card);
+      border: 1px solid var(--border); border-radius: 12px; padding: 16px 18px; box-shadow: var(--shadow);
+    }
+    .digest-row:hover { border-color: var(--accent); }
+    .d-meta { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; margin-bottom: 6px; }
+    .digest-row h3 { margin: 0 0 6px 0; font-size: 16.5px; line-height: 1.4; }
+    .digest-row p { margin: 0; font-size: 13.5px; color: var(--muted); line-height: 1.6; }
+  </style>
+</head>
+<body>
+  <div class="wrap">
+    <nav class="top-nav"><a href="../">← 返回首页</a></nav>
+    <h1>#001 每日精选合集</h1>
+    <p class="sub">2026-12-31 · 共 10 篇深度中文拆解</p>
+    <section class="col-block" style="--accent:#2563eb"><h2>《Kaggle 观察》（5 篇）</h2><div class="digest-list"><a class="digest-row" href="../articles/2026-12-31-kaggle-1052daaf0328.html">
+                  <div class="d-meta">
+                    <span class="badge badge-tag" style="border-color:#2563eb;color:#2563eb">高分方案</span>
+                    <span class="badge badge-score">88/100</span>
+                    <span class="meta-issue">Kaggle Notebook · generalist-gaming-agent</span>
+                  </div>
+                  <h3>Gemma 4 31B 直出工具调用：GGA 轻量决策 Agent 拆解</h3>
+                  <p>MartynaPlomecka 用 Gemma 4 31B（gemma-4-31b-it-qat-w4a16-ct）在 plain transformers 中做视觉-工具调用决策，Agent.step(obs, tools) 返回 Action，prompt_lookup_num_tokens=20 让回复约翻倍且内容不变。该 Notebook 把可替换模</p>
+                </a><a class="digest-row" href="../articles/2026-12-31-kaggle-02f429a66c71.html">
+                  <div class="d-meta">
+                    <span class="badge badge-tag" style="border-color:#2563eb;color:#2563eb">高分方案</span>
+                    <span class="badge badge-score">83/100</span>
+                    <span class="meta-issue">Kaggle Notebook · santa-2026</span>
+                  </div>
+                  <h3>Santa 2026 三向退火压缩指令到125,012</h3>
+                  <p>goodpjw2008 用 C++20 引擎 triwalk 对 Santa 2026 的 1,000 个 puzzle 做值-DAG 搜索与 90 秒实时退火，把 LB 压到 125,012。它把程序看作由 a+b=c、a×b=c 三元组维持的值集合，22→21 指令改进实例删掉 5、133、272 并加入 32、968。</p>
+                </a><a class="digest-row" href="../articles/2026-12-31-kaggle-9510a3d1d9b4.html">
+                  <div class="d-meta">
+                    <span class="badge badge-tag" style="border-color:#2563eb;color:#2563eb">新赛速评</span>
+                    <span class="badge badge-score">82/100</span>
+                    <span class="meta-issue">Kaggle Notebook · google-verifiable-quantum-circuit-compilation</span>
+                  </div>
+                  <h3>manwithacat 的 VQCC 公开前沿：DQI 零失败代价排序与 REL_TIE=0 的挑选规则</h3>
+                  <p>manwithacat 用 vqcc_picks 把公开电路按任务排序，DQI 任务用 dqi_zero_failure_cost=R(0 failures)×Q²×平均 Toffoli 作为排序代价，REL_TIE=0.0 意味着任何严格更低的代价都直接替换当前 pick。公开前沿由 release time 与相对 reference 的便宜倍数构成阶梯</p>
+                </a><a class="digest-row" href="../articles/2026-12-31-kaggle-53cdadbe6f8b.html">
+                  <div class="d-meta">
+                    <span class="badge badge-tag" style="border-color:#2563eb;color:#2563eb">高分方案</span>
+                    <span class="badge badge-score">85/100</span>
+                    <span class="meta-issue">Kaggle Notebook · name-that-llm</span>
+                  </div>
+                  <h3>Qwen3.8-27B 四读者投票 + 精确后验：Name That LLM 0.730</h3>
+                  <p>Vladislav Lavrentev 用 Qwen3 embedding 在 0.70 相似度下聚类回复，配合 Phi-4/Qwen3-14B/Mistral Small 24B/Gemma 4 31B 四读者加权投票达到 0.730。核心创新是 prompt_dp.py 中的 gaussian_log_marginals 精确后验计算，以及把 GPT 词</p>
+                </a><a class="digest-row" href="../articles/2026-12-31-kaggle-8dc5e234242b.html">
+                  <div class="d-meta">
+                    <span class="badge badge-tag" style="border-color:#2563eb;color:#2563eb">新赛速评</span>
+                    <span class="badge badge-score">85/100</span>
+                    <span class="meta-issue">Kaggle Notebook · novartis-breastcancer</span>
+                  </div>
+                  <h3>反转提交拆解双半C：Novartis乳腺癌进展预测的线性规划侦察</h3>
+                  <p>prvsiyan 用「registry 顺序反转」的额外提交把双半 Harrell&#x27;s C 拆开（registry=printed−reversed+0.5，trial=printed+reversed−0.5），再用 scipy.optimize.linprog 对 17 条公开得分做线性规划，给出每种 recipe 的 C 上下界；0.70→0.71 的</p>
+                </a></div></section><section class="col-block" style="--accent:#7c3aed"><h2>《RSI 实战专栏》（3 篇）</h2><div class="digest-list"><a class="digest-row" href="../articles/2026-12-31-rsi-073a0adcfe9c.html">
+                  <div class="d-meta">
+                    <span class="badge badge-tag" style="border-color:#7c3aed;color:#7c3aed">自进化机制</span>
+                    <span class="badge badge-score">85/100</span>
+                    <span class="meta-issue">RSS-ZH Top Picks</span>
+                  </div>
+                  <h3>发现≠部署：自我改进的六量拆解与选择性门控</h3>
+                  <p>论文用十个多保真物理任务证明：冻结权重的 qwen4-max / deepseek-v4-pro 在两轮池中以 21/32 胜过经典规则 Ard-Var，但真正可部署增益仅 14/32（Qwen, -.00720）与 11/32（DeepSeek, -.00760），「best-so-far」指标系统性高估自我改进。在线 PDE/ODE 四轮 20 个新块上</p>
+                </a><a class="digest-row" href="../articles/2026-12-31-rsi-c7e56687eb43.html">
+                  <div class="d-meta">
+                    <span class="badge badge-tag" style="border-color:#7c3aed;color:#7c3aed">多工具路由</span>
+                    <span class="badge badge-score">83/100</span>
+                    <span class="meta-issue">RSS-ZH Top Picks</span>
+                  </div>
+                  <h3>LLM 能路由多少 Agent？AWS 千级子代理三阶段免训练路由实证</h3>
+                  <p>AWS 用 Cohere Embed v4 语义召回 + Cohere Reranker v3.5 交叉编码器重排 + LLM 终选的三阶段免训练管线，在 1,289 子代理生产集上让 Haiku 4.5 达到 Opus 4.8 路由精度且成本仅约 10%；在 9.7K+ 子代理的 AgentSearchBench 上与微调模型性能相当。</p>
+                </a><a class="digest-row" href="../articles/2026-12-31-rsi-7b9d2c5127e3.html">
+                  <div class="d-meta">
+                    <span class="badge badge-tag" style="border-color:#7c3aed;color:#7c3aed">裁判与验证</span>
+                    <span class="badge badge-score">82/100</span>
+                    <span class="meta-issue">RSS-ZH Top Picks</span>
+                  </div>
+                  <h3>标签并非真相：企业级 Agent 的 LLM 评判器评测重思考</h3>
+                  <p>作者对四个公开基准做人工标注，发现基准标签与人类判断在 23% 采样运行上不一致，以标签一致率验证评判器存在循环论证风险。SOP 类型决定评判器设计：政策类 SOP 只需完整 SOP+轻引导（τ²-bench 达 90%），决策流程类 SOP 必须引入 worked examples 才升至 84%。</p>
+                </a></div></section><section class="col-block" style="--accent:#059669"><h2>《AI 副业与实战访谈》（2 篇）</h2><div class="digest-list"><a class="digest-row" href="../articles/2026-12-31-sidehustle-02b0ed97082d.html">
+                  <div class="d-meta">
+                    <span class="badge badge-tag" style="border-color:#059669;color:#059669">人物访谈</span>
+                    <span class="badge badge-score">84/100</span>
+                    <span class="meta-issue">YT · Greg Isenberg</span>
+                  </div>
+                  <h3>AI UGC广告不是slop：Cody Schneider的营销工程师账本</h3>
+                  <p>Greg Isenberg请回Cody Schneider演示Graphed的营销技能目录，用Claude Code+SeedDance+Mirage Tesseract把AI UGC广告做成可验证、可替换租用软件的工作流。真需求不是“做个AI广告”，而是用$3头像视频在几小时内验证概念，并把实时数据、工具路由和代码托管接进同一个agent。</p>
+                </a><a class="digest-row" href="../articles/2026-12-31-sidehustle-9ac0e25f7440.html">
+                  <div class="d-meta">
+                    <span class="badge badge-tag" style="border-color:#059669;color:#059669">人物访谈</span>
+                    <span class="badge badge-score">92/100</span>
+                    <span class="meta-issue">YT · 十字路口Crossing</span>
+                  </div>
+                  <h3>百人公司如何用MAGI-2把视频模型成本打下来？</h3>
+                  <p>MAGI-2靠480B MoE+自研Infra把推理成本压到对手1/10，但低价只是获客，毛利要靠数据噪声与参考路数控制。榜单登顶不是护城河，Higgsfield接入与MAGI-3智能评测才是后续验证。</p>
+                </a></div></section>
+  </div>
+</body>
+</html>

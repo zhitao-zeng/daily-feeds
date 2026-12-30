@@ -1,0 +1,208 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8"/>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>反转提交拆解双半C：Novartis乳腺癌进展预测的线性规划侦察 · 《Kaggle 观察》</title>
+  <meta name="description" content="prvsiyan 用「registry 顺序反转」的额外提交把双半 Harrell&#x27;s C 拆开（registry=printed−reversed+0.5，trial=printed+reversed−0.5），再用 scipy.optimize.linprog 对 17 条公开得分做线性规划，给出每种 recipe"/>
+  <style>
+    :root {
+      --bg: #f6f7f9;
+      --card: #ffffff;
+      --text: #111827;
+      --muted: #6b7280;
+      --border: #e5e7eb;
+      --pill-bg: #eef2f7;
+      --primary: #111827;
+      --primary-text: #ffffff;
+      --code-bg: #f3f4f6;
+      --callout-bg: #f1f5f9;
+      --shadow: 0 1px 3px rgba(15, 23, 42, 0.05);
+    }
+    @media (prefers-color-scheme: dark) {
+      :root {
+        --bg: #0b0e14;
+        --card: #131823;
+        --text: #e5e7eb;
+        --muted: #9ca3af;
+        --border: #252c3b;
+        --pill-bg: #1f2735;
+        --primary: #e5e7eb;
+        --primary-text: #0b0e14;
+        --code-bg: #0f141d;
+        --callout-bg: #1a2232;
+        --shadow: 0 1px 4px rgba(0, 0, 0, 0.35);
+      }
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      font-family: -apple-system, BlinkMacSystemFont, "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", "Noto Sans CJK SC", sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      line-height: 1.75;
+      -webkit-font-smoothing: antialiased;
+    }
+    a { color: inherit; }
+    .badge {
+      display: inline-block;
+      padding: 2px 9px;
+      border-radius: 5px;
+      font-size: 12px;
+      font-weight: 600;
+      line-height: 1.45;
+    }
+    .badge-col { color: #ffffff; }
+    .badge-tag { border: 1px solid currentColor; background: transparent; }
+    .badge-score { background: var(--pill-bg); color: var(--text); }
+    .meta-issue { font-size: 12.5px; color: var(--muted); }
+    .art-wrap {
+      max-width: 740px;
+      margin: 0 auto;
+      padding: 28px 20px 64px;
+    }
+    .top-nav {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      margin-bottom: 24px;
+      font-size: 13.5px;
+      color: var(--muted);
+    }
+    .top-nav a {
+      text-decoration: none;
+      font-weight: 600;
+    }
+    .top-nav a:hover { color: var(--text); text-decoration: underline; }
+    .article-card {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-top: 4px solid #2563eb;
+      border-radius: 14px;
+      padding: clamp(22px, 4vw, 38px);
+      box-shadow: var(--shadow);
+    }
+    .meta-row {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 8px;
+      margin-bottom: 14px;
+    }
+    h1 {
+      margin: 0 0 10px 0;
+      font-size: clamp(22px, 3.6vw, 29px);
+      line-height: 1.32;
+      letter-spacing: -0.015em;
+    }
+    .orig-title {
+      margin: 0 0 10px 0;
+      font-size: 13px;
+      color: var(--muted);
+    }
+    .byline {
+      margin: 0 0 22px 0;
+      font-size: 13px;
+      color: var(--muted);
+      padding-bottom: 16px;
+      border-bottom: 1px solid var(--border);
+    }
+    .tldr {
+      background: var(--callout-bg);
+      border-left: 4px solid #2563eb;
+      border-radius: 0 8px 8px 0;
+      padding: 14px 16px;
+      margin: 0 0 24px 0;
+      font-size: 15px;
+    }
+    .tldr strong {
+      display: block;
+      font-size: 12.5px;
+      color: #2563eb;
+      margin-bottom: 4px;
+      letter-spacing: 0.02em;
+    }
+    .tldr p { margin: 0; }
+    .art-sec { margin: 22px 0; }
+    .art-sec h2 {
+      margin: 0 0 10px 0;
+      font-size: 17px;
+      color: #2563eb;
+      line-height: 1.35;
+    }
+    .art-sec p {
+      margin: 0 0 12px 0;
+      font-size: 15.5px;
+    }
+    .art-sec ul {
+      margin: 6px 0 12px 0;
+      padding-left: 22px;
+      font-size: 15.5px;
+    }
+    .art-sec li { margin-bottom: 7px; }
+    .art-takeaways {
+      background: var(--callout-bg);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 14px 18px 6px;
+    }
+    .art-foot {
+      margin-top: 28px;
+      padding-top: 18px;
+      border-top: 1px solid var(--border);
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      font-size: 13.5px;
+    }
+    .btn-link {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 8px 14px;
+      border-radius: 8px;
+      border: 1px solid var(--border);
+      background: var(--bg);
+      text-decoration: none;
+      font-weight: 600;
+      font-size: 13px;
+    }
+    .btn-link:hover { border-color: var(--muted); }
+    .btn-rss {
+      background: #2563eb;
+      color: #ffffff;
+      border-color: #2563eb;
+    }
+  </style>
+</head>
+<body>
+  <div class="art-wrap">
+    <nav class="top-nav">
+      <a href="../">← 返回首页</a>
+      <a href="../issues/2026-12-31.html">本期合集 #001（2026-12-31）</a>
+    </nav>
+    <article class="article-card">
+      <div class="meta-row">
+        <span class="badge badge-col" style="background:#2563eb">Kaggle 观察</span>
+        <span class="badge badge-tag" style="border-color:#2563eb;color:#2563eb">新赛速评</span>
+        <span class="badge badge-score">85/100</span>
+        <span class="meta-issue">#001</span>
+      </div>
+      <h1>反转提交拆解双半C：Novartis乳腺癌进展预测的线性规划侦察</h1>
+      <p class="orig-title">原标题：[Novartis - Breast Cancer Progression Prediction] Breasts and Hope. (209赞)</p>
+      <p class="byline">Kaggle Notebook · novartis-breastcancer · prvsiyan · 2026-12-22 15:57 CST</p>
+      <div class="tldr"><strong>核心结论</strong><p>prvsiyan 用「registry 顺序反转」的额外提交把双半 Harrell&#x27;s C 拆开（registry=printed−reversed+0.5，trial=printed+reversed−0.5），再用 scipy.optimize.linprog 对 17 条公开得分做线性规划，给出每种 recipe 的 C 上下界；0.70→0.71 的提升大概率来自 registry 半区而非 trial 半区。</p></div>
+      <section class="art-sec"><h2>赛题机制与核心难点</h2><p style="margin:0 0 12px 0;">本赛题得分是两个 Harrell&#x27;s C 的均值：registry 患者半区 + 试验（trial）患者半区。作者 prvsiyan 的关键设计是：把同一份 submission 的 registry 顺序反转后二次提交，registry 半区的 C 会变成 1−C，trial 半区不变，两次打印得分相加减即可反解出两半区各自的 C，误差各在 0.01 以内。公式为 registry = printed − reversed + 0.5，trial = printed + reversed − 0.5。难点在于：本地 folds 只能校验 registry 半区，trial 半区只能在公开榜读取；且榜上 0.02 的 C 只换算 0.01 的总分，trial 半区 C 更高并不证明模型更适合那些患者，可能只是更容易排序。反转文件故意得分很低，且消耗当天三次提交中的一次，绝不能选作最终提交。</p></section><section class="art-sec"><h2>公开方案真实做法与关键代码</h2><p style="margin:0 0 12px 0;">作者 12 月 17–21 日共发 15 次提交，结合另一位作者的 notebook 得到 17 条「(registry recipe, trial recipe, 得分)」读数，喂给 score_ranges 函数做线性规划（scipy.optimize.linprog），求出每种 recipe 在全部得分约束下 C 的最低与最高值。公开配方包括：ridge Cox + stumps（0.68）、ridge Cox + stumps + TabPFN（0.70）、version 1 + kalidenaiarys&#x27; panel（0.70）、version 1 + dropout scores（0.62），最新打印得分 0.71/0.55。TabPFN v2 在无网环境运行：wheel 从数据集取、权重从官方 Kaggle Models 页面下载，REPEATS=3、SEED=2026。另有用 beat_old_best 对比两次榜单文件判断队伍是否进步的工具函数。</p></section><section class="art-sec"><h2>路线对比与差异化切口</h2><p style="margin:0 0 12px 0;">线性规划结果显示：没有任何 recipe 在 trial 患者上明显优于 notebook 第一版（version 1）。12 月 20 日 0.70→0.71 的步增最可能来自 registry 半区而非 trial 半区，因为 trial 半区的范围区间没有变化。各路线差异集中在 registry 半区：ridge Cox + stumps 是基线，加入 TabPFN 后升到 0.70，而 kalidenaiarys&#x27; panel 与 dropout scores 两条 trial 侧路线得分反而更低（0.62–0.70）。瓶颈清晰：trial 半区 C 的上界被读数约束死，继续堆模型只能换 registry 半区的边际收益。</p></section><section class="art-sec"><h2>可借鉴思路与具体避坑点</h2><ul style="margin:6px 0 12px 0;padding-left:20px;"><li style="margin:0 0 6px 0;">用反转 registry 顺序的「自耗提交」换双半区 C 分解，但务必把它当作侦察手段，绝不选为最终提交，因为每天只有三次提交额度。- 把多条公开得分打包进 linprog 做线性规划，比单看一次提交更能收紧每种 recipe 的 C 区间；读数里 registry recipe 为 None 时按 2×score−0.5 处理。- TabPFN v2 离线部署走「数据集取 wheel + Kaggle Models 页面取权重」的路径，REPEATS=3 已够给出足够窄的误差棒，不必盲目加重复次数。</li></ul></section>
+      <section class="art-sec art-takeaways"><h2>可直接带走的要点</h2><ul><li>registry 反转提交把双半 C 拆开：registry=printed−reversed+0.5，trial=printed+reversed−0.5，误差各 0.01。</li><li>17 条读数喂 linprog 后确认：0.70→0.71 来自 registry 半区，trial 半区无任何 recipe 优于 version 1。</li><li>TabPFN v2 离线跑通靠数据集 wheel + Kaggle Models 权重，REPEATS=3、SEED=2026。</li></ul></section>
+      <div class="art-foot">
+        <a class="btn-link" href="https://www.kaggle.com/code/prvsiyan/breasts-and-hope" target="_blank" rel="noopener noreferrer">查看原始来源 ↗</a>
+        <a class="btn-link btn-rss" href="../feed-kaggle.xml">订阅本栏 RSS</a>
+      </div>
+    </article>
+  </div>
+</body>
+</html>

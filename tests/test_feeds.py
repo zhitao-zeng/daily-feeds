@@ -1,7 +1,8 @@
-"""Unit tests for RSS/OPML validity, dedup idempotency, privacy guard, and fault tolerance."""
+"""Unit tests for hosted articles, issue pages, RSS/OPML validity, dedup, deep parsing, and privacy guard."""
 
 from __future__ import annotations
 
+import json
 import sys
 import tempfile
 import unittest
@@ -11,18 +12,16 @@ from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parent.parent))
 
+from feedgen.deep_fetch import _extract_ipynb_text
 from feedgen.fetchers import FetchResult
 from feedgen.pipeline import run_pipeline
 from feedgen.privacy import PrivacyViolationError, assert_public_safe, scan_text
-from feedgen.renderer import render_opml, render_rss_xml, write_all_outputs
+from feedgen.renderer import article_slug, article_url, render_opml, render_rss_xml, write_all_outputs
 from feedgen.rss_parser import RawEntry, parse_feed
 from feedgen.state import FeedState, item_fingerprint
 
 
 class _FakeLLM:
-    def __init__(self, payload_by_marker: dict | None = None) -> None:
-        self.payload_by_marker = payload_by_marker or {}
-
     def chat_json(self, system_prompt: str, user_prompt: str, **kwargs):
         if "Kaggle" in system_prompt:
             return (
@@ -31,20 +30,23 @@ class _FakeLLM:
                         {
                             "candidate_index": 0,
                             "score": 88,
-                            "tag": "新赛速评",
-                            "title_zh": "新公开基准赛启动：奖金 5 万美元",
+                            "tag": "高分方案",
+                            "title_zh": "TF-IDF + Ridge 基线在公开集拿到 0.84",
+                            "tldr": "作者用字符级 n-gram TF-IDF 配 Ridge 回归构建快速基线，CV 与公开榜一致。",
                             "sections": [
-                                {"label": "发生了什么", "text": "公开赛上线，奖金 50,000 USD，共 120 队。"},
-                                {"label": "核心思路或坑点", "text": "指标清晰，数据公开。"},
-                                {"label": "跟进建议", "text": "适合自动化代理快速基线验证。"},
+                                {"label": "赛题机制与核心难点", "text": "需要区分多模型文本风格并避免主题泄漏。"},
+                                {"label": "公开方案真实做法与关键代码", "text": "- TfidfVectorizer(ngram_range=(2,5))\n- StratifiedKFold 5 折 Ridge"},
+                                {"label": "路线对比与差异化切口", "text": "比大模型微调快 20 倍，适合作为首轮验证锚点。"},
+                                {"label": "可借鉴思路与具体避坑点", "text": "先对齐分组折划分再堆叠特征。"},
                             ],
+                            "takeaways": ["保留字符级 n-gram 捕获标点指纹", "用 5 折 StratifiedKFold 对齐 CV"],
                         },
                         {
                             "candidate_index": 0,
                             "score": 60,
                             "tag": "社区风向",
                             "title_zh": "低分条目应被过滤",
-                            "sections": [{"label": "发生了什么", "text": "不够格"}],
+                            "sections": [{"label": "赛题机制与核心难点", "text": "不够格"}],
                         },
                     ]
                 },
@@ -54,26 +56,31 @@ class _FakeLLM:
 
 
 class TestDailyFeeds(unittest.TestCase):
-    def test_rss_and_opml_xml_validity(self) -> None:
+    def test_hosted_article_and_rss_links(self) -> None:
         now = datetime(2026, 12, 31, 0, 0, tzinfo=timezone.utc)
         sample_item = {
-            "id": "abc123",
+            "id": "abc123def456",
             "column": "rsi",
             "issue_label": "#001",
             "issue_date": "2026-12-31",
             "score": 91,
             "tag": "裁判与验证",
             "title": "包含 ]]> 与 & <特殊字符> 的测试标题",
-            "url": "https://example.com/post?a=1&b=2",
-            "source_name": "Example Blog",
+            "tldr": "通过可验证奖励闭环抑制伪提升。",
+            "url": "https://arxiv.org/abs/2612.99999",
+            "source_name": "arXiv",
             "author": "Alice",
             "published_at": now.isoformat(),
             "sections": [
-                {"label": "一句话核心机制", "text": "用可验证奖励闭环迭代 Harness。"},
-                {"label": "改了哪一环", "text": "裁判验证环。"},
-                {"label": "工程借鉴价值", "text": "减少伪提升并提高回归稳定性。"},
+                {"label": "核心问题与反直觉发现", "text": "离线单步准确率与闭环表现脱钩。"},
+                {"label": "具体机制与关键步骤", "text": "- 回放自轨迹\n- 计算闭环一致性得分"},
             ],
+            "takeaways": ["用闭环自轨迹替代固定历史打分"],
         }
+        expected_url = article_url(sample_item)
+        self.assertTrue(expected_url.startswith("https://zhitao-zeng.github.io/daily-feeds/articles/"))
+        self.assertTrue(expected_url.endswith(".html"))
+
         xml_text = render_rss_xml(
             title="《RSI 实战专栏》",
             description="desc",
@@ -87,16 +94,40 @@ class TestDailyFeeds(unittest.TestCase):
         self.assertEqual(root.attrib.get("version"), "2.0")
         items = root.findall(".//item")
         self.assertEqual(len(items), 1)
+        # CRITICAL: RSS <link> MUST point to our hosted article page, not raw external URL!
+        self.assertEqual(items[0].findtext("link"), expected_url)
         desc = items[0].findtext("description") or ""
-        self.assertIn("一句话核心机制", desc)
-        self.assertIn("91/100", desc)
+        self.assertIn("核心结论", desc)
+        self.assertIn("回放自轨迹", desc)
+        self.assertIn("可直接带走的要点", desc)
+        self.assertIn("https://arxiv.org/abs/2612.99999", desc)
 
         opml_text = render_opml()
         opml_root = ET.fromstring(opml_text.encode("utf-8"))
         self.assertEqual(opml_root.tag, "opml")
-        self.assertEqual(opml_root.attrib.get("version"), "2.0")
-        rss_outlines = opml_root.findall(".//outline[@type='rss']")
-        self.assertEqual(len(rss_outlines), 3)
+        self.assertEqual(len(opml_root.findall(".//outline[@type='rss']")), 3)
+
+    def test_ipynb_extractor(self) -> None:
+        nb = json.dumps(
+            {
+                "cells": [
+                    {"cell_type": "markdown", "source": ["# My Solution\n", "Uses 5-fold StratifiedKFold CV = 0.861."]},
+                    {
+                        "cell_type": "code",
+                        "source": [
+                            "import lightgbm as lgb\n",
+                            "x = 1 + 1\n",
+                            "model = lgb.LGBMClassifier(lr=0.03)\n",
+                            "print(f'CV score: {0.861}')\n",
+                        ],
+                    },
+                ]
+            }
+        )
+        out = _extract_ipynb_text(nb)
+        self.assertIn("0.861", out)
+        self.assertIn("lightgbm", out)
+        self.assertIn("Notebook Markdown", out)
 
     def test_youtube_atom_parser(self) -> None:
         atom = b"""<?xml version="1.0" encoding="UTF-8"?>
@@ -126,8 +157,9 @@ class TestDailyFeeds(unittest.TestCase):
                 "title": "Test",
                 "url": "https://example.com/a",
                 "published_at": now.isoformat(),
+                "curated_at": now.isoformat(),
                 "score": 85,
-                "sections": [{"label": "发生了什么", "text": "ok"}],
+                "sections": [{"label": "赛题机制与核心难点", "text": "ok"}],
             }
             self.assertEqual(st.add_items([item], now), 1)
             self.assertEqual(st.add_items([item], now), 0)
@@ -160,7 +192,7 @@ class TestDailyFeeds(unittest.TestCase):
             with self.assertRaises(PrivacyViolationError):
                 assert_public_safe(Path(td))
 
-    def test_empty_day_and_single_source_failure_graceful(self) -> None:
+    def test_pipeline_generates_hosted_articles_and_issue_page(self) -> None:
         with tempfile.TemporaryDirectory() as td:
             docs_dir = Path(td) / "docs"
             state_dir = Path(td) / "state"
@@ -176,10 +208,10 @@ class TestDailyFeeds(unittest.TestCase):
                 return FetchResult(
                     entries=[
                         RawEntry(
-                            source_name="Kaggle",
-                            title="Demo Comp",
-                            url="https://www.kaggle.com/competitions/demo-comp",
-                            summary="50,000 USD",
+                            source_name="Kaggle Notebook · demo",
+                            title="Demo Baseline",
+                            url="https://www.kaggle.com/code/alice/demo-baseline",
+                            summary="TF-IDF + Ridge",
                             published=now,
                         )
                     ],
@@ -194,15 +226,26 @@ class TestDailyFeeds(unittest.TestCase):
                 now=now,
             )
             self.assertEqual(summary["total_new"], 1)
-            self.assertEqual(summary["columns"]["rsi"]["new_count"], 0)
-            self.assertEqual(summary["columns"]["sidehustle"]["new_count"], 0)
-            self.assertTrue((docs_dir / "feed-rsi.xml").exists())
-            self.assertTrue((docs_dir / "feed-sidehustle.xml").exists())
-            self.assertTrue((docs_dir / "subscriptions.opml").exists())
-            self.assertTrue((docs_dir / "index.html").exists())
+            slug = summary["columns"]["kaggle"]["titles"][0]["slug"]
+            art_file = docs_dir / "articles" / f"{slug}.html"
+            issue_file = docs_dir / "issues" / "2026-12-31.html"
+            self.assertTrue(art_file.exists())
+            self.assertTrue(issue_file.exists())
+
+            index_html = (docs_dir / "index.html").read_text(encoding="utf-8")
+            self.assertIn(f'href="articles/{slug}.html"', index_html)
+            self.assertIn("阅读深度拆解 →", index_html)
+
+            art_html = art_file.read_text(encoding="utf-8")
+            self.assertIn("TfidfVectorizer", art_html)
+            self.assertIn("查看原始来源 ↗", art_html)
+            self.assertIn("← 返回首页", art_html)
+
+            rss_root = ET.parse(docs_dir / "feed-kaggle.xml").getroot()
+            self.assertIn(f"/articles/{slug}.html", rss_root.findtext(".//item/link") or "")
             assert_public_safe(docs_dir)
 
-            # Second run with identical entry adds 0 duplicates
+            # Second run adds 0 duplicates
             summary2 = run_pipeline(
                 docs_dir=docs_dir,
                 state_dir=state_dir,
@@ -226,6 +269,7 @@ class TestDailyFeeds(unittest.TestCase):
                 "feed-sidehustle.xml",
                 "subscriptions.opml",
                 ".nojekyll",
+                "issues/2026-12-31.html",
             ):
                 self.assertTrue((docs_dir / fname).exists(), fname)
             ET.parse(docs_dir / "feed.xml")

@@ -107,38 +107,22 @@ SIDEHUSTLE_RSS_FEEDS = [
     ("少数派 sspai", "https://sspai.com/feed"),
     ("阮一峰的网络日志", "https://www.ruanyifeng.com/blog/atom.xml"),
     (
-        "Google News · AI副业实操",
+        "Google News · AI商业常识与复盘",
         "https://news.google.com/rss/search?q="
-        + quote('"AI 副业" 实操 OR 复盘 OR 访谈')
+        + quote('AI (商业常识 OR 伪需求 OR 踩坑 OR 变现失败 OR 复盘) (创业 OR 副业 OR 独立开发者)')
         + "&hl=zh-CN&gl=CN&ceid=CN:zh-Hans",
     ),
     (
-        "Google News · 小红书AI变现",
+        "Google News · AI创业者深度访谈",
         "https://news.google.com/rss/search?q="
-        + quote('"小红书" AI 变现 复盘')
+        + quote('AI (一人公司 OR 独立开发者 OR 创作者) (访谈 OR 对谈 OR 复盘) (变现 OR 定价 OR 留存)')
         + "&hl=zh-CN&gl=CN&ceid=CN:zh-Hans",
     ),
     (
-        "Google News · 抖音AI副业",
+        "Google News · Indie AI Postmortems",
         "https://news.google.com/rss/search?q="
-        + quote('"抖音" AI 副业 实操')
-        + "&hl=zh-CN&gl=CN&ceid=CN:zh-Hans",
-    ),
-    (
-        "Google News · 独立开发者出海",
-        "https://news.google.com/rss/search?q="
-        + quote('"独立开发者" AI 出海 复盘 OR 收入 OR 访谈')
-        + "&hl=zh-CN&gl=CN&ceid=CN:zh-Hans",
-    ),
-    (
-        "Google News · Indie AI Interviews",
-        "https://news.google.com/rss/search?q="
-        + quote('("solo founder" OR "indie hacker") AI revenue (interview OR playbook)')
+        + quote('("solo founder" OR "indie hacker") AI (postmortem OR lessons OR revenue OR distribution OR interview)')
         + "&hl=en-US&gl=US&ceid=US:en",
-    ),
-    (
-        "Bing News · AI副业访谈",
-        "https://www.bing.com/news/search?q=" + quote("AI 副业 复盘 访谈") + "&format=rss",
     ),
 ]
 

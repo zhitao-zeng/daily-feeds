@@ -5,82 +5,61 @@
     <link>https://zhitao-zeng.github.io/daily-feeds/</link>
     <description>聚焦递归自进化（RSI）、Agent Harness、自主研究与验证器机制。</description>
     <language>zh-CN</language>
-    <lastBuildDate>Wed, 30 Dec 2026 17:33:58 GMT</lastBuildDate>
+    <lastBuildDate>Wed, 30 Dec 2026 17:51:55 GMT</lastBuildDate>
     <ttl>720</ttl>
     <atom:link href="https://zhitao-zeng.github.io/daily-feeds/feed-rsi.xml" rel="self" type="application/rss+xml"/>
     <item>
-      <title>[92分 · 自进化机制] Cadence：双节拍有界递归自改进</title>
-      <link>https://arxiv.org/abs/2612.46053</link>
-      <guid isPermaLink="false">daily-feeds:rsi:9e8d98298562b9d45404071b</guid>
+      <title>[85分 · 自进化机制] 发现≠部署：自我改进的六量拆解与选择性门控</title>
+      <link>https://zhitao-zeng.github.io/daily-feeds/articles/2026-12-31-rsi-073a0adcfe9c.html</link>
+      <guid isPermaLink="false">daily-feeds:rsi:073a0adcfe9c180f295071f4</guid>
       <pubDate>Wed, 30 Dec 2026 05:00:00 GMT</pubDate>
       <category>自进化机制</category>
-      <description><![CDATA[<div style="font-family:-apple-system,BlinkMacSystemFont,'PingFang SC',sans-serif;line-height:1.68;">
-<p style="margin:0 0 12px 0;"><span style="display:inline-block;padding:2px 8px;border-radius:4px;border:1px solid #7c3aed;color:#7c3aed;font-size:12px;font-weight:600;">自进化机制</span> <span style="display:inline-block;padding:2px 8px;border-radius:4px;background:rgba(127,127,127,0.14);font-size:12px;font-weight:600;">92/100</span> <span style="font-size:12px;opacity:0.75;">#001</span></p>
-<p style="margin:0 0 10px 0;"><strong style="color:#7c3aed;">一句话核心机制：</strong>冻结语言模型通过持久 Harness 执行，动作代码经程序检查完整性后方能进入技能库，形成两 tempo 的有界递归自改进</p>
-<p style="margin:0 0 10px 0;"><strong style="color:#7c3aed;">改了哪一环：</strong>工具/记忆环：技能库作为持久工具记忆，写入前强制程序检查，确保自改进边界明确</p>
-<p style="margin:0 0 10px 0;"><strong style="color:#7c3aed;">工程借鉴价值：</strong>为自改进设定可验证的边界规则，防止模型重写失控，适合高风险场景的受控进化</p>
-<hr style="border:none;border-top:1px solid rgba(127,127,127,0.22);margin:14px 0 10px 0;"/>
-<p style="margin:0;font-size:13px;opacity:0.8;">arXiv cs.AI+cs.LG+cs.SE · Feifan Wang (School of Artificial Intelligence, Xiamen Institute of Technology) · 2026-12-30 13:00 CST &nbsp;|&nbsp; <a href="https://arxiv.org/abs/2612.46053">阅读原文 / 来源 ↗</a></p>
+      <description><![CDATA[<div style="font-family:-apple-system,BlinkMacSystemFont,'PingFang SC',sans-serif;line-height:1.72;">
+<p style="margin:0 0 14px 0;"><span style="display:inline-block;padding:2px 8px;border-radius:4px;border:1px solid #7c3aed;color:#7c3aed;font-size:12px;font-weight:600;">自进化机制</span> <span style="display:inline-block;padding:2px 8px;border-radius:4px;background:rgba(127,127,127,0.14);font-size:12px;font-weight:600;">85/100</span> <span style="font-size:12px;opacity:0.75;">#001</span></p>
+<blockquote style="margin:0 0 16px 0;padding:10px 14px;border-left:3px solid #7c3aed;background:rgba(127,127,127,0.08);border-radius:0 6px 6px 0;"><strong>核心结论：</strong>论文用十个多保真物理任务证明：冻结权重的 qwen4-max / deepseek-v4-pro 在两轮池中以 21/32 胜过经典规则 Ard-Var，但真正可部署增益仅 14/32（Qwen, -.00720）与 11/32（DeepSeek, -.00760），「best-so-far」指标系统性高估自我改进。在线 PDE/ODE 四轮 20 个新块上，crossover 加 60×4 校验把下行风险从 35% 压到 2.5%（降幅 98%，p_Holm=.0146），但均值增益未提升（-.0176, p=.178），选择性门控降低方差而非提升期望。</blockquote>
+<h3 style="margin:16px 0 8px 0;font-size:15px;color:#7c3aed;">核心问题与反直觉发现</h3><ul style="margin:6px 0 12px 0;padding-left:20px;"><li style="margin:0 0 6px 0;">论文核心断裂：在表达力严格等价（F_L=F_0）的十个多保真物理任务上，best-so-far 候选这一常用评测指标把「找到好东西」误当作「能部署好东西」。</li><li style="margin:0 0 6px 0;">实测：冻结权重模型 qwen4-max 与 deepseek-v4-pro 在两轮池中发现胜率达 21/32，但真正可部署增益只有 14/32（Qwen, -.00720）和 11/32（DeepSeek, -.00760）的 disjoint-start 块。</li><li style="margin:0 0 6px 0;">反直觉点：迭代搜索耦合了六个必须分开测量的量——候选发现、反馈选择、 realized deployment、父代质量、编辑父代后的后续发现、递归迁移；只报 best-so-far 会掩盖后四者。</li></ul>
+<h3 style="margin:16px 0 8px 0;font-size:15px;color:#7c3aed;">具体机制与关键步骤</h3><ul style="margin:6px 0 12px 0;padding-left:20px;"><li style="margin:0 0 6px 0;">多保真实验设计：每个程序在廉价代理上选点，再跑四个高保真求解，隔离发现/选择/部署/父代质量/编辑增益/递归迁移六个量。</li><li style="margin:0 0 6px 0;">递归宏检验：后期源码提案中 87.7%–92.0% 调用递归宏，但相比池化蒸馏或无库（L_0）并无稳定迁移优势；跨模型 PDE 研究同样无一致收益。</li><li style="margin:0 0 6px 0;">选择性门控：预注册 64 块在线装箱/调度确认，六实例屏幕跟踪初始基线损失；冻结三动作门控（接受/拒绝/审查）只依赖初始基线损失，不依赖后续噪声反馈。</li></ul>
+<h3 style="margin:16px 0 8px 0;font-size:15px;color:#7c3aed;">实验数据与基线对比</h3><ul style="margin:6px 0 12px 0;padding-left:20px;"><li style="margin:0 0 6px 0;">父代编辑：192 对共享历史的随机父代-编辑对显示，编辑「反馈赢家」没有发现收益（-.00081, p=.457），父代选择信号可能被噪声主导。</li><li style="margin:0 0 6px 0;">在线 PDE/ODE 四轮 20 个新块：crossover 加 60×4 校验把下行风险从 35% 压到 2.5%（降幅 98%，p_Holm=.0146），但均值增益 -.0176（p=.178），且拒绝 17/24 真增益、放过 12/13 真损失。</li><li style="margin:0 0 6px 0;">在线装箱/调度：1,152 次调用、97.5% 有效槽位、63/64 活跃块；三动作门控比速率匹配随机接受高 +.609 pp（p=3e-5&lt;α=.025），原始下行质量降 77%，保留 90% 原始增益，比统一审查少 68.6% 审查量（+.331 pp, p_Holm=.0314）。</li></ul>
+<h3 style="margin:16px 0 8px 0;font-size:15px;color:#7c3aed;">改了哪一环与工程局限性</h3><ul style="margin:6px 0 12px 0;padding-left:20px;"><li style="margin:0 0 6px 0;">改的环节：路由/裁判验证——用冻结三动作选择性门控替代「反馈赢家直接采用」与「统一审查」，把验证信号从噪声反馈收敛到初始基线损失。</li><li style="margin:0 0 6px 0;">未改的环节：规划与记忆——递归宏调用率 87.7%–92.0% 却无迁移优势，说明「编辑父代」这一规划路径本身无效；父代选择信号被噪声主导（p=.457）。</li><li style="margin:0 0 6px 0;">工程局限：全部实验基于冻结权重模型，未涉及在线微调；门控只降方差（下行 98%）不升期望（均值 -.0176, p=.178），对追求均值增益的部署场景帮助有限；六实例屏幕在 63/64 活跃块下仍漏 1 块，门控对屏幕数量敏感。</li></ul>
+<h3 style="margin:16px 0 8px 0;font-size:15px;color:#7c3aed;">可直接带走的要点</h3><ul style="margin:0 0 12px 0;padding-left:20px;"><li style="margin:0 0 6px 0;">best-so-far 发现率 21/32 与可部署率 14/32（Qwen）/11/32（DeepSeek）的断层证明：自我改进评测必须分开报告发现、选择、部署、父代质量四个量。</li><li style="margin:0 0 6px 0;">递归宏在 87.7%–92.0% 后期提案中出现却无迁移优势，编辑反馈赢家无发现增益（-.00081, p=.457）——父代选择信号被噪声主导，规划/记忆环节是主要断点。</li><li style="margin:0 0 6px 0;">冻结三动作选择性门控把下行风险压 98%（35%→2.5%）但均值不升（-.0176, p=.178），且拒绝 17/24 真增益：它是方差控制器而非增益引擎，适合风险敏感部署，不适合追求均值改进。</li></ul>
+<hr style="border:none;border-top:1px solid rgba(127,127,127,0.22);margin:18px 0 10px 0;"/>
+<p style="margin:0;font-size:13px;opacity:0.82;">RSS-ZH Top Picks · 2026-12-30 13:00 CST<br/><a href="https://zhitao-zeng.github.io/daily-feeds/articles/2026-12-31-rsi-073a0adcfe9c.html">网页排版阅读</a> &nbsp;|&nbsp; <a href="https://arxiv.org/abs/2612.45398">原始来源 ↗</a></p>
 </div>]]></description>
     </item>
     <item>
-      <title>[88分 · 自进化机制] CoEMA：在线自适应数据自进化代理</title>
-      <link>https://arxiv.org/abs/2612.45872</link>
-      <guid isPermaLink="false">daily-feeds:rsi:3e81610e460586928ad58251</guid>
+      <title>[83分 · 多工具路由] LLM 能路由多少 Agent？AWS 千级子代理三阶段免训练路由实证</title>
+      <link>https://zhitao-zeng.github.io/daily-feeds/articles/2026-12-31-rsi-c7e56687eb43.html</link>
+      <guid isPermaLink="false">daily-feeds:rsi:c7e56687eb4353a1c3fcd1d3</guid>
       <pubDate>Wed, 30 Dec 2026 05:00:00 GMT</pubDate>
-      <category>自进化机制</category>
-      <description><![CDATA[<div style="font-family:-apple-system,BlinkMacSystemFont,'PingFang SC',sans-serif;line-height:1.68;">
-<p style="margin:0 0 12px 0;"><span style="display:inline-block;padding:2px 8px;border-radius:4px;border:1px solid #7c3aed;color:#7c3aed;font-size:12px;font-weight:600;">自进化机制</span> <span style="display:inline-block;padding:2px 8px;border-radius:4px;background:rgba(127,127,127,0.14);font-size:12px;font-weight:600;">88/100</span> <span style="font-size:12px;opacity:0.75;">#001</span></p>
-<p style="margin:0 0 10px 0;"><strong style="color:#7c3aed;">一句话核心机制：</strong>数据代理持续监控分布漂移并在线更新模型，以延迟稀疏反馈机制解决适应策略学习难题</p>
-<p style="margin:0 0 10px 0;"><strong style="color:#7c3aed;">改了哪一环：</strong>记忆环：在线数据记忆持续积累分布漂移信号，驱动模型自适应更新</p>
-<p style="margin:0 0 10px 0;"><strong style="color:#7c3aed;">工程借鉴价值：</strong>为持续模型适应提供可迁移的在线学习范式，适用于数据分布快速变化的生产环境</p>
-<hr style="border:none;border-top:1px solid rgba(127,127,127,0.22);margin:14px 0 10px 0;"/>
-<p style="margin:0;font-size:13px;opacity:0.8;">arXiv cs.AI+cs.LG+cs.SE · Fangfei Liu, Fan Liu, Jindong Han · 2026-12-30 13:00 CST &nbsp;|&nbsp; <a href="https://arxiv.org/abs/2612.45872">阅读原文 / 来源 ↗</a></p>
+      <category>多工具路由</category>
+      <description><![CDATA[<div style="font-family:-apple-system,BlinkMacSystemFont,'PingFang SC',sans-serif;line-height:1.72;">
+<p style="margin:0 0 14px 0;"><span style="display:inline-block;padding:2px 8px;border-radius:4px;border:1px solid #7c3aed;color:#7c3aed;font-size:12px;font-weight:600;">多工具路由</span> <span style="display:inline-block;padding:2px 8px;border-radius:4px;background:rgba(127,127,127,0.14);font-size:12px;font-weight:600;">83/100</span> <span style="font-size:12px;opacity:0.75;">#001</span></p>
+<blockquote style="margin:0 0 16px 0;padding:10px 14px;border-left:3px solid #7c3aed;background:rgba(127,127,127,0.08);border-radius:0 6px 6px 0;"><strong>核心结论：</strong>AWS 用 Cohere Embed v4 语义召回 + Cohere Reranker v3.5 交叉编码器重排 + LLM 终选的三阶段免训练管线，在 1,289 子代理生产集上让 Haiku 4.5 达到 Opus 4.8 路由精度且成本仅约 10%；在 9.7K+ 子代理的 AgentSearchBench 上与微调模型性能相当。</blockquote>
+<h3 style="margin:16px 0 8px 0;font-size:15px;color:#7c3aed;">核心问题与反直觉发现</h3><p style="margin:0 0 12px 0;">子代理（工具/技能）数量上千上万时，把全部候选塞进原生 function-calling 或 prompt 会因上下文长度、注意力退化和延迟成本直接崩盘。本文反直觉结论：瓶颈不在终选模型多强，而在候选集规模控制——小模型 Haiku 4.5 在三阶段管线下即可追平 Opus 4.8 的路由精度，成本仅约 10%。</p>
+<h3 style="margin:16px 0 8px 0;font-size:15px;color:#7c3aed;">具体机制与关键步骤</h3><p style="margin:0 0 12px 0;">三阶段免训练流水线：第一阶段 Cohere Embed v4 做 bi-encoder 语义检索召回候选；第二阶段 Cohere Reranker v3.5 做 cross-encoder 重排；第三阶段用 Anthropic 或 OpenAI 大模型做多标签终选。全部模型经 Amazon Bedrock API 现成调用，不微调检索器、不打执行轨迹标签，绕开训练与部署依赖。</p>
+<h3 style="margin:16px 0 8px 0;font-size:15px;color:#7c3aed;">实验数据与基线对比</h3><p style="margin:0 0 12px 0;">内部基准：AWS Support 生产流量 curated 的 1,289 个专用子代理、407 条真实查询，多标签设定平均每 query 2.2 个相关代理；标注两阶段，首轮两位 annotator 一致率 80.1%，剩余 19.9% 由第三 annotator 仲裁。公开基准 AgentSearchBench（9.7K+ 子代理）上免训练方案与微调模型性能相当。</p>
+<h3 style="margin:16px 0 8px 0;font-size:15px;color:#7c3aed;">改了哪一环与工程局限性</h3><p style="margin:0 0 12px 0;">改动点在路由候选集构建而非终选模型：用检索-重排把候选压到 LLM 可承载规模，并给出单次可路由候选数量的消融曲线指导容量规划。局限：数据集绑定 AWS Support 客服/工单场景，跨领域与跨模态泛化未验证；cross-encoder 重排引入不可忽略的毫秒级延迟与算力开销。</p>
+<h3 style="margin:16px 0 8px 0;font-size:15px;color:#7c3aed;">可直接带走的要点</h3><ul style="margin:0 0 12px 0;padding-left:20px;"><li style="margin:0 0 6px 0;">三阶段免训练管线（Embed v4 召回 → Reranker v3.5 重排 → LLM 多标签终选）全部走 Amazon Bedrock 现成模型，零微调零轨迹标注。</li><li style="margin:0 0 6px 0;">Haiku 4.5 经该管线达到 Opus 4.8 路由精度，成本仅约 10%，证明瓶颈是候选集规模而非终选模型规模。</li><li style="margin:0 0 6px 0;">内部 1,289 子代理生产集平均每 query 2.2 个相关代理，公开 AgentSearchBench 9.7K+ 子代理上与微调模型相当，但跨领域泛化与重排延迟仍是落地约束。</li></ul>
+<hr style="border:none;border-top:1px solid rgba(127,127,127,0.22);margin:18px 0 10px 0;"/>
+<p style="margin:0;font-size:13px;opacity:0.82;">RSS-ZH Top Picks · 2026-12-30 13:00 CST<br/><a href="https://zhitao-zeng.github.io/daily-feeds/articles/2026-12-31-rsi-c7e56687eb43.html">网页排版阅读</a> &nbsp;|&nbsp; <a href="https://arxiv.org/abs/2612.45484">原始来源 ↗</a></p>
 </div>]]></description>
     </item>
     <item>
-      <title>[87分 · 自进化机制] 小模型权重自编辑：试前向迭代自进化</title>
-      <link>https://arxiv.org/abs/2612.45929</link>
-      <guid isPermaLink="false">daily-feeds:rsi:8138b03b54908be02a8dfc73</guid>
-      <pubDate>Wed, 30 Dec 2026 05:00:00 GMT</pubDate>
-      <category>自进化机制</category>
-      <description><![CDATA[<div style="font-family:-apple-system,BlinkMacSystemFont,'PingFang SC',sans-serif;line-height:1.68;">
-<p style="margin:0 0 12px 0;"><span style="display:inline-block;padding:2px 8px;border-radius:4px;border:1px solid #7c3aed;color:#7c3aed;font-size:12px;font-weight:600;">自进化机制</span> <span style="display:inline-block;padding:2px 8px;border-radius:4px;background:rgba(127,127,127,0.14);font-size:12px;font-weight:600;">87/100</span> <span style="font-size:12px;opacity:0.75;">#001</span></p>
-<p style="margin:0 0 10px 0;"><strong style="color:#7c3aed;">核心机制：</strong>用短程序直接编辑开放权重模型权重，跳过昂贵训练，实现递归自改进。</p>
-<p style="margin:0 0 10px 0;"><strong style="color:#7c3aed;">改了哪一环：</strong>记忆环节——每轮迭代保留提升分数的编辑结果，形成自进化循环。</p>
-<p style="margin:0 0 10px 0;"><strong style="color:#7c3aed;">工程借鉴价值：</strong>为资源受限场景提供低成本自改进路径，可复用权重编辑范式。</p>
-<hr style="border:none;border-top:1px solid rgba(127,127,127,0.22);margin:14px 0 10px 0;"/>
-<p style="margin:0;font-size:13px;opacity:0.8;">arXiv cs.AI+cs.LG+cs.SE · Navapat Nananukul, Mayank Kejriwal · 2026-12-30 13:00 CST &nbsp;|&nbsp; <a href="https://arxiv.org/abs/2612.45929">阅读原文 / 来源 ↗</a></p>
-</div>]]></description>
-    </item>
-    <item>
-      <title>[86分 · 裁判与验证] VISPO: 验证状态感知的策略优化</title>
-      <link>https://arxiv.org/abs/2612.46157</link>
-      <guid isPermaLink="false">daily-feeds:rsi:f17529a25b6ca8330e094c48</guid>
+      <title>[82分 · 裁判与验证] 标签并非真相：企业级 Agent 的 LLM 评判器评测重思考</title>
+      <link>https://zhitao-zeng.github.io/daily-feeds/articles/2026-12-31-rsi-7b9d2c5127e3.html</link>
+      <guid isPermaLink="false">daily-feeds:rsi:7b9d2c5127e324aaa30b3a3c</guid>
       <pubDate>Wed, 30 Dec 2026 05:00:00 GMT</pubDate>
       <category>裁判与验证</category>
-      <description><![CDATA[<div style="font-family:-apple-system,BlinkMacSystemFont,'PingFang SC',sans-serif;line-height:1.68;">
-<p style="margin:0 0 12px 0;"><span style="display:inline-block;padding:2px 8px;border-radius:4px;border:1px solid #7c3aed;color:#7c3aed;font-size:12px;font-weight:600;">裁判与验证</span> <span style="display:inline-block;padding:2px 8px;border-radius:4px;background:rgba(127,127,127,0.14);font-size:12px;font-weight:600;">86/100</span> <span style="font-size:12px;opacity:0.75;">#001</span></p>
-<p style="margin:0 0 10px 0;"><strong style="color:#7c3aed;">核心机制：</strong>训练代理验证器，为多模态推理提供中间验证信号，抑制幻觉传播。</p>
-<p style="margin:0 0 10px 0;"><strong style="color:#7c3aed;">改了哪一环：</strong>裁判验证环节——从稀疏结果监督转向验证状态感知，强化中间推理信号。</p>
-<p style="margin:0 0 10px 0;"><strong style="color:#7c3aed;">工程借鉴价值：</strong>提供可复用的验证器训练范式，提升多模态推理可靠性。</p>
-<hr style="border:none;border-top:1px solid rgba(127,127,127,0.22);margin:14px 0 10px 0;"/>
-<p style="margin:0;font-size:13px;opacity:0.8;">arXiv cs.AI+cs.LG+cs.SE · Yanhui Zhang, Yuchen Zhang, Yue Zhuo, Cangqi Zhou · 2026-12-30 13:00 CST &nbsp;|&nbsp; <a href="https://arxiv.org/abs/2612.46157">阅读原文 / 来源 ↗</a></p>
-</div>]]></description>
-    </item>
-    <item>
-      <title>[82分 · 裁判与验证] 离线评估为何挑错闭环智能体</title>
-      <link>https://arxiv.org/abs/2612.45616</link>
-      <guid isPermaLink="false">daily-feeds:rsi:118208f19846026e52c151aa</guid>
-      <pubDate>Wed, 30 Dec 2026 05:00:00 GMT</pubDate>
-      <category>裁判与验证</category>
-      <description><![CDATA[<div style="font-family:-apple-system,BlinkMacSystemFont,'PingFang SC',sans-serif;line-height:1.68;">
-<p style="margin:0 0 12px 0;"><span style="display:inline-block;padding:2px 8px;border-radius:4px;border:1px solid #7c3aed;color:#7c3aed;font-size:12px;font-weight:600;">裁判与验证</span> <span style="display:inline-block;padding:2px 8px;border-radius:4px;background:rgba(127,127,127,0.14);font-size:12px;font-weight:600;">82/100</span> <span style="font-size:12px;opacity:0.75;">#001</span></p>
-<p style="margin:0 0 10px 0;"><strong style="color:#7c3aed;">核心机制：</strong>固定历史离线评测只测单步决策，未捕获闭环自读轨迹的分布偏移，导致排名与部署表现脱钩。</p>
-<p style="margin:0 0 10px 0;"><strong style="color:#7c3aed;">改了哪一环：</strong>把“裁判验证”从离线固定历史打分，移到闭环自轨迹回放与分布敏感验证，暴露排名不可靠。</p>
-<p style="margin:0 0 10px 0;"><strong style="color:#7c3aed;">工程借鉴价值：</strong>部署前用自生成轨迹做对抗与闭环校验，避免离线高分在真实循环中翻车；评测应报告闭环一致性而非仅单步准确率。</p>
-<hr style="border:none;border-top:1px solid rgba(127,127,127,0.22);margin:14px 0 10px 0;"/>
-<p style="margin:0;font-size:13px;opacity:0.8;">arXiv cs.AI+cs.LG+cs.SE · Bahiskara Ananda Arryanto · 2026-12-30 13:00 CST &nbsp;|&nbsp; <a href="https://arxiv.org/abs/2612.45616">阅读原文 / 来源 ↗</a></p>
+      <description><![CDATA[<div style="font-family:-apple-system,BlinkMacSystemFont,'PingFang SC',sans-serif;line-height:1.72;">
+<p style="margin:0 0 14px 0;"><span style="display:inline-block;padding:2px 8px;border-radius:4px;border:1px solid #7c3aed;color:#7c3aed;font-size:12px;font-weight:600;">裁判与验证</span> <span style="display:inline-block;padding:2px 8px;border-radius:4px;background:rgba(127,127,127,0.14);font-size:12px;font-weight:600;">82/100</span> <span style="font-size:12px;opacity:0.75;">#001</span></p>
+<blockquote style="margin:0 0 16px 0;padding:10px 14px;border-left:3px solid #7c3aed;background:rgba(127,127,127,0.08);border-radius:0 6px 6px 0;"><strong>核心结论：</strong>作者对四个公开基准做人工标注，发现基准标签与人类判断在 23% 采样运行上不一致，以标签一致率验证评判器存在循环论证风险。SOP 类型决定评判器设计：政策类 SOP 只需完整 SOP+轻引导（τ²-bench 达 90%），决策流程类 SOP 必须引入 worked examples 才升至 84%。</blockquote>
+<h3 style="margin:16px 0 8px 0;font-size:15px;color:#7c3aed;">核心问题与反直觉发现</h3><p style="margin:0 0 12px 0;">企业级 Agent 执行 SOP 时，结果正确不等于过程合规——一次运行只有在遵循 SOP 时才计为成功。LLM 评判器作为审计与版本发布环节的基础组件，通常以与基准标签的一致性来验证，但基准标签只检查最终状态或输出。作者对四个公开基准的每条测试运行做人工标注，发现基准标签与人类判断在 23% 的采样运行上不一致。这带来反直觉结论：在基准标签上调优的评判器对该标签一致率 81%，但换到人工标签掉到 76%，说明「以标签一致率验证评判器」本身有循环论证风险。</p>
+<h3 style="margin:16px 0 8px 0;font-size:15px;color:#7c3aed;">具体机制与关键步骤</h3><p style="margin:0 0 12px 0;">作者提出 SOP-grounded judges 家族，三种设计：完整 SOP + 轻引导（light guidance）、领域无关的七规则 rubric（seven-rule rubric）、worked examples。评判器输入为 SOP 文档与运行轨迹（含每次工具调用与工具结果），从不看标签、参考解或隐藏用户指令。SOP 类型决定设计选择：政策类 SOP（policy）只需「完整 SOP + 轻引导」即可达 90%（τ²-bench），通用 rubric 增益甚微；决策流程类 SOP（decision-procedure）中，仅给 SOP 为 71%、仅给 rubric 为 68%，必须引入 worked examples 才升至 84%。</p>
+<h3 style="margin:16px 0 8px 0;font-size:15px;color:#7c3aed;">实验数据与基线对比</h3><p style="margin:0 0 12px 0;">共 2,624 条运行（585 开发集 + 2,039 锁定测试集），来自四个基准：τ²-bench（航空）、RetailBench（零售）、SOP-Bench（14 个领域用 13 个，因 email_intent 工具代码损坏）、AgentRewardBench（网页场景，无 SOP）。以失败为正类报告平衡准确率（bAcc）。示例标签质量实验：把示例中的基准标签换成经核验的 checked labels，准确率从 87% 提升到 89%。植入缺陷（planted defects）实验证实 rubric 会让评判器更严格。</p>
+<h3 style="margin:16px 0 8px 0;font-size:15px;color:#7c3aed;">改了哪一环与工程局限性</h3><p style="margin:0 0 12px 0;">改的是「裁判验证」环节——评判器的验证基准从基准标签换成人工标注标签，主张与基准标签的分歧应人工复核而非直接算作评判器错误。局限：固定轨迹实验不测量 Agent 在连续更新中的行为；τ²-bench 与 RetailBench 共享会话设定与领域，非完全独立；SOP-Bench 的 email_intent 领域工具代码损坏无法运行，只能覆盖 13/14 领域；每个最终评判器只在锁定测试上跑一次，未见交叉验证。</p>
+<h3 style="margin:16px 0 8px 0;font-size:15px;color:#7c3aed;">可直接带走的要点</h3><ul style="margin:0 0 12px 0;padding-left:20px;"><li style="margin:0 0 6px 0;">基准标签≠真相：23% 采样运行与人工标注不一致，以标签一致率验证评判器存在循环论证（81%→76%）</li><li style="margin:0 0 6px 0;">SOP 类型决定评判器设计：policy 类 SOP 只需 SOP+轻引导（τ²-bench 90%），decision-procedure 类必须加 worked examples（84%）</li><li style="margin:0 0 6px 0;">示例标签要用 checked labels（87%→89%）；rubric 让评判器更严格（planted defects 证实）</li></ul>
+<hr style="border:none;border-top:1px solid rgba(127,127,127,0.22);margin:18px 0 10px 0;"/>
+<p style="margin:0;font-size:13px;opacity:0.82;">RSS-ZH Top Picks · 2026-12-30 13:00 CST<br/><a href="https://zhitao-zeng.github.io/daily-feeds/articles/2026-12-31-rsi-7b9d2c5127e3.html">网页排版阅读</a> &nbsp;|&nbsp; <a href="https://arxiv.org/abs/2612.45506">原始来源 ↗</a></p>
 </div>]]></description>
     </item>
   </channel>

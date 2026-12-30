@@ -34,6 +34,7 @@ class FetchResult:
     errors: list[str] = field(default_factory=list)
     sources_ok: int = 0
     sources_failed: int = 0
+    meta: dict[str, Any] = field(default_factory=dict)
 
 
 def _comp_slug(comp: dict[str, Any]) -> str:
@@ -129,45 +130,20 @@ def fetch_kaggle_candidates(token_path: Path = KAGGLE_TOKEN_PATH, seen: set[str]
                 )
 
     # Fetch public kernels & top-5 leaderboard for tracked competitions
+    top_kernels_by_slug: dict[str, list[dict[str, Any]]] = {}
     for slug in tracked_slugs:
         comp_info = comps_by_slug.get(slug, {"slug": slug, "title": slug, "reward": "", "team_count": 0, "deadline": ""})
-        # Public leaderboard top 5
+        lb_lines: list[str] = []
+        # Public leaderboard top 5 (used as context inside competition scout reports, not bare score-only filler!)
         try:
             lb_url = f"https://www.kaggle.com/api/v1/competitions/{slug}/leaderboard/view"
             lb_data = kaggle_get_json(lb_url, token)
             subs = (lb_data.get("submissions") or lb_data.get("submissionsNullable") or [])[:5]
-            if subs:
-                lines = []
-                latest_sub_dt = now_utc
-                for idx, s in enumerate(subs, 1):
-                    team = str(s.get("teamName") or s.get("teamNameNullable") or "Team").strip()
-                    score = str(s.get("score") or s.get("scoreNullable") or "").strip()
-                    sdate = str(s.get("submissionDate") or s.get("submissionDateNullable") or "")[:10]
-                    if idx == 1:
-                        parsed = parse_datetime(s.get("submissionDate") or s.get("submissionDateNullable"))
-                        if parsed:
-                            latest_sub_dt = parsed
-                    lines.append(f"#{idx} {team}: {score} ({sdate})")
-                lb_page = f"https://www.kaggle.com/competitions/{slug}/leaderboard"
-                # Dedup key includes top-1 team+score so leaderboard updates appear when frontier moves
-                top1_sig = f"{slug}:{subs[0].get('teamName') or subs[0].get('teamNameNullable')}:{subs[0].get('score') or subs[0].get('scoreNullable')}"
-                fp_lb = item_fingerprint(lb_page, extra_key=f"lb:{top1_sig}")
-                if fp_lb not in seen_set:
-                    res.entries.append(
-                        RawEntry(
-                            source_name=f"Kaggle LB · {slug}",
-                            title=f"[榜单 Top 5] {comp_info.get('title', slug)} 公开榜前沿 {subs[0].get('score') or subs[0].get('scoreNullable')}",
-                            url=lb_page,
-                            summary=(
-                                f"竞赛：{comp_info.get('title', slug)} | 奖金：{comp_info.get('reward') or '见主页'} | "
-                                f"队伍数：{comp_info.get('team_count') or '见主页'} | 截止：{comp_info.get('deadline') or '见主页'}\n"
-                                "公开榜 Top 5：\n" + "\n".join(lines)
-                            ),
-                            published=latest_sub_dt,
-                            author=str(subs[0].get("teamName") or ""),
-                            extra={"kind": "leaderboard", "slug": slug, "dedup_key": f"lb:{top1_sig}"},
-                        )
-                    )
+            for idx, s in enumerate(subs, 1):
+                team = str(s.get("teamName") or s.get("teamNameNullable") or "Team").strip()
+                score = str(s.get("score") or s.get("scoreNullable") or "").strip()
+                sdate = str(s.get("submissionDate") or s.get("submissionDateNullable") or "")[:10]
+                lb_lines.append(f"#{idx} {team}: {score} ({sdate})")
             res.sources_ok += 1
         except Exception as exc:
             res.errors.append(f"kaggle leaderboard ({slug}): {exc}")
@@ -175,6 +151,7 @@ def fetch_kaggle_candidates(token_path: Path = KAGGLE_TOKEN_PATH, seen: set[str]
 
         # Public notebooks: top-voted + recently run
         seen_kernel_refs: set[str] = set()
+        slug_top_list: list[dict[str, Any]] = []
         for sort_by, page_size in (("voteCount", 8), ("dateRun", 5)):
             try:
                 k_url = (
@@ -190,6 +167,13 @@ def fetch_kaggle_candidates(token_path: Path = KAGGLE_TOKEN_PATH, seen: set[str]
                         if not ref or ref in seen_kernel_refs:
                             continue
                         seen_kernel_refs.add(ref)
+                        if sort_by == "voteCount":
+                            slug_top_list.append({
+                                "ref": ref,
+                                "title": str(k.get("title") or ref).strip(),
+                                "author": str(k.get("author") or "").strip(),
+                                "totalVotes": int(k.get("totalVotes") or 0),
+                            })
                         k_page = f"https://www.kaggle.com/code/{ref}"
                         if item_fingerprint(k_page) in seen_set:
                             continue
@@ -213,13 +197,27 @@ def fetch_kaggle_candidates(token_path: Path = KAGGLE_TOKEN_PATH, seen: set[str]
                                 ),
                                 published=run_dt,
                                 author=author,
-                                extra={"kind": "kernel", "slug": slug, "votes": votes, "sort_by": sort_by},
+                                extra={"kind": "kernel", "slug": slug, "ref": ref, "votes": votes, "sort_by": sort_by},
                             )
                         )
                 res.sources_ok += 1
             except Exception as exc:
                 res.errors.append(f"kaggle kernels ({slug}/{sort_by}): {exc}")
                 res.sources_failed += 1
+        top_kernels_by_slug[slug] = slug_top_list
+        # Enrich competition entry summary with leaderboard top-5 + top-3 notebook titles
+        for ce in res.entries:
+            if (ce.extra or {}).get("kind") == "competition" and (ce.extra or {}).get("slug") == slug:
+                extra_bits = []
+                if lb_lines:
+                    extra_bits.append("公开榜 Top 5：" + "；".join(lb_lines[:5]))
+                if slug_top_list:
+                    extra_bits.append(
+                        "高赞公开方案：" + "；".join(f"{k['title']} ({k['totalVotes']}赞, {k['author']})" for k in slug_top_list[:3])
+                    )
+                if extra_bits:
+                    ce.summary = ce.summary + "\n" + "\n".join(extra_bits)
+    res.meta["top_kernels_by_slug"] = top_kernels_by_slug
 
     # Interleave competitions, leaderboards, and top notebooks so Issue curation covers diverse signals.
     comps = [e for e in res.entries if (e.extra or {}).get("kind") == "competition"]
@@ -290,7 +288,7 @@ def fetch_rsi_candidates(seen: set[str] | None = None, max_age_days: int = 30) -
         except Exception as exc:
             return name, [], str(exc)
 
-    with ThreadPoolExecutor(max_workers=6) as pool:
+    with ThreadPoolExecutor(max_workers=2) as pool:
         futs = [pool.submit(_load_rsi_feed, n, u) for n, u in RSI_RSS_FEEDS]
         for fut in as_completed(futs):
             name, entries, err = fut.result()
@@ -398,7 +396,7 @@ def fetch_sidehustle_candidates(seen: set[str] | None = None, max_age_days: int 
         except Exception as exc:
             return name, [], str(exc)
 
-    with ThreadPoolExecutor(max_workers=6) as pool:
+    with ThreadPoolExecutor(max_workers=3) as pool:
         futs = [pool.submit(_load_sh_feed, n, u) for n, u in SIDEHUSTLE_YOUTUBE_FEEDS + SIDEHUSTLE_RSS_FEEDS]
         for fut in as_completed(futs):
             name, entries, err = fut.result()
@@ -407,6 +405,12 @@ def fetch_sidehustle_candidates(seen: set[str] | None = None, max_age_days: int 
                 res.sources_failed += 1
                 continue
             for e in entries:
+                # Filter out short-form YouTube /shorts/ clips — prioritize full-length interviews & walkthroughs!
+                if "/shorts/" in e.url:
+                    continue
+                # Reject tabloid/clickbait "月入10万" portal blurbs & generic hype noise
+                if re.search(r"(月入\s*\d+\s*万|日入\s*过万|扣666|暴富|躺赚|AI萌宠|hk01\.com|香港01)", f"{e.title} {e.summary} {e.url}", re.I):
+                    continue
                 if item_fingerprint(e.url) in seen_set:
                     continue
                 if e.published and e.published < cutoff:

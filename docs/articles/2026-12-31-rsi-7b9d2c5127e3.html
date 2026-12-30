@@ -1,0 +1,208 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8"/>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>标签并非真相：企业级 Agent 的 LLM 评判器评测重思考 · 《RSI 实战专栏》</title>
+  <meta name="description" content="作者对四个公开基准做人工标注，发现基准标签与人类判断在 23% 采样运行上不一致，以标签一致率验证评判器存在循环论证风险。SOP 类型决定评判器设计：政策类 SOP 只需完整 SOP+轻引导（τ²-bench 达 90%），决策流程类 SOP 必须引入 worked examples 才升至 84%。"/>
+  <style>
+    :root {
+      --bg: #f6f7f9;
+      --card: #ffffff;
+      --text: #111827;
+      --muted: #6b7280;
+      --border: #e5e7eb;
+      --pill-bg: #eef2f7;
+      --primary: #111827;
+      --primary-text: #ffffff;
+      --code-bg: #f3f4f6;
+      --callout-bg: #f1f5f9;
+      --shadow: 0 1px 3px rgba(15, 23, 42, 0.05);
+    }
+    @media (prefers-color-scheme: dark) {
+      :root {
+        --bg: #0b0e14;
+        --card: #131823;
+        --text: #e5e7eb;
+        --muted: #9ca3af;
+        --border: #252c3b;
+        --pill-bg: #1f2735;
+        --primary: #e5e7eb;
+        --primary-text: #0b0e14;
+        --code-bg: #0f141d;
+        --callout-bg: #1a2232;
+        --shadow: 0 1px 4px rgba(0, 0, 0, 0.35);
+      }
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      font-family: -apple-system, BlinkMacSystemFont, "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", "Noto Sans CJK SC", sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      line-height: 1.75;
+      -webkit-font-smoothing: antialiased;
+    }
+    a { color: inherit; }
+    .badge {
+      display: inline-block;
+      padding: 2px 9px;
+      border-radius: 5px;
+      font-size: 12px;
+      font-weight: 600;
+      line-height: 1.45;
+    }
+    .badge-col { color: #ffffff; }
+    .badge-tag { border: 1px solid currentColor; background: transparent; }
+    .badge-score { background: var(--pill-bg); color: var(--text); }
+    .meta-issue { font-size: 12.5px; color: var(--muted); }
+    .art-wrap {
+      max-width: 740px;
+      margin: 0 auto;
+      padding: 28px 20px 64px;
+    }
+    .top-nav {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      margin-bottom: 24px;
+      font-size: 13.5px;
+      color: var(--muted);
+    }
+    .top-nav a {
+      text-decoration: none;
+      font-weight: 600;
+    }
+    .top-nav a:hover { color: var(--text); text-decoration: underline; }
+    .article-card {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-top: 4px solid #7c3aed;
+      border-radius: 14px;
+      padding: clamp(22px, 4vw, 38px);
+      box-shadow: var(--shadow);
+    }
+    .meta-row {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 8px;
+      margin-bottom: 14px;
+    }
+    h1 {
+      margin: 0 0 10px 0;
+      font-size: clamp(22px, 3.6vw, 29px);
+      line-height: 1.32;
+      letter-spacing: -0.015em;
+    }
+    .orig-title {
+      margin: 0 0 10px 0;
+      font-size: 13px;
+      color: var(--muted);
+    }
+    .byline {
+      margin: 0 0 22px 0;
+      font-size: 13px;
+      color: var(--muted);
+      padding-bottom: 16px;
+      border-bottom: 1px solid var(--border);
+    }
+    .tldr {
+      background: var(--callout-bg);
+      border-left: 4px solid #7c3aed;
+      border-radius: 0 8px 8px 0;
+      padding: 14px 16px;
+      margin: 0 0 24px 0;
+      font-size: 15px;
+    }
+    .tldr strong {
+      display: block;
+      font-size: 12.5px;
+      color: #7c3aed;
+      margin-bottom: 4px;
+      letter-spacing: 0.02em;
+    }
+    .tldr p { margin: 0; }
+    .art-sec { margin: 22px 0; }
+    .art-sec h2 {
+      margin: 0 0 10px 0;
+      font-size: 17px;
+      color: #7c3aed;
+      line-height: 1.35;
+    }
+    .art-sec p {
+      margin: 0 0 12px 0;
+      font-size: 15.5px;
+    }
+    .art-sec ul {
+      margin: 6px 0 12px 0;
+      padding-left: 22px;
+      font-size: 15.5px;
+    }
+    .art-sec li { margin-bottom: 7px; }
+    .art-takeaways {
+      background: var(--callout-bg);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 14px 18px 6px;
+    }
+    .art-foot {
+      margin-top: 28px;
+      padding-top: 18px;
+      border-top: 1px solid var(--border);
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      font-size: 13.5px;
+    }
+    .btn-link {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 8px 14px;
+      border-radius: 8px;
+      border: 1px solid var(--border);
+      background: var(--bg);
+      text-decoration: none;
+      font-weight: 600;
+      font-size: 13px;
+    }
+    .btn-link:hover { border-color: var(--muted); }
+    .btn-rss {
+      background: #7c3aed;
+      color: #ffffff;
+      border-color: #7c3aed;
+    }
+  </style>
+</head>
+<body>
+  <div class="art-wrap">
+    <nav class="top-nav">
+      <a href="../">← 返回首页</a>
+      <a href="../issues/2026-12-31.html">本期合集 #001（2026-12-31）</a>
+    </nav>
+    <article class="article-card">
+      <div class="meta-row">
+        <span class="badge badge-col" style="background:#7c3aed">RSI 实战专栏</span>
+        <span class="badge badge-tag" style="border-color:#7c3aed;color:#7c3aed">裁判与验证</span>
+        <span class="badge badge-score">82/100</span>
+        <span class="meta-issue">#001</span>
+      </div>
+      <h1>标签并非真相：企业级 Agent 的 LLM 评判器评测重思考</h1>
+      <p class="orig-title">原标题：[82分 · arXiv] 标签并非真相：重新思考企业级 Agent 的 LLM 评判器评测方式</p>
+      <p class="byline">RSS-ZH Top Picks · 2026-12-30 13:00 CST</p>
+      <div class="tldr"><strong>核心结论</strong><p>作者对四个公开基准做人工标注，发现基准标签与人类判断在 23% 采样运行上不一致，以标签一致率验证评判器存在循环论证风险。SOP 类型决定评判器设计：政策类 SOP 只需完整 SOP+轻引导（τ²-bench 达 90%），决策流程类 SOP 必须引入 worked examples 才升至 84%。</p></div>
+      <section class="art-sec"><h2>核心问题与反直觉发现</h2><p style="margin:0 0 12px 0;">企业级 Agent 执行 SOP 时，结果正确不等于过程合规——一次运行只有在遵循 SOP 时才计为成功。LLM 评判器作为审计与版本发布环节的基础组件，通常以与基准标签的一致性来验证，但基准标签只检查最终状态或输出。作者对四个公开基准的每条测试运行做人工标注，发现基准标签与人类判断在 23% 的采样运行上不一致。这带来反直觉结论：在基准标签上调优的评判器对该标签一致率 81%，但换到人工标签掉到 76%，说明「以标签一致率验证评判器」本身有循环论证风险。</p></section><section class="art-sec"><h2>具体机制与关键步骤</h2><p style="margin:0 0 12px 0;">作者提出 SOP-grounded judges 家族，三种设计：完整 SOP + 轻引导（light guidance）、领域无关的七规则 rubric（seven-rule rubric）、worked examples。评判器输入为 SOP 文档与运行轨迹（含每次工具调用与工具结果），从不看标签、参考解或隐藏用户指令。SOP 类型决定设计选择：政策类 SOP（policy）只需「完整 SOP + 轻引导」即可达 90%（τ²-bench），通用 rubric 增益甚微；决策流程类 SOP（decision-procedure）中，仅给 SOP 为 71%、仅给 rubric 为 68%，必须引入 worked examples 才升至 84%。</p></section><section class="art-sec"><h2>实验数据与基线对比</h2><p style="margin:0 0 12px 0;">共 2,624 条运行（585 开发集 + 2,039 锁定测试集），来自四个基准：τ²-bench（航空）、RetailBench（零售）、SOP-Bench（14 个领域用 13 个，因 email_intent 工具代码损坏）、AgentRewardBench（网页场景，无 SOP）。以失败为正类报告平衡准确率（bAcc）。示例标签质量实验：把示例中的基准标签换成经核验的 checked labels，准确率从 87% 提升到 89%。植入缺陷（planted defects）实验证实 rubric 会让评判器更严格。</p></section><section class="art-sec"><h2>改了哪一环与工程局限性</h2><p style="margin:0 0 12px 0;">改的是「裁判验证」环节——评判器的验证基准从基准标签换成人工标注标签，主张与基准标签的分歧应人工复核而非直接算作评判器错误。局限：固定轨迹实验不测量 Agent 在连续更新中的行为；τ²-bench 与 RetailBench 共享会话设定与领域，非完全独立；SOP-Bench 的 email_intent 领域工具代码损坏无法运行，只能覆盖 13/14 领域；每个最终评判器只在锁定测试上跑一次，未见交叉验证。</p></section>
+      <section class="art-sec art-takeaways"><h2>可直接带走的要点</h2><ul><li>基准标签≠真相：23% 采样运行与人工标注不一致，以标签一致率验证评判器存在循环论证（81%→76%）</li><li>SOP 类型决定评判器设计：policy 类 SOP 只需 SOP+轻引导（τ²-bench 90%），decision-procedure 类必须加 worked examples（84%）</li><li>示例标签要用 checked labels（87%→89%）；rubric 让评判器更严格（planted defects 证实）</li></ul></section>
+      <div class="art-foot">
+        <a class="btn-link" href="https://arxiv.org/abs/2612.45506" target="_blank" rel="noopener noreferrer">查看原始来源 ↗</a>
+        <a class="btn-link btn-rss" href="../feed-rsi.xml">订阅本栏 RSS</a>
+      </div>
+    </article>
+  </div>
+</body>
+</html>
