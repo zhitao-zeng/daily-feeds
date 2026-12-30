@@ -4,6 +4,7 @@ from __future__ import annotations
 
 import logging
 import re
+import time
 from concurrent.futures import ThreadPoolExecutor, as_completed
 from dataclasses import dataclass, field
 from datetime import datetime, timedelta, timezone
@@ -17,8 +18,12 @@ from .sources import (
     ARXIV_EXCLUDE_KEYWORDS,
     ARXIV_RSI_FEED,
     ARXIV_STRONG_KEYWORDS,
+    HN_KAGGLE_URL,
     HN_SHOW_HN_URL,
     KAGGLE_BASE_COMPETITIONS,
+    KAGGLE_DISCUSSION_NOISE_RE,
+    KAGGLE_PRODUCT_ANNOUNCEMENTS_FORUM,
+    KAGGLE_YOUTUBE_FEED,
     RSI_RSS_FEEDS,
     SIDEHUSTLE_RSS_FEEDS,
     SIDEHUSTLE_YOUTUBE_FEEDS,
@@ -26,6 +31,13 @@ from .sources import (
 from .state import item_fingerprint
 
 logger = logging.getLogger(__name__)
+
+_KAGGLE_NOISE_RE = re.compile(KAGGLE_DISCUSSION_NOISE_RE, re.I)
+_KAGGLE_HIGH_SIGNAL_RE = re.compile(
+    r"(leak|bug|rule|allowed|ban|clarif|metric|grader|shake|overfit|generaliz|"
+    r"deadline|disqualif|sunset|announc|eval|queue|disk|timeout|limit|postmortem|lesson|why|weird|inconsist)",
+    re.I,
+)
 
 
 @dataclass
@@ -70,179 +82,396 @@ def _safe_comp_dict(comp: dict[str, Any]) -> dict[str, Any]:
     }
 
 
+def _is_noisy_kaggle_topic(title: str, is_sticky: bool = False) -> bool:
+    t = (title or "").strip()
+    if not t:
+        return True
+    # Keep bug reports, rule clarifications, and announcements even if they mention "team merge".
+    is_bug_or_rule = bool(re.search(r"(\[bug|bug\s+report|rule|clarif|cap\s+.*dropped|limit\s+changed|allowed)", t, re.I))
+    if not is_bug_or_rule and _KAGGLE_NOISE_RE.search(t):
+        return True
+    if is_sticky and not _KAGGLE_HIGH_SIGNAL_RE.search(t):
+        return True
+    return False
+
+
+def _topic_heat_score(votes: int, comments: int, title: str, last_dt: datetime | None, now_utc: datetime) -> float:
+    base = votes * 2.0 + comments * 3.0
+    if _KAGGLE_HIGH_SIGNAL_RE.search(title or ""):
+        base += 14.0
+    if last_dt is not None:
+        age_days = max(0.0, (now_utc - last_dt).total_seconds() / 86400.0)
+        recency = max(0.0, 20.0 - age_days * 1.2)
+        base += recency
+    return base
+
+
+def _kaggle_topic_url(raw_url: str, topic_id: int) -> str:
+    u = (raw_url or "").strip()
+    if u.startswith("http"):
+        return u
+    if u.startswith("/"):
+        return f"https://www.kaggle.com{u}"
+    return f"https://www.kaggle.com/discussions/general/{topic_id}"
+
+
 def fetch_kaggle_candidates(token_path: Path = KAGGLE_TOKEN_PATH, seen: set[str] | None = None) -> FetchResult:
-    """Fetch public competitions, top/active notebooks, and public top-5 leaderboards."""
+    """Fetch Kaggle community discussions, host/platform announcements, and open community debates.
+
+    Strictly avoids pulling .ipynb Notebook source code or solver implementations.
+    """
     res = FetchResult()
     seen_set = seen or set()
-    if not token_path.exists():
-        res.errors.append(f"Kaggle token missing: {token_path}")
-        res.sources_failed += 1
-        return res
-    token = token_path.read_text(encoding="utf-8").strip()
+    now_utc = datetime.now(timezone.utc)
+    cutoff_topics = now_utc - timedelta(days=45)
+    cutoff_announcements = now_utc - timedelta(days=90)
+    cutoff_hn = now_utc - timedelta(days=180)
+    cutoff_yt = now_utc - timedelta(days=60)
+
+    token = token_path.read_text(encoding="utf-8").strip() if token_path.exists() else ""
     if not token:
-        res.errors.append("Kaggle token file is empty")
+        res.errors.append(f"Kaggle token missing or empty: {token_path}")
         res.sources_failed += 1
-        return res
+
+    def _kget(url: str) -> Any:
+        data = kaggle_get_json(url, token, timeout=25, retries=2)
+        time.sleep(0.35)
+        return data
 
     comps_by_slug: dict[str, dict[str, Any]] = {}
-    for sort_by in ("recentlyCreated", "prize"):
-        url = f"https://www.kaggle.com/api/v1/competitions/list?sortBy={sort_by}&page=1"
-        try:
-            data = kaggle_get_json(url, token)
-            if isinstance(data, list):
-                for raw in data[:20]:
-                    if isinstance(raw, dict):
-                        sc = _safe_comp_dict(raw)
-                        if sc["slug"]:
-                            comps_by_slug[sc["slug"]] = sc
-            res.sources_ok += 1
-        except Exception as exc:
-            res.errors.append(f"kaggle competitions ({sort_by}): {exc}")
-            res.sources_failed += 1
-
-    # Add newly launched / high-prize Featured & Research competitions as candidate cards
-    now_utc = datetime.now(timezone.utc)
     tracked_slugs: list[str] = list(KAGGLE_BASE_COMPETITIONS)
-    for sc in comps_by_slug.values():
-        cat = sc["category"]
-        if cat in ("Featured", "Research") and _is_cash_prize(sc["reward"]):
-            if sc["slug"] not in tracked_slugs and len(tracked_slugs) < 10:
-                tracked_slugs.append(sc["slug"])
-            # Emit competition overview candidate (public only)
-            url = sc["url"]
-            if item_fingerprint(url) not in seen_set:
-                summary = (
-                    f"类型：{cat} | 奖金：{sc['reward']} | 主办：{sc['organization'] or 'Kaggle'} | "
-                    f"上线：{sc['enabled_date'] or '见主页'} | 队伍数：{sc['team_count']} | "
-                    f"截止：{sc['deadline'] or '未标注'} | 指标：{sc['metric'] or '见主页'}\n简介：{sc['description']}"
-                )
-                pub_dt = parse_datetime(sc["enabled_date"]) if sc["enabled_date"] else now_utc
-                res.entries.append(
-                    RawEntry(
-                        source_name=f"Kaggle Comp · {sc['slug']}",
-                        title=f"[新赛/高奖金] {sc['title']} ({sc['reward']}, {sc['team_count']} 队)",
-                        url=url,
-                        summary=summary,
-                        published=pub_dt or now_utc,
-                        author=sc["organization"],
-                        extra={"kind": "competition", "slug": sc["slug"], "comp": sc},
-                    )
-                )
+    seen_topic_ids: set[int] = set()
+    topic_entries: list[RawEntry] = []
 
-    # Fetch public kernels & top-5 leaderboard for tracked competitions
-    top_kernels_by_slug: dict[str, list[dict[str, Any]]] = {}
-    for slug in tracked_slugs:
-        comp_info = comps_by_slug.get(slug, {"slug": slug, "title": slug, "reward": "", "team_count": 0, "deadline": ""})
-        lb_lines: list[str] = []
-        # Public leaderboard top 5 (used as context inside competition scout reports, not bare score-only filler!)
-        try:
-            lb_url = f"https://www.kaggle.com/api/v1/competitions/{slug}/leaderboard/view"
-            lb_data = kaggle_get_json(lb_url, token)
-            subs = (lb_data.get("submissions") or lb_data.get("submissionsNullable") or [])[:5]
-            for idx, s in enumerate(subs, 1):
-                team = str(s.get("teamName") or s.get("teamNameNullable") or "Team").strip()
-                score = str(s.get("score") or s.get("scoreNullable") or "").strip()
-                sdate = str(s.get("submissionDate") or s.get("submissionDateNullable") or "")[:10]
-                lb_lines.append(f"#{idx} {team}: {score} ({sdate})")
-            res.sources_ok += 1
-        except Exception as exc:
-            res.errors.append(f"kaggle leaderboard ({slug}): {exc}")
-            res.sources_failed += 1
-
-        # Public notebooks: top-voted + recently run
-        seen_kernel_refs: set[str] = set()
-        slug_top_list: list[dict[str, Any]] = []
-        for sort_by, page_size in (("voteCount", 8), ("dateRun", 5)):
+    if token:
+        # 1. Active & newly launched Featured/Research cash-prize competitions (meta overview only)
+        for sort_by in ("recentlyCreated", "prize"):
+            url = f"https://www.kaggle.com/api/v1/competitions/list?sortBy={sort_by}&page=1"
             try:
-                k_url = (
-                    f"https://www.kaggle.com/api/v1/kernels/list"
-                    f"?competition={slug}&sortBy={sort_by}&pageSize={page_size}"
-                )
-                kdata = kaggle_get_json(k_url, token)
-                if isinstance(kdata, list):
-                    for k in kdata:
-                        if not isinstance(k, dict) or k.get("isPrivate"):
-                            continue
-                        ref = str(k.get("ref") or "").strip()
-                        if not ref or ref in seen_kernel_refs:
-                            continue
-                        seen_kernel_refs.add(ref)
-                        if sort_by == "voteCount":
-                            slug_top_list.append({
-                                "ref": ref,
-                                "title": str(k.get("title") or ref).strip(),
-                                "author": str(k.get("author") or "").strip(),
-                                "totalVotes": int(k.get("totalVotes") or 0),
-                            })
-                        k_page = f"https://www.kaggle.com/code/{ref}"
-                        if item_fingerprint(k_page) in seen_set:
-                            continue
-                        votes = int(k.get("totalVotes") or 0)
-                        if sort_by == "dateRun" and votes < 2:
-                            continue
-                        author = str(k.get("author") or "").strip()
-                        title = str(k.get("title") or ref).strip()
-                        run_dt = parse_datetime(k.get("lastRunTime")) or now_utc
-                        lang = str(k.get("language") or "")
-                        hw = "GPU" if k.get("enableGpu") else ("TPU" if k.get("enableTpu") else "CPU")
-                        res.entries.append(
-                            RawEntry(
-                                source_name=f"Kaggle Notebook · {slug}",
-                                title=f"[{comp_info.get('title', slug)}] {title} ({votes}赞)",
-                                url=k_page,
-                                summary=(
-                                    f"竞赛：{comp_info.get('title', slug)} ({slug}) | 作者：{author} | "
-                                    f"赞数：{votes} | 最近运行：{run_dt.strftime('%Y-%m-%d')} | "
-                                    f"语言：{lang or 'python'} | 算力：{hw} | 排序来源：{sort_by}"
-                                ),
-                                published=run_dt,
-                                author=author,
-                                extra={"kind": "kernel", "slug": slug, "ref": ref, "votes": votes, "sort_by": sort_by},
-                            )
-                        )
+                data = _kget(url)
+                if isinstance(data, list):
+                    for raw in data[:20]:
+                        if isinstance(raw, dict):
+                            sc = _safe_comp_dict(raw)
+                            if sc["slug"]:
+                                comps_by_slug[sc["slug"]] = sc
                 res.sources_ok += 1
             except Exception as exc:
-                res.errors.append(f"kaggle kernels ({slug}/{sort_by}): {exc}")
+                res.errors.append(f"kaggle competitions ({sort_by}): {exc}")
                 res.sources_failed += 1
-        top_kernels_by_slug[slug] = slug_top_list
-        # Enrich competition entry summary with leaderboard top-5 + top-3 notebook titles
-        for ce in res.entries:
-            if (ce.extra or {}).get("kind") == "competition" and (ce.extra or {}).get("slug") == slug:
-                extra_bits = []
-                if lb_lines:
-                    extra_bits.append("公开榜 Top 5：" + "；".join(lb_lines[:5]))
-                if slug_top_list:
-                    extra_bits.append(
-                        "高赞公开方案：" + "；".join(f"{k['title']} ({k['totalVotes']}赞, {k['author']})" for k in slug_top_list[:3])
-                    )
-                if extra_bits:
-                    ce.summary = ce.summary + "\n" + "\n".join(extra_bits)
-    res.meta["top_kernels_by_slug"] = top_kernels_by_slug
 
-    # Interleave competitions, leaderboards, and top notebooks so Issue curation covers diverse signals.
-    comps = [e for e in res.entries if (e.extra or {}).get("kind") == "competition"]
-    lbs = [e for e in res.entries if (e.extra or {}).get("kind") == "leaderboard"]
-    kernels = [e for e in res.entries if (e.extra or {}).get("kind") == "kernel"]
-    comps.sort(key=lambda e: e.published or datetime.min.replace(tzinfo=timezone.utc), reverse=True)
-    lbs.sort(key=lambda e: e.published or datetime.min.replace(tzinfo=timezone.utc), reverse=True)
-    kernels.sort(
-        key=lambda e: (int((e.extra or {}).get("votes", 0)), e.published or datetime.min.replace(tzinfo=timezone.utc)),
+        for sc in comps_by_slug.values():
+            cat = sc["category"]
+            if cat in ("Featured", "Research") and _is_cash_prize(sc["reward"]):
+                if sc["slug"] not in tracked_slugs and len(tracked_slugs) < 10:
+                    tracked_slugs.append(sc["slug"])
+
+        # 2. Per-competition hot discussion threads via official Kaggle v1 Discussions API
+        hot_titles_by_slug: dict[str, list[str]] = {}
+        for slug in tracked_slugs:
+            comp_info = comps_by_slug.get(slug, {"slug": slug, "title": slug})
+            comp_title = str(comp_info.get("title") or slug).strip()
+            try:
+                t_url = f"https://www.kaggle.com/api/v1/competitions/{slug}/topics?sortBy=hot&page=1"
+                tdata = _kget(t_url)
+                topics = tdata.get("topics") if isinstance(tdata, dict) else []
+                slug_titles: list[str] = []
+                for tp in (topics or [])[:15]:
+                    if not isinstance(tp, dict):
+                        continue
+                    tid = int(tp.get("id") or 0)
+                    title = str(tp.get("title") or "").strip()
+                    is_sticky = bool(tp.get("isSticky"))
+                    if not tid or tid in seen_topic_ids or _is_noisy_kaggle_topic(title, is_sticky=is_sticky):
+                        continue
+                    votes = int(tp.get("votes") or 0)
+                    comments = int(tp.get("commentCount") or 0)
+                    high_sig = bool(_KAGGLE_HIGH_SIGNAL_RE.search(title))
+                    if votes < 2 and comments < 2 and not high_sig:
+                        continue
+                    post_dt = parse_datetime(tp.get("postDate")) or now_utc
+                    last_dt = parse_datetime(tp.get("lastCommentPostDate") or tp.get("lastCommentDate")) or post_dt
+                    if last_dt < cutoff_topics and not is_sticky:
+                        continue
+                    slug_titles.append(f"“{title}”({votes}赞/{comments}评)")
+                    t_page = _kaggle_topic_url(str(tp.get("topicUrl") or tp.get("url") or ""), tid)
+                    if item_fingerprint(t_page) in seen_set:
+                        continue
+                    seen_topic_ids.add(tid)
+                    author = str(tp.get("authorName") or tp.get("authorNameNullable") or "").strip()
+                    heat = _topic_heat_score(votes, comments, title, last_dt, now_utc)
+                    topic_entries.append(
+                        RawEntry(
+                            source_name=f"Kaggle 讨论 · {slug}",
+                            title=f"[{comp_title}] {title} ({votes}赞/{comments}评)",
+                            url=t_page,
+                            summary=(
+                                f"竞赛：{comp_title} ({slug}) | 发起人：{author or '匿名'} | "
+                                f"热度：{votes} 赞 / {comments} 回复 | 发帖：{post_dt.strftime('%Y-%m-%d')} | "
+                                f"最近互动：{last_dt.strftime('%Y-%m-%d')}"
+                            ),
+                            published=last_dt,
+                            author=author,
+                            extra={
+                                "kind": "discussion",
+                                "slug": slug,
+                                "topic_id": tid,
+                                "votes": votes,
+                                "comment_count": comments,
+                                "forum_name": comp_title,
+                                "heat": heat,
+                            },
+                        )
+                    )
+                hot_titles_by_slug[slug] = slug_titles[:4]
+                res.sources_ok += 1
+            except Exception as exc:
+                res.errors.append(f"kaggle topics ({slug}): {exc}")
+                res.sources_failed += 1
+
+        # 3. Global hot competition discussions across all Kaggle competitions (catches new prize comps & drama)
+        try:
+            g_url = "https://www.kaggle.com/api/v1/discussions/topics/list?category=competitions&sortBy=hot&pageSize=20"
+            gdata = _kget(g_url)
+            for tp in (gdata.get("topics") if isinstance(gdata, dict) else []) or []:
+                if not isinstance(tp, dict):
+                    continue
+                tid = int(tp.get("id") or 0)
+                title = str(tp.get("title") or "").strip()
+                if not tid or tid in seen_topic_ids or _is_noisy_kaggle_topic(title):
+                    continue
+                votes = int(tp.get("votes") or 0)
+                comments = int(tp.get("commentCount") or 0)
+                if votes < 4 and comments < 4:
+                    continue
+                post_dt = parse_datetime(tp.get("postDate")) or now_utc
+                last_dt = parse_datetime(tp.get("lastCommentDate") or tp.get("lastCommentPostDate")) or post_dt
+                if last_dt < cutoff_topics:
+                    continue
+                raw_url = str(tp.get("url") or tp.get("topicUrl") or "")
+                t_page = _kaggle_topic_url(raw_url, tid)
+                if item_fingerprint(t_page) in seen_set:
+                    continue
+                seen_topic_ids.add(tid)
+                forum_name = str(tp.get("forumName") or "Kaggle 竞赛").strip()
+                author = str(tp.get("authorName") or "").strip()
+                m_slug = re.search(r"/competitions/([^/]+)/", t_page)
+                slug = m_slug.group(1) if m_slug else "global"
+                heat = _topic_heat_score(votes, comments, title, last_dt, now_utc)
+                topic_entries.append(
+                    RawEntry(
+                        source_name=f"Kaggle 讨论 · {slug}",
+                        title=f"[{forum_name}] {title} ({votes}赞/{comments}评)",
+                        url=t_page,
+                        summary=(
+                            f"版块：{forum_name} | 发起人：{author or '匿名'} | "
+                            f"热度：{votes} 赞 / {comments} 回复 | 发帖：{post_dt.strftime('%Y-%m-%d')} | "
+                            f"最近互动：{last_dt.strftime('%Y-%m-%d')}"
+                        ),
+                        published=last_dt,
+                        author=author,
+                        extra={
+                            "kind": "discussion",
+                            "slug": slug,
+                            "topic_id": tid,
+                            "votes": votes,
+                            "comment_count": comments,
+                            "forum_name": forum_name,
+                            "heat": heat,
+                        },
+                    )
+                )
+            res.sources_ok += 1
+        except Exception as exc:
+            res.errors.append(f"kaggle global competition topics: {exc}")
+            res.sources_failed += 1
+
+        # 4. Official Kaggle Product / Platform Announcements
+        try:
+            a_url = (
+                "https://www.kaggle.com/api/v1/discussions/topics/list"
+                f"?forumSlug={KAGGLE_PRODUCT_ANNOUNCEMENTS_FORUM}&sortBy=new&pageSize=8"
+            )
+            adata = _kget(a_url)
+            for tp in (adata.get("topics") if isinstance(adata, dict) else []) or []:
+                if not isinstance(tp, dict):
+                    continue
+                tid = int(tp.get("id") or 0)
+                title = str(tp.get("title") or "").strip()
+                if not tid or tid in seen_topic_ids or not title:
+                    continue
+                post_dt = parse_datetime(tp.get("postDate")) or now_utc
+                last_dt = parse_datetime(tp.get("lastCommentDate") or tp.get("postDate")) or post_dt
+                if post_dt < cutoff_announcements and last_dt < cutoff_topics:
+                    continue
+                t_page = _kaggle_topic_url(str(tp.get("url") or ""), tid)
+                if item_fingerprint(t_page) in seen_set:
+                    continue
+                seen_topic_ids.add(tid)
+                votes = int(tp.get("votes") or 0)
+                comments = int(tp.get("commentCount") or 0)
+                author = str(tp.get("authorName") or "Kaggle Team").strip()
+                heat = _topic_heat_score(votes, comments, title, last_dt, now_utc) + 8.0
+                topic_entries.append(
+                    RawEntry(
+                        source_name="Kaggle 官方公告",
+                        title=f"[官方公告] {title} ({votes}赞/{comments}评)",
+                        url=t_page,
+                        summary=(
+                            f"版块：Product Announcements | 发布人：{author} | "
+                            f"热度：{votes} 赞 / {comments} 回复 | 发布：{post_dt.strftime('%Y-%m-%d')} | "
+                            f"最近互动：{last_dt.strftime('%Y-%m-%d')}"
+                        ),
+                        published=last_dt,
+                        author=author,
+                        extra={
+                            "kind": "discussion",
+                            "slug": "product-announcements",
+                            "topic_id": tid,
+                            "votes": votes,
+                            "comment_count": comments,
+                            "forum_name": "Product Announcements",
+                            "heat": heat,
+                        },
+                    )
+                )
+            res.sources_ok += 1
+        except Exception as exc:
+            res.errors.append(f"kaggle product announcements: {exc}")
+            res.sources_failed += 1
+
+        # 5. Optional newly launched cash-prize competitions (strictly from community-reaction meta angle)
+        new_comp_cutoff = now_utc - timedelta(days=30)
+        for sc in comps_by_slug.values():
+            if sc["category"] not in ("Featured", "Research") or not _is_cash_prize(sc["reward"]):
+                continue
+            pub_dt = parse_datetime(sc["enabled_date"]) if sc["enabled_date"] else None
+            if not pub_dt or pub_dt < new_comp_cutoff:
+                continue
+            url = sc["url"]
+            if item_fingerprint(url) in seen_set:
+                continue
+            hot_t = hot_titles_by_slug.get(sc["slug"], [])
+            if not hot_t:
+                continue
+            summary = (
+                f"类型：{sc['category']} | 奖金：{sc['reward']} | 主办：{sc['organization'] or 'Kaggle'} | "
+                f"上线：{sc['enabled_date']} | 队伍数：{sc['team_count']} | 指标：{sc['metric'] or '见主页'}\n"
+                f"社区热议话题：{'；'.join(hot_t)}\n简介：{sc['description']}"
+            )
+            topic_entries.append(
+                RawEntry(
+                    source_name=f"Kaggle 新赛风向 · {sc['slug']}",
+                    title=f"[新赛风向] {sc['title']} ({sc['reward']}, {sc['team_count']} 队)",
+                    url=url,
+                    summary=summary,
+                    published=pub_dt,
+                    author=sc["organization"],
+                    extra={
+                        "kind": "competition",
+                        "slug": sc["slug"],
+                        "hot_topics": hot_t,
+                        "heat": 22.0 + min(20.0, float(sc["team_count"] or 0) / 100.0),
+                    },
+                )
+            )
+
+    # 6. Supplemental open community source: Hacker News debates about Kaggle
+    try:
+        hn_data = fetch_json(HN_KAGGLE_URL, timeout=18, retries=1)
+        for hit in hn_data.get("hits", []):
+            title = str(hit.get("title") or "").strip()
+            oid = str(hit.get("objectID") or "").strip()
+            orig_url = str(hit.get("url") or "").strip()
+            pts = int(hit.get("points") or 0)
+            cmts = int(hit.get("num_comments") or 0)
+            if not title or not oid or cmts < 8:
+                continue
+            # Require genuine Kaggle relevance (avoid unrelated matches like 'gaggle')
+            if "kaggle" not in f"{title} {orig_url}".lower():
+                continue
+            pub_dt = parse_datetime(hit.get("created_at"))
+            if pub_dt and pub_dt < cutoff_hn:
+                continue
+            hn_url = f"https://news.ycombinator.com/item?id={oid}"
+            target_url = orig_url or hn_url
+            if item_fingerprint(target_url) in seen_set or item_fingerprint(hn_url) in seen_set:
+                continue
+            author = str(hit.get("author") or "").strip()
+            topic_entries.append(
+                RawEntry(
+                    source_name="Hacker News · Kaggle 讨论",
+                    title=f"[HN 热议] {title} ({pts} pts / {cmts} 评)",
+                    url=hn_url,
+                    summary=(
+                        f"原文链接：{orig_url or hn_url} | HN 发起：{author} | "
+                        f"热度：{pts} points / {cmts} comments"
+                    ),
+                    published=pub_dt or now_utc,
+                    author=author,
+                    extra={
+                        "kind": "hn",
+                        "object_id": oid,
+                        "orig_url": orig_url,
+                        "slug": "hacker-news",
+                        "heat": float(pts) * 0.15 + float(cmts) * 0.4,
+                    },
+                )
+            )
+        res.sources_ok += 1
+    except Exception as exc:
+        res.errors.append(f"kaggle HN discussion: {exc}")
+        res.sources_failed += 1
+
+    # 7. Supplemental open source: Official Kaggle YouTube RSS (full-length videos only, skip /shorts/)
+    yt_name, yt_url = KAGGLE_YOUTUBE_FEED
+    try:
+        raw_yt = fetch_bytes(yt_url, timeout=18, retries=1)
+        for e in parse_feed(raw_yt, yt_name, max_items=12):
+            if "/shorts/" in e.url:
+                continue
+            if e.published and e.published < cutoff_yt:
+                continue
+            if item_fingerprint(e.url) in seen_set:
+                continue
+            e.extra = {**(e.extra or {}), "kind": "youtube", "slug": "kaggle-youtube", "heat": 18.0}
+            topic_entries.append(e)
+        res.sources_ok += 1
+    except Exception as exc:
+        res.errors.append(f"kaggle YouTube RSS: {exc}")
+        res.sources_failed += 1
+
+    # Diversify across competitions/forums so one noisy competition never fills the whole screening list.
+    by_slug: dict[str, list[RawEntry]] = {}
+    for e in topic_entries:
+        slug_key = str((e.extra or {}).get("slug") or e.source_name)
+        by_slug.setdefault(slug_key, []).append(e)
+    for lst in by_slug.values():
+        lst.sort(
+            key=lambda e: (float((e.extra or {}).get("heat", 0.0)), e.published or datetime.min.replace(tzinfo=timezone.utc)),
+            reverse=True,
+        )
+    ordered_groups = sorted(
+        by_slug.values(),
+        key=lambda lst: float((lst[0].extra or {}).get("heat", 0.0)),
         reverse=True,
     )
-    interleaved: list[RawEntry] = []
-    for bucket_idx in range(max(len(comps), len(lbs), len(kernels), 0)):
-        if bucket_idx < len(comps):
-            interleaved.append(comps[bucket_idx])
-        if bucket_idx < len(lbs):
-            interleaved.append(lbs[bucket_idx])
-        if bucket_idx < len(kernels):
-            interleaved.append(kernels[bucket_idx])
-        if bucket_idx + 1 < len(kernels) and bucket_idx % 2 == 0:
-            interleaved.append(kernels[bucket_idx + 1])
+    diversified: list[RawEntry] = []
+    round_idx = 0
+    while True:
+        added = False
+        for lst in ordered_groups:
+            if round_idx < len(lst) and round_idx < 4:
+                diversified.append(lst[round_idx])
+                added = True
+        if not added:
+            break
+        round_idx += 1
+
     # Deduplicate preserving order
     deduped: list[RawEntry] = []
     seen_urls: set[str] = set()
-    for e in interleaved:
+    for e in diversified:
         key = (e.extra or {}).get("dedup_key") or e.url
         if key in seen_urls:
             continue

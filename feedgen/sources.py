@@ -14,6 +14,23 @@ KAGGLE_BASE_COMPETITIONS = [
     "generalist-gaming-agent",
 ]
 
+# Official Kaggle discussion forums & supplemental open community feeds for Column 1.
+KAGGLE_PRODUCT_ANNOUNCEMENTS_FORUM = "product-announcements"
+KAGGLE_YOUTUBE_FEED = ("YT · Kaggle", "https://www.youtube.com/feeds/videos.xml?user=kaggledotcom")
+HN_KAGGLE_URL = (
+    "https://hn.algolia.com/api/v1/search_by_date?query=kaggle&numericFilters=points>20&hitsPerPage=15"
+)
+# Exclude low-signal team-merge / recruiting / starter boilerplate / notebook-code promo threads.
+KAGGLE_DISCUSSION_NOISE_RE = (
+    r"(looking\s+(?:for|to)\b.{0,40}\b(?:team|teammate|teammates|merge|partner|group)\b|"
+    r"seeking\b.{0,30}\b(?:team|teammate|teammates|merge)\b|"
+    r"team\s*(?:up|merge|full)|join\s+(?:my|our)\s+team|"
+    r"how\s+to\s+get\s+started\s*\+\s*competition|"
+    r"hello\s+kagglers,\s*meet\s+the\s+organizing\s+team|"
+    r"got\s+my\s+first\s+kaggle|certificate\s+achieved|"
+    r"need\s+(?:a\s+)?teammate|want\s+to\s+merge|open\s+to\s+merge)"
+)
+
 # Column 2: High-signal RSI / Agent Harness / Self-Improvement / Verifier RSS feeds.
 RSI_RSS_FEEDS = [
     ("RSS-ZH Top Picks", "https://aprilvkuo.github.io/rss-zh/feeds/top-picks.xml"),

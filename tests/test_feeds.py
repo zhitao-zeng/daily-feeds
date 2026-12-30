@@ -12,8 +12,8 @@ from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parent.parent))
 
-from feedgen.deep_fetch import _extract_ipynb_text, enrich_entry_for_distill
-from feedgen.fetchers import FetchResult
+from feedgen.deep_fetch import _format_discussion_thread, enrich_entry_for_distill
+from feedgen.fetchers import FetchResult, _is_noisy_kaggle_topic
 from feedgen.pipeline import run_pipeline
 from feedgen.privacy import PrivacyViolationError, assert_public_safe, scan_text
 from feedgen.renderer import article_slug, article_url, render_opml, render_rss_xml, write_all_outputs
@@ -29,24 +29,23 @@ class _FakeLLM:
                     "items": [
                         {
                             "candidate_index": 0,
-                            "score": 88,
-                            "tag": "高分方案",
-                            "title_zh": "TF-IDF + Ridge 基线在公开集拿到 0.84",
-                            "tldr": "作者用字符级 n-gram TF-IDF 配 Ridge 回归构建快速基线，CV 与公开榜一致。",
+                            "score": 89,
+                            "tag": "数据与避坑",
+                            "title_zh": "Novartis 高分激增引发泄漏质疑，官方否认后统计派继续追问",
+                            "tldr": "社区质疑 0.82 公开分违背临床基线，Ryan Holbrook 确认无数据泄漏，但多名选手指出 5-sigma 统计异常仍待解释。",
                             "sections": [
-                                {"label": "赛题机制与核心难点", "text": "需要区分多模型文本风格并避免主题泄漏。"},
-                                {"label": "公开方案真实做法与关键代码", "text": "- TfidfVectorizer(ngram_range=(2,5))\n- StratifiedKFold 5 折 Ridge"},
-                                {"label": "路线对比与差异化切口", "text": "比大模型微调快 20 倍，适合作为首轮验证锚点。"},
-                                {"label": "可借鉴思路与具体避坑点", "text": "先对齐分组折划分再堆叠特征。"},
+                                {"label": "讨论背景与发起人", "text": "发起人 blindape 在 novartis-breastcancer 发帖，获 72 赞与 46 条回复。"},
+                                {"label": "各方观点与高赞评论拆解", "text": "- Ryan Holbrook 置顶回复确认高分提交未利用数据泄漏\n- Ehan Mallick 测算 322 人样本上 0.82 约为 5-sigma 事件"},
+                                {"label": "赛场风向与避坑判断", "text": "双研究集等权均值放大了小样本波动风险，盲追公开榜极易严重过拟合。"},
                             ],
-                            "takeaways": ["保留字符级 n-gram 捕获标点指纹", "用 5 折 StratifiedKFold 对齐 CV"],
+                            "takeaways": ["先核算公开测试集样本量与标准误", "留意官方确认边界：无泄漏≠无分布artifact"],
                         },
                         {
                             "candidate_index": 0,
                             "score": 60,
-                            "tag": "社区风向",
+                            "tag": "社区热议",
                             "title_zh": "低分条目应被过滤",
-                            "sections": [{"label": "赛题机制与核心难点", "text": "不够格"}],
+                            "sections": [{"label": "讨论背景与发起人", "text": "不够格"}],
                         },
                     ]
                 },
@@ -107,27 +106,55 @@ class TestDailyFeeds(unittest.TestCase):
         self.assertEqual(opml_root.tag, "opml")
         self.assertEqual(len(opml_root.findall(".//outline[@type='rss']")), 3)
 
-    def test_ipynb_extractor(self) -> None:
-        nb = json.dumps(
+    def test_kaggle_discussion_formatter_and_noise_filter(self) -> None:
+        topic = {
+            "id": 773131,
+            "title": "Yet another data leak competition?",
+            "authorName": "blindape",
+            "forumName": "Novartis - Breast Cancer Progression Prediction",
+            "postDate": "2026-12-27T10:34:23Z",
+            "votes": 72,
+            "commentCount": 46,
+            "content": "<p>A public score of 0.82 implies a trial C-index of 0.98.</p><pre>print('hidden code')</pre>",
+        }
+        comments = [
             {
-                "cells": [
-                    {"cell_type": "markdown", "source": ["# My Solution\n", "Uses 5-fold StratifiedKFold CV = 0.861."]},
+                "authorName": "LowVotes",
+                "votes": 1,
+                "postDate": "2026-12-28T00:00:00Z",
+                "content": "<p>Just checking in.</p>",
+                "replies": [],
+            },
+            {
+                "authorName": "Ryan Holbrook",
+                "votes": 13,
+                "postDate": "2026-12-28T15:29:17Z",
+                "content": "<p>I can confirm that the high scoring submissions are not exploiting a data leak.</p>",
+                "replies": [
                     {
-                        "cell_type": "code",
-                        "source": [
-                            "import lightgbm as lgb\n",
-                            "x = 1 + 1\n",
-                            "model = lgb.LGBMClassifier(lr=0.03)\n",
-                            "print(f'CV score: {0.861}')\n",
-                        ],
-                    },
-                ]
-            }
-        )
-        out = _extract_ipynb_text(nb)
-        self.assertIn("0.861", out)
-        self.assertIn("lightgbm", out)
-        self.assertIn("Notebook Markdown", out)
+                        "authorName": "Ehan Mallick",
+                        "votes": 9,
+                        "postDate": "2026-12-28T15:42:25Z",
+                        "content": "<p>Showing 0.82 or more would be a 5-sigma event.</p>",
+                    }
+                ],
+            },
+        ]
+        out = _format_discussion_thread(topic, comments)
+        self.assertIn("blindape", out)
+        self.assertIn("72 赞 / 46 回复", out)
+        self.assertIn("Ryan Holbrook | 13赞", out)
+        self.assertIn("Ehan Mallick | 9赞", out)
+        self.assertIn("5-sigma event", out)
+        self.assertNotIn("hidden code", out)
+        self.assertLess(out.index("Ryan Holbrook"), out.index("LowVotes"))
+
+        self.assertTrue(_is_noisy_kaggle_topic("Looking for 1-2 strong teammates for gold"))
+        self.assertTrue(_is_noisy_kaggle_topic("Looking to merge: 0.752 solo"))
+        self.assertTrue(_is_noisy_kaggle_topic("How to get started + Competition's Official Discord", is_sticky=True))
+        self.assertTrue(_is_noisy_kaggle_topic("Got my first Kaggle Course Certificate"))
+        self.assertFalse(_is_noisy_kaggle_topic("Yet another data leak competition?"))
+        self.assertFalse(_is_noisy_kaggle_topic("[Bug Report] Team merge submission cap dropped", is_sticky=True))
 
     def test_podcast_rss_show_notes_and_enrichment(self) -> None:
         long_notes = "<p><strong>嘉宾：</strong>张三（创始人）</p>" + "".join(
@@ -256,10 +283,10 @@ class TestDailyFeeds(unittest.TestCase):
                 return FetchResult(
                     entries=[
                         RawEntry(
-                            source_name="Kaggle Notebook · demo",
-                            title="Demo Baseline",
-                            url="https://www.kaggle.com/code/alice/demo-baseline",
-                            summary="TF-IDF + Ridge",
+                            source_name="Kaggle 讨论 · novartis-breastcancer",
+                            title="[Novartis] Yet another data leak competition? (72赞/46评)",
+                            url="https://www.kaggle.com/competitions/novartis-breastcancer/discussion/773131",
+                            summary="发起人：blindape | 热度：72 赞 / 46 回复",
                             published=now,
                         )
                     ],
@@ -282,15 +309,20 @@ class TestDailyFeeds(unittest.TestCase):
 
             index_html = (docs_dir / "index.html").read_text(encoding="utf-8")
             self.assertIn(f'href="articles/{slug}.html"', index_html)
+            self.assertIn("社区讨论、规则变化、数据坑点与人物观点（不堆具体方案代码）。", index_html)
             self.assertIn("阅读深度拆解 →", index_html)
 
             art_html = art_file.read_text(encoding="utf-8")
-            self.assertIn("TfidfVectorizer", art_html)
+            self.assertIn("讨论背景与发起人", art_html)
+            self.assertIn("各方观点与高赞评论拆解", art_html)
+            self.assertIn("赛场风向与避坑判断", art_html)
+            self.assertIn("Ryan Holbrook", art_html)
             self.assertIn("查看原始来源 ↗", art_html)
             self.assertIn("← 返回首页", art_html)
 
             rss_root = ET.parse(docs_dir / "feed-kaggle.xml").getroot()
             self.assertIn(f"/articles/{slug}.html", rss_root.findtext(".//item/link") or "")
+            self.assertIn("[数据与避坑]", rss_root.findtext(".//item/title") or "")
             assert_public_safe(docs_dir)
 
             # Second run adds 0 duplicates

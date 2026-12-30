@@ -1,4 +1,4 @@
-"""Deep content fetchers: Kaggle notebooks, arXiv HTML papers, YouTube videos, and open articles."""
+"""Deep content fetchers: Kaggle discussions & comments, arXiv HTML papers, YouTube videos, and open articles."""
 
 from __future__ import annotations
 
@@ -6,12 +6,12 @@ import html
 import json
 import logging
 import re
+import time
 from pathlib import Path
 from typing import Any
-from urllib.parse import quote
 
 from .config import KAGGLE_TOKEN_PATH
-from .http_client import fetch_bytes, kaggle_get_json
+from .http_client import fetch_bytes, fetch_json, kaggle_get_json
 from .rss_parser import RawEntry, strip_html
 
 logger = logging.getLogger(__name__)
@@ -26,73 +26,146 @@ def _clean_whitespace(text: str, max_chars: int) -> str:
     return text
 
 
-def _extract_ipynb_text(raw_source: str, max_chars: int = 4500) -> str:
-    """Extract Markdown notes + key code lines (models/imports/CV/scores) from .ipynb or .py source."""
-    if not raw_source:
+def _html_to_text(raw_html: str, max_chars: int = 2400) -> str:
+    """Convert discussion post/comment HTML to readable plain text preserving paragraphs."""
+    if not raw_html:
         return ""
-    stripped = raw_source.strip()
-    md_parts: list[str] = []
-    code_highlights: list[str] = []
-
-    if stripped.startswith("{") and '"cells"' in stripped:
-        try:
-            nb = json.loads(stripped)
-            for cell in nb.get("cells") or []:
-                ctype = cell.get("cell_type")
-                src = cell.get("source") or ""
-                if isinstance(src, list):
-                    src = "".join(str(x) for x in src)
-                else:
-                    src = str(src)
-                src = src.strip()
-                if not src:
-                    continue
-                if ctype == "markdown":
-                    md_parts.append(src[:900])
-                elif ctype == "code":
-                    for line in src.splitlines():
-                        ls = line.strip()
-                        if not ls or ls.startswith("#!") or len(ls) > 220:
-                            continue
-                        if re.search(
-                            r"(^import |^from |class \w+|def \w+|XGB|LGBM|CatBoost|Transformer|AutoModel|Lora|Torch|Optuna|Stratified|KFold|GroupKFold|Tfidf|Logistic|Ridge|RandomForest|score|cv|loss|lr|epoch|batch|model_name|MODEL|PROMPT|seed|print\(f|submission|verify|circuit|t_count|depth|gate|simu|anneal|mcts|beam|search)",
-                            ls,
-                            re.IGNORECASE,
-                        ):
-                            code_highlights.append(ls)
-        except Exception:
-            return _clean_whitespace(stripped, max_chars)
-    else:
-        for line in stripped.splitlines():
-            ls = line.strip()
-            if ls and len(ls) <= 220:
-                code_highlights.append(ls)
-
-    sections: list[str] = []
-    if md_parts:
-        sections.append("【Notebook Markdown 说明】\n" + "\n".join(md_parts)[: max_chars // 2])
-    if code_highlights:
-        # Deduplicate while preserving order
-        seen_l: set[str] = set()
-        uniq: list[str] = []
-        for l in code_highlights:
-            if l not in seen_l:
-                seen_l.add(l)
-                uniq.append(l)
-        sections.append("【关键代码与模型/指标线索】\n" + "\n".join(uniq[:80]))
-    return _clean_whitespace("\n\n".join(sections), max_chars)
+    s = str(raw_html)
+    # Strip code blocks / pre blocks briefly or shorten them so discussions stay focused on arguments, not code dumps.
+    s = re.sub(r"<pre[^>]*>.*?</pre>", "[代码段略]", s, flags=re.S | re.I)
+    s = re.sub(r"</p\s*>|<br\s*/?>|</li\s*>|</h[1-6]>", "\n", s, flags=re.I)
+    s = re.sub(r"<li[^>]*>", "- ", s, flags=re.I)
+    s = re.sub(r"<[^>]+>", " ", s)
+    return _clean_whitespace(s, max_chars)
 
 
-def pull_kaggle_notebook_digest(ref: str, token: str, max_chars: int = 4500) -> str:
-    """Pull a public Kaggle notebook via REST API and extract readable technical content."""
-    if "/" not in ref:
+def _format_discussion_thread(
+    topic: dict[str, Any],
+    comments: list[dict[str, Any]],
+    *,
+    max_chars: int = 6200,
+) -> str:
+    """Format a Kaggle discussion topic and its highest-voted comments/replies for curation."""
+    title = str(topic.get("title") or "").strip()
+    author = str(topic.get("authorName") or "匿名").strip()
+    forum_name = str(topic.get("forumName") or "").strip()
+    post_date = str(topic.get("postDate") or "")[:10]
+    votes = int(topic.get("votes") or 0)
+    comment_count = int(topic.get("commentCount") or len(comments))
+    body = _html_to_text(str(topic.get("content") or topic.get("contentNullable") or ""), max_chars=2400)
+
+    parts = [
+        f"讨论标题：{title}",
+        f"所属版块/竞赛：{forum_name or 'Kaggle'} | 发起人：{author} | 发帖：{post_date} | 热度：{votes} 赞 / {comment_count} 回复",
+    ]
+    if body:
+        parts.append("【主楼原文】\n" + body)
+
+    def _collect_top_replies(replies: list[dict[str, Any]], limit: int = 2) -> list[str]:
+        valid = [r for r in (replies or []) if isinstance(r, dict) and str(r.get("content") or "").strip()]
+        valid.sort(key=lambda r: (int(r.get("votes") or 0), len(r.get("replies") or [])), reverse=True)
+        out: list[str] = []
+        for r in valid[:limit]:
+            r_author = str(r.get("authorName") or "匿名").strip()
+            r_votes = int(r.get("votes") or 0)
+            r_date = str(r.get("postDate") or "")[:10]
+            r_txt = _html_to_text(str(r.get("content") or ""), max_chars=420)
+            if r_txt:
+                out.append(f"  ↳ [{r_author} | {r_votes}赞 | {r_date}] {r_txt}")
+        return out
+
+    valid_comments = [c for c in (comments or []) if isinstance(c, dict) and str(c.get("content") or "").strip()]
+    valid_comments.sort(
+        key=lambda c: (int(c.get("votes") or 0), len(c.get("replies") or [])),
+        reverse=True,
+    )
+    cmt_blocks: list[str] = []
+    for c in valid_comments[:10]:
+        c_author = str(c.get("authorName") or "匿名").strip()
+        c_votes = int(c.get("votes") or 0)
+        c_date = str(c.get("postDate") or "")[:10]
+        c_txt = _html_to_text(str(c.get("content") or ""), max_chars=650)
+        if not c_txt:
+            continue
+        block = f"- [{c_author} | {c_votes}赞 | {c_date}] {c_txt}"
+        sub_replies = _collect_top_replies(c.get("replies") or [], limit=2)
+        if sub_replies:
+            block += "\n" + "\n".join(sub_replies)
+        cmt_blocks.append(block)
+    if cmt_blocks:
+        parts.append("【高赞评论与回复】\n" + "\n".join(cmt_blocks))
+    return _clean_whitespace("\n\n".join(parts), max_chars)
+
+
+def fetch_kaggle_discussion_digest(topic_id: int, token: str, max_chars: int = 6200) -> str:
+    """Fetch a Kaggle discussion topic body and top comments via official v1 REST API."""
+    if not topic_id or not token:
         return ""
-    user, slug = ref.split("/", 1)
-    url = f"https://www.kaggle.com/api/v1/kernels/pull?userName={quote(user)}&kernelSlug={quote(slug)}"
-    data = kaggle_get_json(url, token, timeout=25, retries=1)
-    blob = data.get("blob") or {}
-    source = str(blob.get("source") or blob.get("sourceNullable") or "")
-    return _extract_ipynb_text(source, max_chars=max_chars)
+    topic_data = kaggle_get_json(
+        f"https://www.kaggle.com/api/v1/discussions/{topic_id}/get",
+        token,
+        timeout=20,
+        retries=2,
+    )
+    time.sleep(0.3)
+    topic = (topic_data.get("topic") if isinstance(topic_data, dict) else None) or topic_data or {}
+    comments: list[dict[str, Any]] = []
+    try:
+        cmt_data = kaggle_get_json(
+            f"https://www.kaggle.com/api/v1/discussions/{topic_id}/comments?pageSize=25",
+            token,
+            timeout=20,
+            retries=1,
+        )
+        time.sleep(0.3)
+        if isinstance(cmt_data, dict):
+            comments = cmt_data.get("comments") or []
+    except Exception as exc:
+        logger.debug("Comments unavailable for Kaggle topic %s: %s", topic_id, exc)
+    return _format_discussion_thread(topic, comments, max_chars=max_chars)
+
+
+def _fetch_hn_discussion_digest(object_id: str, orig_url: str = "", max_chars: int = 5800) -> str:
+    """Fetch Hacker News story & top comments (plus linked article snippet if reachable)."""
+    if not object_id:
+        return ""
+    parts: list[str] = []
+    try:
+        item = fetch_json(f"https://hn.algolia.com/api/v1/items/{object_id}", timeout=18, retries=1)
+        title = str(item.get("title") or "").strip()
+        story_text = _html_to_text(str(item.get("text") or ""), max_chars=1200)
+        parts.append(f"HN 讨论标题：{title} | 得分：{item.get('points') or 0}")
+        if story_text:
+            parts.append("【发起帖正文】\n" + story_text)
+        kids = [c for c in (item.get("children") or []) if isinstance(c, dict) and c.get("text")]
+        kids.sort(key=lambda c: (len(c.get("children") or []), len(str(c.get("text") or ""))), reverse=True)
+        cmt_lines: list[str] = []
+        for c in kids[:10]:
+            c_author = str(c.get("author") or "anon").strip()
+            c_txt = _html_to_text(str(c.get("text") or ""), max_chars=520)
+            if c_txt:
+                cmt_lines.append(f"- [{c_author}] {c_txt}")
+        if cmt_lines:
+            parts.append("【HN 高互动评论】\n" + "\n".join(cmt_lines))
+    except Exception as exc:
+        logger.debug("HN item fetch failed %s: %s", object_id, exc)
+    if orig_url and "news.ycombinator.com" not in orig_url:
+        if "kaggle.com" in orig_url:
+            m = re.search(r"/discussion/(\d+)", orig_url)
+            if m and KAGGLE_TOKEN_PATH.exists():
+                tok = KAGGLE_TOKEN_PATH.read_text(encoding="utf-8").strip()
+                if tok:
+                    try:
+                        kd = fetch_kaggle_discussion_digest(int(m.group(1)), tok, max_chars=2600)
+                        if kd:
+                            parts.append("【原 Kaggle 讨论帖摘录】\n" + kd)
+                    except Exception:
+                        pass
+        else:
+            page_txt = fetch_webpage_digest(orig_url, max_chars=2000)
+            if page_txt:
+                parts.append("【原文链接摘录】\n" + page_txt)
+    return _clean_whitespace("\n\n".join(parts), max_chars)
 
 
 def fetch_arxiv_html_digest(arxiv_url: str, max_chars: int = 5800) -> str:
@@ -256,7 +329,6 @@ def enrich_entry_for_distill(
     entry: RawEntry,
     *,
     kaggle_token_path: Path = KAGGLE_TOKEN_PATH,
-    kaggle_top_kernels_by_slug: dict[str, list[dict[str, Any]]] | None = None,
 ) -> str:
     """Fetch deep source body right before Stage 2 distillation so only winners pay network cost."""
     extra = entry.extra or {}
@@ -264,34 +336,53 @@ def enrich_entry_for_distill(
 
     if column_key == "kaggle":
         token = kaggle_token_path.read_text(encoding="utf-8").strip() if kaggle_token_path.exists() else ""
-        kind = extra.get("kind", "")
-        if token and kind == "kernel":
-            ref = str(extra.get("ref") or "")
-            if not ref and "/code/" in entry.url:
-                ref = entry.url.split("/code/", 1)[1].strip("/")
-            if ref:
+        kind = str(extra.get("kind") or "")
+        if kind == "discussion" and token:
+            tid = int(extra.get("topic_id") or 0)
+            if not tid:
+                m = re.search(r"/discussion/(\d+)", entry.url)
+                tid = int(m.group(1)) if m else 0
+            if tid:
                 try:
-                    nb_text = pull_kaggle_notebook_digest(ref, token, max_chars=5200)
-                    if nb_text:
-                        chunks.append(nb_text)
+                    disc_text = fetch_kaggle_discussion_digest(tid, token, max_chars=6200)
+                    if disc_text:
+                        chunks.append(disc_text)
                 except Exception as exc:
-                    logger.warning("Failed pulling Kaggle kernel %s: %s", ref, exc)
-        elif token and kind in ("competition", "leaderboard"):
+                    logger.warning("Failed fetching Kaggle discussion %s: %s", tid, exc)
+        elif kind == "competition" and token:
             slug = str(extra.get("slug") or "")
-            top_k = (kaggle_top_kernels_by_slug or {}).get(slug, [])[:3]
-            for k in top_k:
-                ref = str(k.get("ref") or "")
-                title = str(k.get("title") or ref)
-                votes = k.get("totalVotes") or 0
-                author = k.get("author") or ""
-                if not ref:
-                    continue
+            if slug:
                 try:
-                    nb_text = pull_kaggle_notebook_digest(ref, token, max_chars=1800)
-                    if nb_text:
-                        chunks.append(f"=== 高赞公开方案：{title} (作者: {author}, {votes}赞, {ref}) ===\n{nb_text}")
+                    tdata = kaggle_get_json(
+                        f"https://www.kaggle.com/api/v1/competitions/{slug}/topics?sortBy=hot&page=1",
+                        token,
+                        timeout=20,
+                        retries=1,
+                    )
+                    time.sleep(0.3)
+                    topics = [t for t in ((tdata.get("topics") if isinstance(tdata, dict) else []) or []) if not t.get("isSticky")][:3]
+                    for tp in topics:
+                        tid = int(tp.get("id") or 0)
+                        if not tid:
+                            continue
+                        try:
+                            td = fetch_kaggle_discussion_digest(tid, token, max_chars=1800)
+                            if td:
+                                chunks.append(td)
+                        except Exception:
+                            continue
                 except Exception as exc:
-                    logger.warning("Failed pulling comp notebook %s: %s", ref, exc)
+                    logger.warning("Failed fetching competition discussions for %s: %s", slug, exc)
+        elif kind == "hn":
+            oid = str(extra.get("object_id") or "")
+            orig_url = str(extra.get("orig_url") or "")
+            hn_text = _fetch_hn_discussion_digest(oid, orig_url=orig_url, max_chars=5800)
+            if hn_text:
+                chunks.append(hn_text)
+        elif kind == "youtube" or "youtube.com/watch" in entry.url:
+            yt_text, _ = fetch_youtube_digest(entry.url, max_chars=5200)
+            if yt_text:
+                chunks.append(yt_text)
 
     elif column_key == "rsi":
         if "arxiv.org/" in entry.url:

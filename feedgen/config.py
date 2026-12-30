@@ -56,7 +56,7 @@ COLUMNS = [
         "title": "Kaggle 观察",
         "full_title": "《Kaggle 观察》",
         "filename": "feed-kaggle.xml",
-        "description": "跟踪公开竞赛动态、高赞方案、前沿榜首与值得自动化研究跟进的信号。",
+        "description": "社区讨论、规则变化、数据坑点与人物观点（不堆具体方案代码）。",
         "accent": "#2563eb",
     },
     {

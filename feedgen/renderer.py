@@ -757,7 +757,7 @@ def render_index_html(
         <span>每日 08:00 CST 自动更新 · 最新期数：<a href="{issue_href}">{html.escape(issue_label)}（{html.escape(issue_date)}）</a> · 更新于 {html.escape(updated_str)}</span>
       </div>
       <h1>{html.escape(SITE_TITLE)}</h1>
-      <p class="subtitle">{html.escape(SITE_DESCRIPTION)} 每篇都抓真实 Notebook / 论文正文 / 视频简介拆解为独立中文深度阅读页（非链接搬运），点击标题直达本站文章；RSS 内文含完整拆解，适合 iOS / macOS NetNewsWire 直接读。</p>
+      <p class="subtitle">{html.escape(SITE_DESCRIPTION)} 每篇都抓真实社区讨论与高赞回复 / 论文正文 / 视频简介拆解为独立中文深度阅读页（非链接搬运），点击标题直达本站文章；RSS 内文含完整拆解，适合 iOS / macOS NetNewsWire 直接读。</p>
       <div class="top-actions">
         <button type="button" class="btn btn-primary btn-copy" data-copy="{html.escape(master_url, quote=True)}">复制总订阅 feed.xml</button>
         <a class="btn" href="{issue_href}">查看本期合集 {html.escape(issue_label)}</a>

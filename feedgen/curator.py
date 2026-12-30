@@ -1,9 +1,9 @@
 """Two-stage deep curation: compact screening -> live deep fetch -> rich Chinese article distillation.
 
 Stage 1: Fast compact screening over up to ~24 diversified candidates (top <=5 indices).
-Stage 2: Pull REAL full source body for each winner (Kaggle .ipynb, arXiv HTML, YouTube full
-         description/captions, open article text) and distill 1 deep Chinese article per call
-         (500-800 chars + TL;DR + concrete takeaways) so zero filler sneaks in.
+Stage 2: Pull REAL full source body for each winner (Kaggle discussions + top replies, arXiv HTML,
+         YouTube full description/captions, open article text) and distill 1 deep Chinese article
+         per call (500-800 chars + TL;DR + concrete takeaways) so zero filler sneaks in.
 """
 
 from __future__ import annotations
@@ -32,26 +32,27 @@ _ANTI_FILLER_RULE = (
 _COLUMN_PROMPTS: dict[str, dict[str, Any]] = {
     "kaggle": {
         "system": (
-            "你是《Kaggle 观察》首席侦察编辑，服务于做机器学习竞赛与自动化研究代理的技术读者。"
-            "每篇成品是发布在独立网页的中文深度侦察稿（500–800字），不是标题搬运或榜单报数。"
+            "你是《Kaggle 观察》首席社区编辑，专注于 Kaggle 论坛讨论、主办方规则澄清、数据泄漏/指标缺陷争议、"
+            "抖榜/私榜风险争论、选手与 Grandmaster 观点交锋以及新赛设计的社区反响。"
+            "严格禁止写具体 Notebook 方案拆解、代码片段、超参数列表或模型调优教程——读者只需要看懂“社区在争什么、暴露了什么坑、风向往哪走”。"
+            "每篇成品是发布在独立网页的中文社区深读稿（500–800字），必须引用原帖发起人、关键评论者、官方回复与真实赞数/回复数/论证细节。"
             + _ANTI_FILLER_RULE
             + "绝对禁止泄露或臆造任何私有团队成绩、内部服务器、路径、密钥或账号排名。"
             "请极简思考，只输出合法 JSON。"
         ),
-        "allowed_tags": ["新赛速评", "社区风向", "高分方案", "人物与榜单"],
+        "allowed_tags": ["社区热议", "主办方与规则", "数据与避坑", "人物与观点", "新赛风向"],
         "field_spec": (
             "输出字段：\n"
             "- candidate_index (int)\n"
-            "- score (int 0-100): 干货充足且值得精读 >= 80，否则 < 80\n"
-            "- tag (string): 竞赛侦察=新赛速评，公开Notebook深拆=高分方案，社区趋势=社区风向\n"
-            "- title_zh (string): 具体有力、一眼看出核心技术/方案的中文标题（≤38字）\n"
-            "- tldr (string): 2句话核心结论（具体说出用了什么方法/分数或关键发现，不要空话）\n"
-            "- sections (array of {label, text}, 恰好 4 项，总计 500–800 中文字，可用换行与 '- ' 列表)：\n"
-            "  1. label='赛题机制与核心难点'（若是 Notebook 则写清它解决赛题哪一步）\n"
-            "  2. label='公开方案真实做法与关键代码'（具体算法、库、特征、提示词、验证策略、分数/参数）\n"
-            "  3. label='路线对比与差异化切口'（与榜单前沿或其他公开作者路线的异同与瓶颈）\n"
-            "  4. label='可借鉴思路与具体避坑点'（必须落到具体技术动作，禁止泛泛建议）\n"
-            "- takeaways (array of 3 concise concrete bullet strings)"
+            "- score (int 0-100): 有真实社区交锋、官方回复、数据/规则坑点或高信息密度观点才给 >= 80；水贴、纯找队友、纯代码贴直接 < 80\n"
+            "- tag (string): 仅限 社区热议 / 主办方与规则 / 数据与避坑 / 人物与观点 / 新赛风向\n"
+            "- title_zh (string): 锋利具体、一眼看出讨论冲突或核心结论的中文标题（≤38字）\n"
+            "- tldr (string): 2句话核心结论（对应“核心结论”：直接说清社区在争论什么、或揭露了什么关键事实/官方表态）\n"
+            "- sections (array of {label, text}, 恰好 3 项，总计 500–800 中文字，可用换行与 '- ' 列表)：\n"
+            "  1. label='讨论背景与发起人'（交代发起人、所属竞赛/论坛、赞数与回复热度，以及为什么引发讨论）\n"
+            "  2. label='各方观点与高赞评论拆解'（逐条拆解正反方论点、统计推演、边界案例及主办方/Kaggle Staff 回复，严禁写代码实现或超参）\n"
+            "  3. label='赛场风向与避坑判断'（判断这对竞赛生态、规则风险、抖榜/私榜可靠性，或新赛是否值得投入关注意味着什么）\n"
+            "- takeaways (array of 3 concise concrete bullet strings, 对应“可直接带走的要点”)"
         ),
         "max_candidates": 24,
     },
@@ -257,7 +258,7 @@ def curate_column(
     screen_prompt = (
         f"本期：{issue_label}（{issue_date}）\n"
         f"请仅做快速筛选，从下面 {len(pool)} 条公开候选中挑出信息密度最高、值得深挖成 500–800 字中文拆解稿的条目（最多 {max_items} 条，评分 >= {min_score}）。\n"
-        f"多样性要求：同一位受访者、同一场访谈、同一竞赛的重复条目或同一事件最多只选 1 条；优先完整长视频/论文/高赞 Notebook。\n"
+        f"多样性要求：同一位受访者、同一场访谈、同一竞赛的重复条目或同一事件最多只选 1–2 条；优先高赞高回复的社区讨论、官方规则澄清、数据/指标争议、人物观点、新赛风向、完整长视频或论文（拒绝纯代码贴与找队友贴）。\n"
         f"tag 必须从 [{tags_str}] 中按实际内容精准选择。\n"
         f"只输出合法 JSON：{{\"picks\":[{{\"candidate_index\":0,\"score\":90,\"tag\":\"{spec['allowed_tags'][0]}\"}}]}}\n"
         f"如果没有够格条目，输出 {{\"picks\":[]}}。\n\n"
@@ -295,15 +296,10 @@ def curate_column(
     cards: list[dict[str, Any]] = []
     used_indices: set[int] = set()
     used_fps: set[str] = set()
-    top_kernels_by_slug = (fetch_meta or {}).get("top_kernels_by_slug") or {}
 
     for idx, hint_score, hint_tag in selected:
         entry = pool[idx]
-        deep_body = enrich_entry_for_distill(
-            column_key,
-            entry,
-            kaggle_top_kernels_by_slug=top_kernels_by_slug,
-        )
+        deep_body = enrich_entry_for_distill(column_key, entry)
         logger.info("[%s] deep-fetched [%d] (%d chars): %s", column_key, idx, len(deep_body), entry.title[:60])
 
         pub_s = entry.published.astimezone(TZ).strftime("%Y-%m-%d") if entry.published else "未知日期"

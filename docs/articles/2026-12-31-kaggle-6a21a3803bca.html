@@ -3,8 +3,8 @@
 <head>
   <meta charset="UTF-8"/>
   <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
-  <title>反转提交拆解双半C：Novartis乳腺癌进展预测的线性规划侦察 · 《Kaggle 观察》</title>
-  <meta name="description" content="prvsiyan 用「registry 顺序反转」的额外提交把双半 Harrell&#x27;s C 拆开（registry=printed−reversed+0.5，trial=printed+reversed−0.5），再用 scipy.optimize.linprog 对 17 条公开得分做线性规划，给出每种 recipe"/>
+  <title>日限骤降1后，合并上限被回溯砍到31 · 《Kaggle 观察》</title>
+  <meta name="description" content="社区在争 Kaggle 把 Generalist Gaming Agent 日提交上限从5降到1后，队伍合并校验是否应回溯按新上限31计算；官方确认已知晓，工程团队假期后1月初更新，2月22日前解决。"/>
   <style>
     :root {
       --bg: #f6f7f9;
@@ -188,18 +188,18 @@
     <article class="article-card">
       <div class="meta-row">
         <span class="badge badge-col" style="background:#2563eb">Kaggle 观察</span>
-        <span class="badge badge-tag" style="border-color:#2563eb;color:#2563eb">新赛速评</span>
-        <span class="badge badge-score">85/100</span>
+        <span class="badge badge-tag" style="border-color:#2563eb;color:#2563eb">主办方与规则</span>
+        <span class="badge badge-score">80/100</span>
         <span class="meta-issue">#001</span>
       </div>
-      <h1>反转提交拆解双半C：Novartis乳腺癌进展预测的线性规划侦察</h1>
-      <p class="orig-title">原标题：[Novartis - Breast Cancer Progression Prediction] Breasts and Hope. (209赞)</p>
-      <p class="byline">Kaggle Notebook · novartis-breastcancer · prvsiyan · 2026-12-22 15:57 CST</p>
-      <div class="tldr"><strong>核心结论</strong><p>prvsiyan 用「registry 顺序反转」的额外提交把双半 Harrell&#x27;s C 拆开（registry=printed−reversed+0.5，trial=printed+reversed−0.5），再用 scipy.optimize.linprog 对 17 条公开得分做线性规划，给出每种 recipe 的 C 上下界；0.70→0.71 的提升大概率来自 registry 半区而非 trial 半区。</p></div>
-      <section class="art-sec"><h2>赛题机制与核心难点</h2><p style="margin:0 0 12px 0;">本赛题得分是两个 Harrell&#x27;s C 的均值：registry 患者半区 + 试验（trial）患者半区。作者 prvsiyan 的关键设计是：把同一份 submission 的 registry 顺序反转后二次提交，registry 半区的 C 会变成 1−C，trial 半区不变，两次打印得分相加减即可反解出两半区各自的 C，误差各在 0.01 以内。公式为 registry = printed − reversed + 0.5，trial = printed + reversed − 0.5。难点在于：本地 folds 只能校验 registry 半区，trial 半区只能在公开榜读取；且榜上 0.02 的 C 只换算 0.01 的总分，trial 半区 C 更高并不证明模型更适合那些患者，可能只是更容易排序。反转文件故意得分很低，且消耗当天三次提交中的一次，绝不能选作最终提交。</p></section><section class="art-sec"><h2>公开方案真实做法与关键代码</h2><p style="margin:0 0 12px 0;">作者 12 月 17–21 日共发 15 次提交，结合另一位作者的 notebook 得到 17 条「(registry recipe, trial recipe, 得分)」读数，喂给 score_ranges 函数做线性规划（scipy.optimize.linprog），求出每种 recipe 在全部得分约束下 C 的最低与最高值。公开配方包括：ridge Cox + stumps（0.68）、ridge Cox + stumps + TabPFN（0.70）、version 1 + kalidenaiarys&#x27; panel（0.70）、version 1 + dropout scores（0.62），最新打印得分 0.71/0.55。TabPFN v2 在无网环境运行：wheel 从数据集取、权重从官方 Kaggle Models 页面下载，REPEATS=3、SEED=2026。另有用 beat_old_best 对比两次榜单文件判断队伍是否进步的工具函数。</p></section><section class="art-sec"><h2>路线对比与差异化切口</h2><p style="margin:0 0 12px 0;">线性规划结果显示：没有任何 recipe 在 trial 患者上明显优于 notebook 第一版（version 1）。12 月 20 日 0.70→0.71 的步增最可能来自 registry 半区而非 trial 半区，因为 trial 半区的范围区间没有变化。各路线差异集中在 registry 半区：ridge Cox + stumps 是基线，加入 TabPFN 后升到 0.70，而 kalidenaiarys&#x27; panel 与 dropout scores 两条 trial 侧路线得分反而更低（0.62–0.70）。瓶颈清晰：trial 半区 C 的上界被读数约束死，继续堆模型只能换 registry 半区的边际收益。</p></section><section class="art-sec"><h2>可借鉴思路与具体避坑点</h2><ul style="margin:6px 0 12px 0;padding-left:20px;"><li style="margin:0 0 6px 0;">用反转 registry 顺序的「自耗提交」换双半区 C 分解，但务必把它当作侦察手段，绝不选为最终提交，因为每天只有三次提交额度。- 把多条公开得分打包进 linprog 做线性规划，比单看一次提交更能收紧每种 recipe 的 C 区间；读数里 registry recipe 为 None 时按 2×score−0.5 处理。- TabPFN v2 离线部署走「数据集取 wheel + Kaggle Models 页面取权重」的路径，REPEATS=3 已够给出足够窄的误差棒，不必盲目加重复次数。</li></ul></section>
-      <section class="art-sec art-takeaways"><h2>可直接带走的要点</h2><ul><li>registry 反转提交把双半 C 拆开：registry=printed−reversed+0.5，trial=printed+reversed−0.5，误差各 0.01。</li><li>17 条读数喂 linprog 后确认：0.70→0.71 来自 registry 半区，trial 半区无任何 recipe 优于 version 1。</li><li>TabPFN v2 离线跑通靠数据集 wheel + Kaggle Models 权重，REPEATS=3、SEED=2026。</li></ul></section>
+      <h1>日限骤降1后，合并上限被回溯砍到31</h1>
+      <p class="orig-title">原标题：[Generalist Gaming Agent] [Bug Report] Team merge submission cap retroactively dropped to 31 after daily limit changed from 5 to 1 (8赞/11评)</p>
+      <p class="byline">Kaggle 讨论 · generalist-gaming-agent · yinma0902 · 2026-12-29 19:24 CST</p>
+      <div class="tldr"><strong>核心结论</strong><p>社区在争 Kaggle 把 Generalist Gaming Agent 日提交上限从5降到1后，队伍合并校验是否应回溯按新上限31计算；官方确认已知晓，工程团队假期后1月初更新，2月22日前解决。</p></div>
+      <section class="art-sec"><h2>讨论背景与发起人</h2><p style="margin:0 0 12px 0;">发起人 yinma0902（Yin Ma）于 2026-12-23 在 Generalist Gaming Agent 发帖，8赞/11评。主楼报告：第31天合并被拦，提示 combined submission total 137 exceeds max 31；前30天允许5次/天，单队合规可达 30×5+1=151，两队合计 119+18=137 仍低于151，但合并校验用 elapsed_days×新日限 31×1=31，等于回溯抹掉历史5次/天额度；合并截止约第92天（92×1=92），超过92次者即使0提交队友也永久锁合并。</p></section><section class="art-sec"><h2>各方观点与高赞评论拆解</h2><p style="margin:0 0 12px 0;">MartynaPlomecka 3赞（12-28）确认已知晓，工程团队假期，1月初更新；Yin Ma 12-29感谢。zwanski 2赞（12-23）称完全可预测、应通知。MY 12-24建议 max_before_oneaday+max_after_oneaday，Yao Yan 1赞（12-28）称工程团队将看。CPMP -1赞（12-24）认为早用超额度对后来者不公平，LuvDwivedi 1赞反驳不应让后期参与者为早期行为买单；willian oliveira 0赞归因缓存未加载。</p></section><section class="art-sec"><h2>赛场风向与避坑判断</h2><p style="margin:0 0 12px 0;">官方承认规则回溯问题且给明确修复窗口，说明主办方对合并阈值计算不严谨。对生态意味着日限骤降+合并锁死会放大“早提交者优势 vs 公平性”争议；2月22日前应关注1月初官方更新。选手应保留提交记录与合并拦截截图，避免把高提交队伍合并进低提交队伍时触发31硬上限。</p></section>
+      <section class="art-sec art-takeaways"><h2>可直接带走的要点</h2><ul><li>合并校验用 elapsed_days×新日限 31×1=31，回溯抹掉前30天5次/天额度，137&gt;31 被拦。</li><li>MartynaPlomecka 确认已知晓，工程团队假期后1月初更新，2月22日合并截止前解决。</li><li>保留提交记录与合并拦截截图，避免高提交队伍合并进低提交队伍触发31硬上限。</li></ul></section>
       <div class="art-foot">
-        <a class="btn-link" href="https://www.kaggle.com/code/prvsiyan/breasts-and-hope" target="_blank" rel="noopener noreferrer">查看原始来源 ↗</a>
+        <a class="btn-link" href="https://www.kaggle.com/competitions/generalist-gaming-agent/discussion/771653" target="_blank" rel="noopener noreferrer">查看原始来源 ↗</a>
         <a class="btn-link btn-rss" href="../feed-kaggle.xml">订阅本栏 RSS</a>
       </div>
     </article>

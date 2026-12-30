@@ -3,8 +3,8 @@
 <head>
   <meta charset="UTF-8"/>
   <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
-  <title>Qwen3.8-27B 四读者投票 + 精确后验：Name That LLM 0.730 · 《Kaggle 观察》</title>
-  <meta name="description" content="Vladislav Lavrentev 用 Qwen3 embedding 在 0.70 相似度下聚类回复，配合 Phi-4/Qwen3-14B/Mistral Small 24B/Gemma 4 31B 四读者加权投票达到 0.730。核心创新是 prompt_dp.py 中的 gaussian_log_margin"/>
+  <title>Santa 2026 私有 Model9 规则争议 · 《Kaggle 观察》</title>
+  <meta name="description" content="yuanzhezhou 在 Santa 2026 - The Elf Calculator 发帖问私有 LLM（如 Model9）是否合规，社区担心规则空白放大 compute 差距。正文未见官方明确回复，只有高赞评论、删帖现象与对 Cong Lu 账号的猜测。"/>
   <style>
     :root {
       --bg: #f6f7f9;
@@ -188,18 +188,18 @@
     <article class="article-card">
       <div class="meta-row">
         <span class="badge badge-col" style="background:#2563eb">Kaggle 观察</span>
-        <span class="badge badge-tag" style="border-color:#2563eb;color:#2563eb">高分方案</span>
-        <span class="badge badge-score">85/100</span>
+        <span class="badge badge-tag" style="border-color:#2563eb;color:#2563eb">主办方与规则</span>
+        <span class="badge badge-score">80/100</span>
         <span class="meta-issue">#001</span>
       </div>
-      <h1>Qwen3.8-27B 四读者投票 + 精确后验：Name That LLM 0.730</h1>
-      <p class="orig-title">原标题：[Name That LLM] 0.730 | Qwen3.8-27B + PB115 + 54-Feature GLM Vote (453赞)</p>
-      <p class="byline">Kaggle Notebook · name-that-llm · Vladislav Lavrentev · 2026-12-30 05:22 CST</p>
-      <div class="tldr"><strong>核心结论</strong><p>Vladislav Lavrentev 用 Qwen3 embedding 在 0.70 相似度下聚类回复，配合 Phi-4/Qwen3-14B/Mistral Small 24B/Gemma 4 31B 四读者加权投票达到 0.730。核心创新是 prompt_dp.py 中的 gaussian_log_marginals 精确后验计算，以及把 GPT 词重叠阈值从 0.16 降到 0.05。</p></div>
-      <section class="art-sec"><h2>赛题机制与核心难点</h2><p style="margin:0 0 12px 0;">Name That LLM 要求根据模型回复推断其作者（GPT 系列）。核心难点是同一作者的不同回复用词差异大，且一个推断 prompt 下可能混入多个作者的回答。本 Notebook 解决的是&quot;配对评审&quot;环节：当两个回复在 specialist votes 后仍指向同一 GPT 作者时，用词重叠测试阻止 plausible alternative 进入比较。</p></section><section class="art-sec"><h2>公开方案真实做法与关键代码</h2><p style="margin:0 0 12px 0;">用 Qwen3 embedding 在 0.70 相似度下把回复按 prompt 聚类，每个 Bi-Cluster reader 看最多 6 个回复（推理用 6 个，与 ArtKoo 实验一致）。四个读者 Phi-4、Qwen3-14B、Mistral Small 24B、Gemma 4 31B 各占 25% 权重（系数 0.209075），温度分别为 0.9482/1.0122/0.9844/0.9116，logits 除以温度后归一化。注意力掩码分离无关 prompt，8 层深度池化 end token 与答案 token 均值，一个 head 直接看答案，另一个看与组均值的差，并加 0.15 倍中心 log 概率。代码上 prompt_dp.py 用 gaussian_log_marginals 做精确后验，结合 ledoit_wolf_shrinkage 收缩协方差，em_marginals 做 EM 边际化；prompt_groups.py 用 capped_agglo 做层次聚类。</p></section><section class="art-sec"><h2>路线对比与差异化切口</h2><p style="margin:0 0 12px 0;">参考系是 dennis6886 的 V9（0.785，配对 Kimi 评审），作者把 GPT 词重叠阈值从 0.16 降到 0.05，其余投票固定。相比 Areeb Ali 的 0.781（配对 token 特征 + Kimi 系数）和 Harshita Kumari 的 0.783（全训练先验 + 类调整），本方案走&quot;嵌入聚类 + 多读者加权 + 精确后验&quot;路线，不依赖 Kimi 作为评审，但 0.730 落后于这些 0.78+ 方案，瓶颈在读者权重与温度调参空间。</p></section><section class="art-sec"><h2>可借鉴思路与具体避坑点</h2><ul style="margin:6px 0 12px 0;padding-left:20px;"><li style="margin:0 0 6px 0;">用 Qwen3 embedding 0.70 阈值做 prompt 聚类，比按训练配置列的 4 个 prompt 更灵活。</li><li style="margin:0 0 6px 0;">双 head 设计：一个看答案本身，一个看与组均值的差，能捕捉相对风格信号。</li><li style="margin:0 0 6px 0;">词重叠阈值调参要按作者类别分开（GPT 降到 0.05），不要全局统一改。</li><li style="margin:0 0 6px 0;">注意 validate_submission 用 blake2s 校验，提交前必须确保列名为 id/model 且模型在 VALID_LABELS 内。</li></ul></section>
-      <section class="art-sec art-takeaways"><h2>可直接带走的要点</h2><ul><li>Qwen3.8-27B 嵌入聚类 + 四读者加权投票是 0.730 的核心骨架，权重系数 0.209075、温度 0.91–1.01 可直接复用。</li><li>prompt_dp.py 的 gaussian_log_marginals + EM 边际化提供精确后验，比启发式投票更严谨，可复用到其他配对评审任务。</li><li>词重叠阈值按作者类别调参（GPT 从 0.16 降到 0.05）是关键微调点，全局统一改会破坏保护机制。</li></ul></section>
+      <h1>Santa 2026 私有 Model9 规则争议</h1>
+      <p class="orig-title">原标题：[Santa 2026 - The Elf Calculator] Is it allowed to participate using a LLM that is not available to public like Model9 from A/? (12赞/15评)</p>
+      <p class="byline">Kaggle 讨论 · santa-2026 · yuanzhezhou · 2026-12-28 14:44 CST</p>
+      <div class="tldr"><strong>核心结论</strong><p>yuanzhezhou 在 Santa 2026 - The Elf Calculator 发帖问私有 LLM（如 Model9）是否合规，社区担心规则空白放大 compute 差距。正文未见官方明确回复，只有高赞评论、删帖现象与对 Cong Lu 账号的猜测。</p></div>
+      <section class="art-sec"><h2>讨论背景与发起人</h2><ul style="margin:6px 0 12px 0;padding-left:20px;"><li style="margin:0 0 6px 0;">竞赛：Santa 2026 - The Elf Calculator。</li><li style="margin:0 0 6px 0;">发起人：yuanzhezhou，2026-12-26 发帖《Is it allowed to participate using a LLM that is not available to public like Model9 from A/?》，截至 2026-12-28 为 12 赞 / 15 回复。</li><li style="margin:0 0 6px 0;">主楼只有一句：I believe this is not covered by the current competition rules? 🤔。</li><li style="margin:0 0 6px 0;">引发讨论的原因：规则没写清私有大模型边界，而榜单出现可疑账号，选手担心“规则未禁止”被当成“官方默许”。</li></ul></section><section class="art-sec"><h2>各方观点与高赞评论拆解</h2><ul style="margin:6px 0 12px 0;padding-left:20px;"><li style="margin:0 0 6px 0;">Yash456k（7赞，2026-12-26）：If it is, then the Kaggle medal inequality will grow and us poor peasants will be left behind… scraping for bronze ones lol。</li><li style="margin:0 0 6px 0;">xz（5赞，2026-12-26）：probably just a startup with more $$ than the average competitors. I doubt they have access to internal models. I have no doubt this is for pr though。</li><li style="margin:0 0 6px 0;">Tanaka Ai24（0赞，2026-12-26）：I suspect Mr Cong Lu is usign one. (14 days old account and in top 3 for all 3 comp)。</li><li style="margin:0 0 6px 0;">yuanzhezhou（3赞，2026-12-26）回复：But it did prove that advanced agent has a far more stronger RSI ability than public version。</li><li style="margin:0 0 6px 0;">maesaer（0赞，2026-12-28）：认为无需私有模型，Automated research agents should fit this competition really well；score is exact and runs locally，compute 是优势，提到 Isaiah is at Tufa Labs、Cong Lu 可能 co-developed The AI Scientist、Recursive startup。</li><li style="margin:0 0 6px 0;">PRAVAN GUPTA（0赞，2026-12-28）：Wtf Sakana Ai no way man。</li><li style="margin:0 0 6px 0;">yuanzhezhou（1赞，2026-12-28）：@macruzbar so many comments deleted, I believe everyone is concerned。</li><li style="margin:0 0 6px 0;">官方回复：抓取正文未见 Kaggle Staff/主办方明确答复，只有规则空白与删帖现象。</li></ul></section><section class="art-sec"><h2>赛场风向与避坑判断</h2><ul style="margin:6px 0 12px 0;padding-left:20px;"><li style="margin:0 0 6px 0;">规则未覆盖私有 LLM，会放大 compute、并行 agent 与团队差距；“规则未写”不等于“官方默许”。</li><li style="margin:0 0 6px 0;">榜单可信度受删帖与可疑账号影响：14 days old account 进 top 3 for all 3 comp 的猜测，说明选手对私榜/账号真实性敏感。</li><li style="margin:0 0 6px 0;">投入建议：关注主办方后续规则澄清与删帖原因，别把单一账号成绩当稳态信号；自动化 research agent 路线在 Santa 2026 被多次点名，但私有模型是否合规仍是未知数。</li></ul></section>
+      <section class="art-sec art-takeaways"><h2>可直接带走的要点</h2><ul><li>yuanzhezhou 主楼 12 赞/15 回复，核心问题是 Model9 等私有 LLM 是否被 Santa 2026 规则覆盖。</li><li>Yash456k 7赞与 xz 5赞把争议指向 medal inequality 与 startup 资金/PR 动机，而非单纯技术讨论。</li><li>正文无官方回复，只有删帖与 Cong Lu 账号猜测；规则空白期别把“未禁止”当“允许”。</li></ul></section>
       <div class="art-foot">
-        <a class="btn-link" href="https://www.kaggle.com/code/lightningv08/0-730-qwen3-8-27b-pb115-54-feature-glm-vote" target="_blank" rel="noopener noreferrer">查看原始来源 ↗</a>
+        <a class="btn-link" href="https://www.kaggle.com/competitions/santa-2026/discussion/772708" target="_blank" rel="noopener noreferrer">查看原始来源 ↗</a>
         <a class="btn-link btn-rss" href="../feed-kaggle.xml">订阅本栏 RSS</a>
       </div>
     </article>
