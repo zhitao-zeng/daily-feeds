@@ -9,6 +9,6 @@ WorkingDirectory=%h/dev/daily-feeds
 Environment=TZ=Asia/Shanghai
 Environment=FEEDS_PROXY=http://127.0.0.1:17891
 ExecStart=/bin/bash %h/dev/daily-feeds/scripts/run_daily.sh
-TimeoutStartSec=480
+TimeoutStartSec=900
 StandardOutput=append:%h/.local/state/zhitao-daily-feeds/run.log
 StandardError=append:%h/.local/state/zhitao-daily-feeds/run.log

@@ -3,18 +3,24 @@
 from __future__ import annotations
 
 import json
+import logging
 import sys
 import tempfile
+import threading
+import time
 import unittest
 import xml.etree.ElementTree as ET
 from datetime import datetime, timezone
 from pathlib import Path
+from unittest import mock
 
 sys.path.insert(0, str(Path(__file__).resolve().parent.parent))
 
+from feedgen.curator import curate_column
 from feedgen.deep_fetch import _format_discussion_thread, enrich_entry_for_distill
 from feedgen.fetchers import FetchResult, _is_noisy_kaggle_topic
-from feedgen.pipeline import run_pipeline
+from feedgen.llm import PhanthyLLMClient, _extract_json_block
+from feedgen.pipeline import _setup_logging, run_pipeline
 from feedgen.privacy import PrivacyViolationError, assert_public_safe, scan_text
 from feedgen.renderer import article_slug, article_url, render_opml, render_rss_xml, write_all_outputs
 from feedgen.rss_parser import RawEntry, format_duration, parse_feed
@@ -378,6 +384,138 @@ class TestDailyFeeds(unittest.TestCase):
             ET.parse(docs_dir / "feed.xml")
             ET.parse(docs_dir / "subscriptions.opml")
             assert_public_safe(docs_dir)
+
+    def test_json_extraction_and_repair(self) -> None:
+        # Fenced JSON with <think> block, trailing commas, and literal newline/tab inside string
+        raw = (
+            "<think>brief thought</think>\n"
+            "Here is the output:\n"
+            "```json\n"
+            '{\n'
+            '  "item": {\n'
+            '    "score": 88,\n'
+            '    "tag": "自进化机制",\n'
+            '    "title_zh": "带换行的\n标题\t测试",\n'
+            '    "sections": [{"label": "背景", "text": "第一行\n第二行",},],\n'
+            '  },\n'
+            '}\n'
+            "```\n"
+        )
+        parsed = _extract_json_block(raw)
+        self.assertEqual(parsed["item"]["score"], 88)
+        self.assertEqual(parsed["item"]["title_zh"], "带换行的\n标题\t测试")
+        self.assertEqual(parsed["item"]["sections"][0]["text"], "第一行\n第二行")
+
+        # Unfenced prose-wrapped JSON with trailing comma
+        raw2 = 'Result: {"picks": [{"candidate_index": 2, "score": 90,}],}'
+        self.assertEqual(_extract_json_block(raw2)["picks"][0]["candidate_index"], 2)
+
+        # Empty response still raises ValueError
+        with self.assertRaises(ValueError):
+            _extract_json_block("   ")
+
+    def test_parallel_curation_preserves_deterministic_order(self) -> None:
+        now = datetime(2026, 12, 31, 0, 0, tzinfo=timezone.utc)
+        entries = [
+            RawEntry(
+                source_name="arXiv",
+                title=f"Paper {i}",
+                url=f"https://arxiv.org/abs/2612.0000{i}",
+                summary=f"Summary {i}",
+                published=now,
+            )
+            for i in range(4)
+        ]
+
+        llm = PhanthyLLMClient(models=["mock-model"])
+        lock = threading.Lock()
+        active = 0
+        max_active = 0
+
+        def fake_chat_json(system_prompt: str, user_prompt: str, **kwargs):
+            nonlocal active, max_active
+            if "快速筛选" in user_prompt:
+                return (
+                    {
+                        "picks": [
+                            {"candidate_index": 0, "score": 85, "tag": "自进化机制"},
+                            {"candidate_index": 1, "score": 85, "tag": "Agent Harness"},
+                            {"candidate_index": 2, "score": 85, "tag": "裁判与验证"},
+                            {"candidate_index": 3, "score": 85, "tag": "多工具路由"},
+                        ]
+                    },
+                    "mock-screen",
+                )
+            with lock:
+                active += 1
+                max_active = max(max_active, active)
+            try:
+                # Reverse completion order so item 3 finishes first and item 0 finishes last.
+                delay_map = {"[0]": 0.12, "[1]": 0.08, "[2]": 0.04, "[3]": 0.01}
+                for marker, d in delay_map.items():
+                    if f"\n{marker} 来源:" in user_prompt:
+                        time.sleep(d)
+                        idx = int(marker[1])
+                        return (
+                            {
+                                "item": {
+                                    "score": 85,
+                                    "tag": "自进化机制",
+                                    "title_zh": f"标题 {idx}",
+                                    "tldr": f"结论 {idx}",
+                                    "sections": [{"label": "背景", "text": f"正文 {idx} 详细机制与实验数据。"}],
+                                    "takeaways": [f"要点 {idx}"],
+                                }
+                            },
+                            f"mock-distill-{idx}",
+                        )
+                raise AssertionError("Unexpected prompt")
+            finally:
+                with lock:
+                    active -= 1
+
+        with (
+            mock.patch.object(llm, "chat_json", side_effect=fake_chat_json),
+            mock.patch("feedgen.curator.enrich_entry_for_distill", side_effect=lambda _col, e: f"deep:{e.title}"),
+        ):
+            cards, model_used = curate_column(
+                "rsi",
+                entries,
+                llm,
+                issue_label="#002",
+                issue_date="2026-12-31",
+                now=now,
+                max_items=4,
+            )
+
+        self.assertEqual(len(cards), 4)
+        self.assertGreaterEqual(max_active, 2)
+        # model_used reflects the last item in screening order (index 3), not completion timing.
+        self.assertEqual(model_used, "mock-distill-3")
+        expected_ids = sorted(
+            [item_fingerprint(e.url, e.title) for e in entries],
+            reverse=True,
+        )
+        self.assertEqual([c["id"] for c in cards], expected_ids)
+
+    def test_setup_logging_no_duplicate_handler_when_stdout_is_log(self) -> None:
+        with tempfile.TemporaryDirectory() as td:
+            log_path = Path(td) / "run.log"
+            with log_path.open("a", encoding="utf-8") as fh:
+                with mock.patch.object(sys, "stdout", fh):
+                    _setup_logging(log_path)
+                    logging.getLogger("test_dup").info("single-line-check")
+                    fh.flush()
+            lines = [ln for ln in log_path.read_text(encoding="utf-8").splitlines() if "single-line-check" in ln]
+            self.assertEqual(len(lines), 1)
+            self.assertEqual(len(logging.getLogger().handlers), 1)
+
+    def test_repo_scripts_and_systemd_have_no_leaked_ids_or_keys(self) -> None:
+        repo_root = Path(__file__).resolve().parent.parent
+        for rel in ("scripts/run_daily.sh", "scripts/disable_timer.sh", "systemd/zhitao-daily-feeds.service"):
+            content = (repo_root / rel).read_text(encoding="utf-8")
+            self.assertEqual(scan_text(content, rel), [])
+        assert_public_safe(repo_root / "docs")
 
 
 if __name__ == "__main__":

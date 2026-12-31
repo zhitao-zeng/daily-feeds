@@ -862,7 +862,7 @@ def write_all_outputs(
             items_by_col[k].append(it)
         d = str(it.get("issue_date") or issue_date)
         items_by_date.setdefault(d, []).append(it)
-        if it.get("issue_label"):
+        if it.get("issue_label") and d not in label_by_date:
             label_by_date[d] = str(it["issue_label"])
 
         ap = articles_dir / f"{slug}.html"

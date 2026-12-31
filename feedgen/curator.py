@@ -10,6 +10,7 @@ from __future__ import annotations
 
 import logging
 import re
+from concurrent.futures import ThreadPoolExecutor
 from datetime import datetime, timezone
 from typing import Any
 
@@ -292,52 +293,70 @@ def curate_column(
 
     logger.info("[%s] screening picked %d items via %s: %s", column_key, len(selected), model_used, [i for i, _, _ in selected])
 
-    # Stage 2: Deep-fetch full source body and distill 1 rich article per call
+    # Stage 2: Parallel deep-fetch + LLM distillation (max_workers=4), preserving deterministic order.
     cards: list[dict[str, Any]] = []
     used_indices: set[int] = set()
     used_fps: set[str] = set()
 
-    for idx, hint_score, hint_tag in selected:
+    def _distill_one(pos_item: tuple[int, tuple[int, int, str]]) -> tuple[int, int, int, dict[str, Any] | None, str | None, Exception | None]:
+        pos, (idx, hint_score, hint_tag) = pos_item
         entry = pool[idx]
-        deep_body = enrich_entry_for_distill(column_key, entry)
-        logger.info("[%s] deep-fetched [%d] (%d chars): %s", column_key, idx, len(deep_body), entry.title[:60])
-
-        pub_s = entry.published.astimezone(TZ).strftime("%Y-%m-%d") if entry.published else "未知日期"
-        distill_prompt = (
-            f"本期：{issue_label}（{issue_date}）\n"
-            f"请基于下面抓取的真实正文，撰写 1 篇发布在独立网页的中文深度拆解稿（建议评分={hint_score}，建议标签={hint_tag}；若正文干货不足请如实把 score 降到 79 以下）。\n"
-            f"{spec['field_spec']}\n"
-            f"只输出合法 JSON：{{\"item\": {{ ... }}}}\n\n"
-            f"[{idx}] 来源: {entry.source_name} | 日期: {pub_s} | 作者: {entry.author or '未知'}\n"
-            f"标题: {entry.title}\n"
-            f"链接: {entry.url}\n\n"
-            f"{deep_body}"
-        )
         try:
-            distilled, d_model = llm.chat_json(spec["system"], distill_prompt, max_tokens=4096, temperature=0.25)
-            model_used = d_model
-            raw_obj = distilled.get("item") if isinstance(distilled, dict) and isinstance(distilled.get("item"), dict) else None
+            deep_body = enrich_entry_for_distill(column_key, entry)
+            body_len = len(deep_body)
+            pub_s = entry.published.astimezone(TZ).strftime("%Y-%m-%d") if entry.published else "未知日期"
+            distill_prompt = (
+                f"本期：{issue_label}（{issue_date}）\n"
+                f"请基于下面抓取的真实正文，撰写 1 篇发布在独立网页的中文深度拆解稿（建议评分={hint_score}，建议标签={hint_tag}；若正文干货不足请如实把 score 降到 79 以下）。\n"
+                f"{spec['field_spec']}\n"
+                f"只输出合法 JSON：{{\"item\": {{ ... }}}}\n\n"
+                f"[{idx}] 来源: {entry.source_name} | 日期: {pub_s} | 作者: {entry.author or '未知'}\n"
+                f"标题: {entry.title}\n"
+                f"链接: {entry.url}\n\n"
+                f"{deep_body}"
+            )
+            distilled, d_model = llm.chat_json(spec["system"], distill_prompt, max_tokens=8192, temperature=0.25)
+            raw_obj = (
+                distilled.get("item")
+                if isinstance(distilled, dict) and isinstance(distilled.get("item"), dict)
+                else None
+            )
             if raw_obj is None and isinstance(distilled, dict) and distilled.get("items"):
                 raw_obj = distilled["items"][0]
-            if raw_obj is None:
-                continue
-            raw_obj["candidate_index"] = idx
-            cards.extend(
-                _parse_cards(
-                    [raw_obj],
-                    pool,
-                    column_key,
-                    spec,
-                    issue_label=issue_label,
-                    issue_date=issue_date,
-                    now=now,
-                    min_score=min_score,
-                    used_indices=used_indices,
-                    used_fps=used_fps,
-                )
-            )
+            return pos, idx, body_len, raw_obj, d_model, None
         except Exception as exc:
-            logger.warning("[%s] distill item [%d] failed: %s", column_key, idx, exc)
+            return pos, idx, 0, None, None, exc
 
-    cards.sort(key=lambda c: (c["score"], c["published_at"]), reverse=True)
+    with ThreadPoolExecutor(max_workers=4) as executor:
+        results = list(executor.map(_distill_one, enumerate(selected)))
+
+    # Process results strictly in original screening order for deterministic dedup & model tracking.
+    results.sort(key=lambda r: r[0])
+    for _pos, idx, body_len, raw_obj, d_model, err in results:
+        entry = pool[idx]
+        if err is not None:
+            logger.warning("[%s] distill item [%d] failed: %s", column_key, idx, err)
+            continue
+        logger.info("[%s] deep-fetched [%d] (%d chars): %s", column_key, idx, body_len, entry.title[:60])
+        if d_model:
+            model_used = d_model
+        if raw_obj is None:
+            continue
+        raw_obj["candidate_index"] = idx
+        cards.extend(
+            _parse_cards(
+                [raw_obj],
+                pool,
+                column_key,
+                spec,
+                issue_label=issue_label,
+                issue_date=issue_date,
+                now=now,
+                min_score=min_score,
+                used_indices=used_indices,
+                used_fps=used_fps,
+            )
+        )
+
+    cards.sort(key=lambda c: (c["score"], c["published_at"], c["id"]), reverse=True)
     return cards[:max_items], model_used

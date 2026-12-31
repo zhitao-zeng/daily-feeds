@@ -26,7 +26,7 @@ LLM_MODELS = [
     m.strip()
     for m in os.environ.get(
         "FEEDS_LLM_MODELS",
-        "phanthy.com/deepseek-v4,phai-a1,deepseek-v4.1-flash-1214,glm-5.3-flash",
+        "phai-a1,phanthy.com/deepseek-v4",
     ).split(",")
     if m.strip()
 ]

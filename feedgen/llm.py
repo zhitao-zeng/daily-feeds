@@ -5,6 +5,7 @@ from __future__ import annotations
 import json
 import logging
 import re
+import threading
 import time
 import urllib.error
 import urllib.request
@@ -15,24 +16,83 @@ from .config import LLM_API_KEY_PATH, LLM_BASE_URL, LLM_MODELS, LLM_TIMEOUT_SEC
 
 logger = logging.getLogger(__name__)
 
+_NO_THINKING_MODELS = frozenset({"phanthy.com/deepseek-v4", "phai-a1"})
+
+
+def _repair_json_text(text: str) -> str:
+    """Lightweight safe JSON cleanup: escape literal control chars inside strings and drop trailing commas."""
+    out: list[str] = []
+    in_str = False
+    escaped = False
+    n = len(text)
+    i = 0
+    while i < n:
+        ch = text[i]
+        if in_str:
+            if escaped:
+                out.append(ch)
+                escaped = False
+            elif ch == "\\":
+                out.append(ch)
+                escaped = True
+            elif ch == '"':
+                out.append(ch)
+                in_str = False
+            elif ch == "\n":
+                out.append("\\n")
+            elif ch == "\r":
+                out.append("\\r")
+            elif ch == "\t":
+                out.append("\\t")
+            else:
+                out.append(ch)
+            i += 1
+            continue
+
+        if ch == '"':
+            in_str = True
+            out.append(ch)
+            i += 1
+            continue
+        if ch == ",":
+            # Look ahead past whitespace; skip trailing comma before } or ]
+            j = i + 1
+            while j < n and text[j] in " \t\r\n":
+                j += 1
+            if j < n and text[j] in "}]":
+                i += 1
+                continue
+        out.append(ch)
+        i += 1
+    return "".join(out)
+
+
+def _try_parse_json(candidate: str) -> Any:
+    """Attempt strict json.loads first, then lightweight repaired json.loads."""
+    try:
+        return json.loads(candidate)
+    except json.JSONDecodeError:
+        repaired = _repair_json_text(candidate)
+        return json.loads(repaired)
+
 
 def _extract_json_block(text: str) -> Any:
-    """Extract JSON object or array from model output, tolerating fences/prose."""
+    """Extract JSON object or array from model output, tolerating fences/prose/minor formatting issues."""
     cleaned = (text or "").strip()
     if not cleaned:
         raise ValueError("Empty LLM response")
     # Strip <think>...</think> if present
     cleaned = re.sub(r"<think>.*?</think>", "", cleaned, flags=re.DOTALL).strip()
-    # Direct parse first
+    # Direct parse (with safe repair fallback)
     try:
-        return json.loads(cleaned)
+        return _try_parse_json(cleaned)
     except json.JSONDecodeError:
         pass
     # Fenced code block
-    fence = re.search(r"```(?:json)?\s*([\s\S]*?)```", cleaned)
+    fence = re.search(r"```(?:json)?\s*([\s\S]*?)```", cleaned, flags=re.IGNORECASE)
     if fence:
         try:
-            return json.loads(fence.group(1).strip())
+            return _try_parse_json(fence.group(1).strip())
         except json.JSONDecodeError:
             pass
     # First balanced object or array
@@ -46,12 +106,12 @@ def _extract_json_block(text: str) -> Any:
     closer = "}" if opener == "{" else "]"
     end = cleaned.rfind(closer)
     if end > start:
-        return json.loads(cleaned[start : end + 1])
+        return _try_parse_json(cleaned[start : end + 1])
     raise ValueError(f"Unclosed JSON in response: {cleaned[:200]}")
 
 
 class PhanthyLLMClient:
-    """Calls local Phanthy OpenAI-compatible API bypassing HTTP proxies."""
+    """Thread-safe client for local Phanthy OpenAI-compatible API bypassing HTTP proxies."""
 
     def __init__(
         self,
@@ -64,20 +124,21 @@ class PhanthyLLMClient:
         self.api_key_path = api_key_path
         self.models = list(models) if models else list(LLM_MODELS)
         self.timeout = timeout
-        self._opener = urllib.request.build_opener(urllib.request.ProxyHandler({}))
+        self._key_lock = threading.Lock()
         self._api_key: str | None = None
 
     def _load_key(self) -> str:
-        if self._api_key is None:
-            self._api_key = self.api_key_path.read_text(encoding="utf-8").strip()
-        return self._api_key
+        with self._key_lock:
+            if self._api_key is None:
+                self._api_key = self.api_key_path.read_text(encoding="utf-8").strip()
+            return self._api_key
 
     def chat_json(
         self,
         system_prompt: str,
         user_prompt: str,
         *,
-        max_tokens: int = 3500,
+        max_tokens: int = 8192,
         temperature: float = 0.2,
     ) -> tuple[Any, str]:
         """Return (parsed_json, model_used), falling back across configured models."""
@@ -93,9 +154,14 @@ class PhanthyLLMClient:
                 "max_tokens": max_tokens,
                 "temperature": temperature,
             }
-            if model in ("phanthy.com/deepseek-v4", "phai-a1"):
-                payload["reasoning_effort"] = "low"
+            if model in _NO_THINKING_MODELS:
+                # Verified live: reasoning_effort is ignored by this gateway, while
+                # thinking={"type":"disabled"} + response_format={"type":"json_object"}
+                # cuts latency from 30-55s to ~2-6s with zero reasoning exhaustion.
+                payload["thinking"] = {"type": "disabled"}
+                payload["response_format"] = {"type": "json_object"}
             data = json.dumps(payload).encode("utf-8")
+            opener = urllib.request.build_opener(urllib.request.ProxyHandler({}))
             for attempt in range(2):
                 t0 = time.monotonic()
                 req = urllib.request.Request(
@@ -108,7 +174,7 @@ class PhanthyLLMClient:
                     method="POST",
                 )
                 try:
-                    with self._opener.open(req, timeout=self.timeout) as resp:
+                    with opener.open(req, timeout=self.timeout) as resp:
                         body = json.loads(resp.read().decode("utf-8"))
                     if "error" in body:
                         err_msg = body["error"].get("message", str(body["error"]))
@@ -128,6 +194,12 @@ class PhanthyLLMClient:
                     err_body = exc.read().decode("utf-8", errors="ignore")[:240]
                     logger.warning("LLM %s HTTP %d in %.1fs: %s", model, exc.code, time.monotonic() - t0, err_body)
                     errors.append(f"{model} HTTP {exc.code}: {err_body}")
+                    # If gateway rejects optional thinking/response_format fields with 400, retry once cleanly.
+                    if exc.code == 400 and attempt == 0 and ("thinking" in payload or "response_format" in payload):
+                        payload.pop("thinking", None)
+                        payload.pop("response_format", None)
+                        data = json.dumps(payload).encode("utf-8")
+                        continue
                     if exc.code in (400, 401, 402, 403, 404, 429, 504):
                         break  # Move to fallback model
                     if attempt == 0:

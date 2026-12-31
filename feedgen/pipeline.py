@@ -5,6 +5,7 @@ from __future__ import annotations
 import argparse
 import json
 import logging
+import os
 import shutil
 import sys
 import tempfile
@@ -24,13 +25,26 @@ from .state import FeedState
 logger = logging.getLogger("daily_feeds")
 
 
+def _stream_targets_same_file(stream: Any, path: Path) -> bool:
+    """Return True when stream (e.g. systemd stdout redirect) already writes to path."""
+    try:
+        if not path.exists():
+            return False
+        s_stat = os.fstat(stream.fileno())
+        p_stat = os.stat(path)
+        return (s_stat.st_dev, s_stat.st_ino) == (p_stat.st_dev, p_stat.st_ino)
+    except Exception:
+        return False
+
+
 def _setup_logging(log_path: Path = LOG_PATH) -> None:
     log_path.parent.mkdir(parents=True, exist_ok=True)
     handlers: list[logging.Handler] = [logging.StreamHandler(sys.stdout)]
-    try:
-        handlers.append(logging.FileHandler(log_path, encoding="utf-8"))
-    except OSError:
-        pass
+    if not _stream_targets_same_file(sys.stdout, log_path) and not _stream_targets_same_file(sys.stderr, log_path):
+        try:
+            handlers.append(logging.FileHandler(log_path, encoding="utf-8"))
+        except OSError:
+            pass
     logging.basicConfig(
         level=logging.INFO,
         format="%(asctime)s [%(levelname)s] %(message)s",
