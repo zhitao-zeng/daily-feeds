@@ -31,23 +31,55 @@ KAGGLE_DISCUSSION_NOISE_RE = (
     r"need\s+(?:a\s+)?teammate|want\s+to\s+merge|open\s+to\s+merge)"
 )
 
-# Column 2: High-signal RSI / Agent Harness / Self-Improvement / Verifier RSS feeds.
+# Column 2: First-hand official RSI / Agent Harness / Self-Improvement / Verifier sources.
+# Every feed below was live-verified HTTP 200 valid RSS/Atom XML via proxy (zero secondary mirrors).
+# Skipped (404 when probed): metr.org/rss.xml (use /feed.xml), sakana.ai/blog/rss.xml (use /feed.xml),
+# anthropic.com/rss.xml, anthropic.com/news/rss.xml, primeintellect.ai/{rss,blog/rss,feed}.xml.
 RSI_RSS_FEEDS = [
-    ("RSS-ZH Top Picks", "https://aprilvkuo.github.io/rss-zh/feeds/top-picks.xml"),
-    ("Anthropic Engineering", "https://aprilvkuo.github.io/rss-zh/feeds/anthropic-engineering.xml"),
-    ("METR Blog", "https://aprilvkuo.github.io/rss-zh/feeds/metr-blog.xml"),
-    ("Sakana AI Blog", "https://aprilvkuo.github.io/rss-zh/feeds/sakana-ai-blog.xml"),
-    ("SWE-agent Releases", "https://aprilvkuo.github.io/rss-zh/feeds/swe-agent-releases.xml"),
-    ("mini-swe-agent Releases", "https://aprilvkuo.github.io/rss-zh/feeds/mini-swe-agent-releases.xml"),
-    ("verl Releases", "https://aprilvkuo.github.io/rss-zh/feeds/verl-releases.xml"),
-    ("OpenRLHF Releases", "https://aprilvkuo.github.io/rss-zh/feeds/openrlhf-releases.xml"),
-    ("DSPy Releases", "https://aprilvkuo.github.io/rss-zh/feeds/dspy-releases.xml"),
-    ("Egguo Papers", "https://daily.egguo.com/feed-papers.xml"),
+    # Official GitHub release Atom feeds for RSI / coding-agent / RLVR harnesses
+    ("SWE-agent Releases", "https://github.com/SWE-agent/SWE-agent/releases.atom"),
+    ("mini-swe-agent Releases", "https://github.com/SWE-agent/mini-swe-agent/releases.atom"),
+    ("verl Releases", "https://github.com/verl-project/verl/releases.atom"),
+    ("OpenRLHF Releases", "https://github.com/OpenRLHF/OpenRLHF/releases.atom"),
+    ("DSPy Releases", "https://github.com/stanfordnlp/dspy/releases.atom"),
+    ("OpenHands Releases", "https://github.com/OpenHands/OpenHands/releases.atom"),
+    # Official lab & research blogs
+    ("METR Blog", "https://metr.org/feed.xml"),
+    ("Sakana AI Blog", "https://sakana.ai/feed.xml"),
+    ("Google DeepMind Blog", "https://deepmind.google/blog/rss.xml"),
+    ("OpenAI News", "https://openai.com/news/rss.xml"),
+    ("BAIR Blog", "https://bair.berkeley.edu/blog/feed.xml"),
+    ("Hugging Face Blog", "https://huggingface.co/blog/feed.xml"),
+    # First-hand researcher & practitioner engineering blogs
+    ("Interconnects", "https://www.interconnects.ai/feed"),
+    ("Lil'Log", "https://lilianweng.github.io/index.xml"),
+    ("Simon Willison", "https://simonwillison.net/atom/everything/"),
+    ("Hamel Husain", "https://hamel.dev/index.xml"),
+    ("Eugene Yan", "https://eugeneyan.com/rss/"),
+    ("Sebastian Raschka", "https://magazine.sebastianraschka.com/feed"),
+    ("Latent Space", "https://www.latent.space/feed"),
+    ("Chip Huyen", "https://huyenchip.com/feed.xml"),
 ]
 
-ARXIV_RSI_FEED = ("arXiv cs.AI+cs.LG+cs.SE", "https://rss.arxiv.org/rss/cs.AI+cs.LG+cs.SE")
+# General lab/author feeds that need light RSI / agent / eval keyword pre-filtering.
+RSI_PREFILTER_SOURCES = {
+    "Google DeepMind Blog",
+    "OpenAI News",
+    "Hugging Face Blog",
+    "Simon Willison",
+}
 
-# Tight keyword filter for arXiv RSS (must match at least 1 strong phrase or 2 general keywords).
+RSI_BLOG_PREFILTER_RE = (
+    r"(self-improv|self-evolv|recursive|harness|scaffold|agent|swe-bench|coding agent|"
+    r"verif|reward|rlvr|grpo|post-train|eval|benchmark|tool[- ]use|tool[- ]rout|"
+    r"reasoning|test-time|multi-agent|memory|autonomous|research agent|dspy|verl|"
+    r"openrlhf|sandbox|monitor|control|red-team|alignment|reflection|refinement)"
+)
+
+ARXIV_RSI_FEED = ("arXiv cs.AI+cs.LG+cs.SE+cs.CL", "https://rss.arxiv.org/rss/cs.AI+cs.LG+cs.SE+cs.CL")
+HF_DAILY_PAPERS_URL = "https://huggingface.co/api/daily_papers"
+
+# Tight keyword filter for arXiv RSS & HF Daily Papers (must match 1 priority phrase or 2 strong keywords).
 ARXIV_STRONG_KEYWORDS = [
     "self-improvement",
     "self-improving",
@@ -81,7 +113,12 @@ ARXIV_STRONG_KEYWORDS = [
     "self-correction",
     "self-refinement",
     "memory-augmented agent",
+    "interactive agent",
+    "reasoning agent",
     "harness",
+    "rubric",
+    "llm-as-a-judge",
+    "reward model",
 ]
 
 ARXIV_EXCLUDE_KEYWORDS = [

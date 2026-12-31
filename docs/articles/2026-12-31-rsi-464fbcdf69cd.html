@@ -7,31 +7,43 @@
   <meta name="description" content="CAUSA 用 weakest-link 门控把假设诊断聚合成是否估计的决策，628 个标注数据集上决定准确率达 94.3%、假进行率仅 1.0%。路由与门控分别解决选设计与拒绝两类独立失败模式，总准确率从 52.5% 升至 90.5%。"/>
   <style>
     :root {
-      --bg: #f6f7f9;
+      --bg: #faf9f6;
       --card: #ffffff;
-      --text: #111827;
-      --muted: #6b7280;
-      --border: #e5e7eb;
-      --pill-bg: #eef2f7;
-      --primary: #111827;
-      --primary-text: #ffffff;
-      --code-bg: #f3f4f6;
-      --callout-bg: #f1f5f9;
-      --shadow: 0 1px 3px rgba(15, 23, 42, 0.05);
+      --text: #1c1917;
+      --muted: #57534e;
+      --border: #e7e5e4;
+      --pill-bg: #f1f0ec;
+      --primary: #1c1917;
+      --primary-text: #faf9f6;
+      --code-bg: #f5f4f0;
+      --callout-bg: #f5f4f0;
+      --shadow: 0 1px 2px rgba(28, 25, 23, 0.04);
+      --score-high-bg: rgba(16, 185, 129, 0.12);
+      --score-high-fg: #0f766e;
+      --score-high-bd: rgba(16, 185, 129, 0.30);
+      --score-mid-bg: rgba(217, 119, 6, 0.11);
+      --score-mid-fg: #b45309;
+      --score-mid-bd: rgba(217, 119, 6, 0.30);
     }
     @media (prefers-color-scheme: dark) {
       :root {
-        --bg: #0b0e14;
-        --card: #131823;
-        --text: #e5e7eb;
-        --muted: #9ca3af;
-        --border: #252c3b;
-        --pill-bg: #1f2735;
-        --primary: #e5e7eb;
-        --primary-text: #0b0e14;
-        --code-bg: #0f141d;
-        --callout-bg: #1a2232;
-        --shadow: 0 1px 4px rgba(0, 0, 0, 0.35);
+        --bg: #0f1115;
+        --card: #161a22;
+        --text: #e7e5e4;
+        --muted: #a8a29e;
+        --border: #272d38;
+        --pill-bg: #202530;
+        --primary: #e7e5e4;
+        --primary-text: #0f1115;
+        --code-bg: #12151c;
+        --callout-bg: #1b2029;
+        --shadow: 0 1px 3px rgba(0, 0, 0, 0.30);
+        --score-high-bg: rgba(16, 185, 129, 0.16);
+        --score-high-fg: #6ee7b7;
+        --score-high-bd: rgba(110, 231, 183, 0.28);
+        --score-mid-bg: rgba(245, 158, 11, 0.15);
+        --score-mid-fg: #fcd34d;
+        --score-mid-bd: rgba(252, 211, 77, 0.28);
       }
     }
     * { box-sizing: border-box; }
@@ -40,26 +52,28 @@
       font-family: -apple-system, BlinkMacSystemFont, "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", "Noto Sans CJK SC", sans-serif;
       background: var(--bg);
       color: var(--text);
-      line-height: 1.75;
+      line-height: 1.8;
       -webkit-font-smoothing: antialiased;
     }
     a { color: inherit; }
     .badge {
       display: inline-block;
-      padding: 2px 9px;
+      padding: 2px 8px;
       border-radius: 5px;
       font-size: 12px;
       font-weight: 600;
       line-height: 1.45;
     }
-    .badge-col { color: #ffffff; }
-    .badge-tag { border: 1px solid currentColor; background: transparent; }
-    .badge-score { background: var(--pill-bg); color: var(--text); }
+    .badge-col { background: var(--pill-bg); color: var(--text); border: 1px solid var(--border); }
+    .badge-tag { border: 1px solid var(--border); color: var(--muted); background: transparent; font-weight: 500; }
+    .badge-score { background: var(--pill-bg); color: var(--text); border: 1px solid var(--border); }
+    .badge-score.score-high { background: var(--score-high-bg); color: var(--score-high-fg); border-color: var(--score-high-bd); }
+    .badge-score.score-mid { background: var(--score-mid-bg); color: var(--score-mid-fg); border-color: var(--score-mid-bd); }
     .meta-issue { font-size: 12.5px; color: var(--muted); }
     .art-wrap {
-      max-width: 740px;
+      max-width: 700px;
       margin: 0 auto;
-      padding: 28px 20px 64px;
+      padding: 28px 20px 72px;
     }
     .top-nav {
       display: flex;
@@ -68,39 +82,40 @@
       justify-content: space-between;
       gap: 10px;
       margin-bottom: 24px;
-      font-size: 13.5px;
+      font-size: 13px;
       color: var(--muted);
     }
     .top-nav a {
       text-decoration: none;
-      font-weight: 600;
+      font-weight: 500;
     }
     .top-nav a:hover { color: var(--text); text-decoration: underline; }
     .article-card {
       background: var(--card);
       border: 1px solid var(--border);
-      border-top: 4px solid #7c3aed;
-      border-radius: 14px;
-      padding: clamp(22px, 4vw, 38px);
+      border-radius: 12px;
+      padding: clamp(22px, 4vw, 40px);
       box-shadow: var(--shadow);
     }
     .meta-row {
       display: flex;
       flex-wrap: wrap;
       align-items: center;
-      gap: 8px;
-      margin-bottom: 14px;
+      gap: 7px;
+      margin-bottom: 16px;
     }
     h1 {
       margin: 0 0 10px 0;
-      font-size: clamp(22px, 3.6vw, 29px);
-      line-height: 1.32;
+      font-size: clamp(22px, 3.6vw, 28px);
+      line-height: 1.36;
       letter-spacing: -0.015em;
+      font-weight: 700;
     }
     .orig-title {
       margin: 0 0 10px 0;
       font-size: 13px;
       color: var(--muted);
+      line-height: 1.5;
     }
     .byline {
       margin: 0 0 22px 0;
@@ -108,48 +123,144 @@
       color: var(--muted);
       padding-bottom: 16px;
       border-bottom: 1px solid var(--border);
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 8px;
+    }
+    .cred-pill {
+      display: inline-block;
+      padding: 1px 8px;
+      border-radius: 4px;
+      background: var(--pill-bg);
+      color: var(--text);
+      font-size: 12px;
+      font-weight: 500;
     }
     .tldr {
       background: var(--callout-bg);
-      border-left: 4px solid #7c3aed;
+      border-left: 3px solid var(--muted);
       border-radius: 0 8px 8px 0;
       padding: 14px 16px;
-      margin: 0 0 24px 0;
+      margin: 0 0 26px 0;
       font-size: 15px;
+      line-height: 1.72;
     }
     .tldr strong {
       display: block;
-      font-size: 12.5px;
-      color: #7c3aed;
+      font-size: 12px;
+      color: var(--muted);
       margin-bottom: 4px;
-      letter-spacing: 0.02em;
+      letter-spacing: 0.04em;
     }
     .tldr p { margin: 0; }
-    .art-sec { margin: 22px 0; }
+    .art-sec { margin: 26px 0; }
     .art-sec h2 {
-      margin: 0 0 10px 0;
-      font-size: 17px;
-      color: #7c3aed;
-      line-height: 1.35;
+      margin: 0 0 12px 0;
+      font-size: 16.5px;
+      font-weight: 700;
+      color: var(--text);
+      line-height: 1.4;
+      padding-bottom: 6px;
+      border-bottom: 1px solid var(--border);
     }
     .art-sec p {
-      margin: 0 0 12px 0;
+      margin: 0 0 13px 0;
       font-size: 15.5px;
+      line-height: 1.8;
     }
     .art-sec ul {
-      margin: 6px 0 12px 0;
+      margin: 6px 0 14px 0;
       padding-left: 22px;
       font-size: 15.5px;
+      line-height: 1.78;
     }
-    .art-sec li { margin-bottom: 7px; }
+    .art-sec li { margin-bottom: 8px; }
+    .paper-fig {
+      margin: 14px 0 20px 0;
+      padding: 12px;
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      background: var(--callout-bg);
+    }
+    .paper-fig img {
+      max-width: 100%;
+      height: auto;
+      display: block;
+      margin: 0 auto;
+      border-radius: 6px;
+    }
+    .paper-fig figcaption {
+      margin: 10px 4px 0 4px;
+      font-size: 13px;
+      line-height: 1.6;
+      color: var(--text);
+    }
+    .orig-fig-cap {
+      display: block;
+      margin-top: 4px;
+      font-size: 12px;
+      color: var(--muted);
+      line-height: 1.5;
+    }
+    .flow-card {
+      margin: 14px 0 18px 0;
+      padding: 16px;
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      background: var(--callout-bg);
+    }
+    .flow-title {
+      font-size: 13px;
+      font-weight: 700;
+      color: var(--text);
+      margin-bottom: 12px;
+      letter-spacing: 0.01em;
+    }
+    .flow-steps {
+      display: flex;
+      flex-direction: column;
+      align-items: stretch;
+    }
+    .flow-step {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 11px 14px;
+    }
+    .flow-stage {
+      font-size: 11.5px;
+      color: var(--muted);
+      margin-bottom: 2px;
+    }
+    .flow-label {
+      font-size: 14.5px;
+      font-weight: 700;
+      line-height: 1.4;
+      color: var(--text);
+    }
+    .flow-detail {
+      font-size: 13.5px;
+      color: var(--muted);
+      line-height: 1.55;
+      margin-top: 2px;
+    }
+    .flow-conn {
+      display: flex;
+      justify-content: center;
+      padding: 4px 0;
+      color: var(--muted);
+      opacity: 0.75;
+    }
     .art-takeaways {
       background: var(--callout-bg);
       border: 1px solid var(--border);
       border-radius: 10px;
-      padding: 14px 18px 6px;
+      padding: 16px 20px 8px;
     }
+    .art-takeaways h2 { border-bottom-color: var(--border); }
     .art-foot {
-      margin-top: 28px;
+      margin-top: 30px;
       padding-top: 18px;
       border-top: 1px solid var(--border);
       display: flex;
@@ -157,7 +268,7 @@
       align-items: center;
       justify-content: space-between;
       gap: 12px;
-      font-size: 13.5px;
+      font-size: 13px;
     }
     .btn-link {
       display: inline-flex;
@@ -173,9 +284,9 @@
     }
     .btn-link:hover { border-color: var(--muted); }
     .btn-rss {
-      background: #7c3aed;
-      color: #ffffff;
-      border-color: #7c3aed;
+      background: var(--primary);
+      color: var(--primary-text);
+      border-color: var(--primary);
     }
   </style>
 </head>
@@ -187,16 +298,18 @@
     </nav>
     <article class="article-card">
       <div class="meta-row">
-        <span class="badge badge-col" style="background:#7c3aed">RSI 实战专栏</span>
-        <span class="badge badge-tag" style="border-color:#7c3aed;color:#7c3aed">多工具路由</span>
-        <span class="badge badge-score">82/100</span>
+        <span class="badge badge-score score-mid">82 分</span>
+        <span class="badge badge-col">RSI 实战专栏</span>
+        <span class="badge badge-tag">多工具路由</span>
         <span class="meta-issue">#002</span>
       </div>
       <h1>CAUSA：因果分析的可信度门控与拒绝决策</h1>
       <p class="orig-title">原标题：[80分 · arXiv] 从提示到影响：带可信度门控估计的多智能体因果分析系统</p>
-      <p class="byline">RSS-ZH Top Picks · 2026-12-30 13:00 CST</p>
+      <div class="byline"><span>RSS-ZH Top Picks · 2026-12-30 13:00 CST</span></div>
       <div class="tldr"><strong>核心结论</strong><p>CAUSA 用 weakest-link 门控把假设诊断聚合成是否估计的决策，628 个标注数据集上决定准确率达 94.3%、假进行率仅 1.0%。路由与门控分别解决选设计与拒绝两类独立失败模式，总准确率从 52.5% 升至 90.5%。</p></div>
-      <section class="art-sec"><h2>核心问题与反直觉发现</h2><p style="margin:0 0 12px 0;">因果推断自动化的难点不在估计器，而在识别假设（parallel trends、overlap）不被数据支持时是否该输出数字。CAUSA 团队（Amazon 的 Xuan Chen 等，arXiv 2612.45560）把「何时拒绝」作为一等公民：正确估计依赖识别假设，而反事实从未被观测，LLM 即使自信给出 plausible reasoning 也会误导无因果训练的用户。</p></section><section class="art-sec"><h2>具体机制与关键步骤</h2><p style="margin:0 0 12px 0;">架构职责分离：LLM 负责理解问题与组织报告，所有统计决策由确定性代码执行，独立 reviewer 智能体复核分析。可信度门控将连续假设诊断聚合为门控分数，并叠加 weakest-link 保底——任一关键假设诊断过低即拒绝估计，而非平均掉，这是对因果识别脆弱性的正确建模。</p></section><section class="art-sec"><h2>实验数据与基线对比</h2><p style="margin:0 0 12px 0;">在 628 个标注合成数据集上，门控决定准确率 94.3%（592/628），假进行率 1.0%（3/288），假拒绝率 9.7%（33/340），选择性风险 1.1%。消融显示路由与门控各自解决不同失败模式，总准确率 52.5% → 90.5%。对比 oci-agent，CAUSA 覆盖更多设计且进行/拒绝决策 97.2% vs 76.6%，估计误差相当；95 个压力测试全通过；9 个经典已发表估计（Card–Krueger、Prop. 99 等）全部落在置信区间内。</p></section><section class="art-sec"><h2>改了哪一环与工程局限性</h2><p style="margin:0 0 12px 0;">改动指向路由与裁判验证：router 选设计、gate 管拒绝，两者是独立错误源。超参扰动决策变化至多 6%，三个 LLM 后端决策完全一致。局限：门控依赖假设诊断工具校准与标注质量，真实脏数据下的误估率与过度保守导致拒绝率过高的取舍未被充分量化；核心创新是「确定性代码托管统计决策」的设计纪律而非新算法。</p></section>
+      <section class="art-sec"><h2>核心问题与反直觉发现</h2><p style="margin:0 0 12px 0;line-height:1.76;">因果推断自动化的难点不在估计器，而在识别假设（parallel trends、overlap）不被数据支持时是否该输出数字。</p>
+<p style="margin:0 0 12px 0;line-height:1.76;">CAUSA 团队（Amazon 的 Xuan Chen 等，arXiv 2612.45560）把「何时拒绝」作为一等公民：正确估计依赖识别假设，而反事实从未被观测，LLM 即使自信给出 plausible reasoning 也会误导无因果训练的用户。</p></section><section class="art-sec"><h2>具体机制与关键步骤</h2><p style="margin:0 0 12px 0;line-height:1.76;">架构职责分离：LLM 负责理解问题与组织报告，所有统计决策由确定性代码执行，独立 reviewer 智能体复核分析。可信度门控将连续假设诊断聚合为门控分数，并叠加 weakest-link 保底——任一关键假设诊断过低即拒绝估计，而非平均掉，这是对因果识别脆弱性的正确建模。</p></section><section class="art-sec"><h2>实验数据与基线对比</h2><p style="margin:0 0 12px 0;line-height:1.76;">在 628 个标注合成数据集上，门控决定准确率 94.3%（592/628），假进行率 1.0%（3/288），假拒绝率 9.7%（33/340），选择性风险 1.1%。消融显示路由与门控各自解决不同失败模式，总准确率 52.5% → 90.5%。</p>
+<p style="margin:0 0 12px 0;line-height:1.76;">对比 oci-agent，CAUSA 覆盖更多设计且进行/拒绝决策 97.2% vs 76.6%，估计误差相当；95 个压力测试全通过；9 个经典已发表估计（Card–Krueger、Prop. 99 等）全部落在置信区间内。</p></section><section class="art-sec"><h2>改了哪一环与工程局限性</h2><p style="margin:0 0 12px 0;line-height:1.76;">改动指向路由与裁判验证：router 选设计、gate 管拒绝，两者是独立错误源。超参扰动决策变化至多 6%，三个 LLM 后端决策完全一致。局限：门控依赖假设诊断工具校准与标注质量，真实脏数据下的误估率与过度保守导致拒绝率过高的取舍未被充分量化；核心创新是「确定性代码托管统计决策」的设计纪律而非新算法。</p></section>
       <section class="art-sec art-takeaways"><h2>可直接带走的要点</h2><ul><li>把「何时拒绝」做成可量化门控：weakest-link 保底让任一关键假设诊断过低即拒绝，避免错误估计被平均掉。</li><li>路由与门控解决两类独立失败模式，消融使总准确率从 52.5% 提升至 90.5%，证明「选设计」与「拒绝」需分别优化。</li><li>确定性代码托管所有统计决策、LLM 只负责理解与报告，三个后端决策一致且超参扰动影响 ≤6%，工程闭环扎实。</li></ul></section>
       <div class="art-foot">
         <a class="btn-link" href="https://arxiv.org/abs/2612.45560" target="_blank" rel="noopener noreferrer">查看原始来源 ↗</a>

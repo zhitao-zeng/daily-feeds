@@ -7,31 +7,43 @@
   <meta name="description" content="社区质疑 Kaggle×Google DeepMind AGI 黑客松用 AI 评审、获奖作品疑似注入或幻觉，官方 PM 只确认延长评审；HN 帖 474 赞 298 评，原帖改名引发二次争议。"/>
   <style>
     :root {
-      --bg: #f6f7f9;
+      --bg: #faf9f6;
       --card: #ffffff;
-      --text: #111827;
-      --muted: #6b7280;
-      --border: #e5e7eb;
-      --pill-bg: #eef2f7;
-      --primary: #111827;
-      --primary-text: #ffffff;
-      --code-bg: #f3f4f6;
-      --callout-bg: #f1f5f9;
-      --shadow: 0 1px 3px rgba(15, 23, 42, 0.05);
+      --text: #1c1917;
+      --muted: #57534e;
+      --border: #e7e5e4;
+      --pill-bg: #f1f0ec;
+      --primary: #1c1917;
+      --primary-text: #faf9f6;
+      --code-bg: #f5f4f0;
+      --callout-bg: #f5f4f0;
+      --shadow: 0 1px 2px rgba(28, 25, 23, 0.04);
+      --score-high-bg: rgba(16, 185, 129, 0.12);
+      --score-high-fg: #0f766e;
+      --score-high-bd: rgba(16, 185, 129, 0.30);
+      --score-mid-bg: rgba(217, 119, 6, 0.11);
+      --score-mid-fg: #b45309;
+      --score-mid-bd: rgba(217, 119, 6, 0.30);
     }
     @media (prefers-color-scheme: dark) {
       :root {
-        --bg: #0b0e14;
-        --card: #131823;
-        --text: #e5e7eb;
-        --muted: #9ca3af;
-        --border: #252c3b;
-        --pill-bg: #1f2735;
-        --primary: #e5e7eb;
-        --primary-text: #0b0e14;
-        --code-bg: #0f141d;
-        --callout-bg: #1a2232;
-        --shadow: 0 1px 4px rgba(0, 0, 0, 0.35);
+        --bg: #0f1115;
+        --card: #161a22;
+        --text: #e7e5e4;
+        --muted: #a8a29e;
+        --border: #272d38;
+        --pill-bg: #202530;
+        --primary: #e7e5e4;
+        --primary-text: #0f1115;
+        --code-bg: #12151c;
+        --callout-bg: #1b2029;
+        --shadow: 0 1px 3px rgba(0, 0, 0, 0.30);
+        --score-high-bg: rgba(16, 185, 129, 0.16);
+        --score-high-fg: #6ee7b7;
+        --score-high-bd: rgba(110, 231, 183, 0.28);
+        --score-mid-bg: rgba(245, 158, 11, 0.15);
+        --score-mid-fg: #fcd34d;
+        --score-mid-bd: rgba(252, 211, 77, 0.28);
       }
     }
     * { box-sizing: border-box; }
@@ -40,26 +52,28 @@
       font-family: -apple-system, BlinkMacSystemFont, "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", "Noto Sans CJK SC", sans-serif;
       background: var(--bg);
       color: var(--text);
-      line-height: 1.75;
+      line-height: 1.8;
       -webkit-font-smoothing: antialiased;
     }
     a { color: inherit; }
     .badge {
       display: inline-block;
-      padding: 2px 9px;
+      padding: 2px 8px;
       border-radius: 5px;
       font-size: 12px;
       font-weight: 600;
       line-height: 1.45;
     }
-    .badge-col { color: #ffffff; }
-    .badge-tag { border: 1px solid currentColor; background: transparent; }
-    .badge-score { background: var(--pill-bg); color: var(--text); }
+    .badge-col { background: var(--pill-bg); color: var(--text); border: 1px solid var(--border); }
+    .badge-tag { border: 1px solid var(--border); color: var(--muted); background: transparent; font-weight: 500; }
+    .badge-score { background: var(--pill-bg); color: var(--text); border: 1px solid var(--border); }
+    .badge-score.score-high { background: var(--score-high-bg); color: var(--score-high-fg); border-color: var(--score-high-bd); }
+    .badge-score.score-mid { background: var(--score-mid-bg); color: var(--score-mid-fg); border-color: var(--score-mid-bd); }
     .meta-issue { font-size: 12.5px; color: var(--muted); }
     .art-wrap {
-      max-width: 740px;
+      max-width: 700px;
       margin: 0 auto;
-      padding: 28px 20px 64px;
+      padding: 28px 20px 72px;
     }
     .top-nav {
       display: flex;
@@ -68,39 +82,40 @@
       justify-content: space-between;
       gap: 10px;
       margin-bottom: 24px;
-      font-size: 13.5px;
+      font-size: 13px;
       color: var(--muted);
     }
     .top-nav a {
       text-decoration: none;
-      font-weight: 600;
+      font-weight: 500;
     }
     .top-nav a:hover { color: var(--text); text-decoration: underline; }
     .article-card {
       background: var(--card);
       border: 1px solid var(--border);
-      border-top: 4px solid #2563eb;
-      border-radius: 14px;
-      padding: clamp(22px, 4vw, 38px);
+      border-radius: 12px;
+      padding: clamp(22px, 4vw, 40px);
       box-shadow: var(--shadow);
     }
     .meta-row {
       display: flex;
       flex-wrap: wrap;
       align-items: center;
-      gap: 8px;
-      margin-bottom: 14px;
+      gap: 7px;
+      margin-bottom: 16px;
     }
     h1 {
       margin: 0 0 10px 0;
-      font-size: clamp(22px, 3.6vw, 29px);
-      line-height: 1.32;
+      font-size: clamp(22px, 3.6vw, 28px);
+      line-height: 1.36;
       letter-spacing: -0.015em;
+      font-weight: 700;
     }
     .orig-title {
       margin: 0 0 10px 0;
       font-size: 13px;
       color: var(--muted);
+      line-height: 1.5;
     }
     .byline {
       margin: 0 0 22px 0;
@@ -108,48 +123,144 @@
       color: var(--muted);
       padding-bottom: 16px;
       border-bottom: 1px solid var(--border);
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 8px;
+    }
+    .cred-pill {
+      display: inline-block;
+      padding: 1px 8px;
+      border-radius: 4px;
+      background: var(--pill-bg);
+      color: var(--text);
+      font-size: 12px;
+      font-weight: 500;
     }
     .tldr {
       background: var(--callout-bg);
-      border-left: 4px solid #2563eb;
+      border-left: 3px solid var(--muted);
       border-radius: 0 8px 8px 0;
       padding: 14px 16px;
-      margin: 0 0 24px 0;
+      margin: 0 0 26px 0;
       font-size: 15px;
+      line-height: 1.72;
     }
     .tldr strong {
       display: block;
-      font-size: 12.5px;
-      color: #2563eb;
+      font-size: 12px;
+      color: var(--muted);
       margin-bottom: 4px;
-      letter-spacing: 0.02em;
+      letter-spacing: 0.04em;
     }
     .tldr p { margin: 0; }
-    .art-sec { margin: 22px 0; }
+    .art-sec { margin: 26px 0; }
     .art-sec h2 {
-      margin: 0 0 10px 0;
-      font-size: 17px;
-      color: #2563eb;
-      line-height: 1.35;
+      margin: 0 0 12px 0;
+      font-size: 16.5px;
+      font-weight: 700;
+      color: var(--text);
+      line-height: 1.4;
+      padding-bottom: 6px;
+      border-bottom: 1px solid var(--border);
     }
     .art-sec p {
-      margin: 0 0 12px 0;
+      margin: 0 0 13px 0;
       font-size: 15.5px;
+      line-height: 1.8;
     }
     .art-sec ul {
-      margin: 6px 0 12px 0;
+      margin: 6px 0 14px 0;
       padding-left: 22px;
       font-size: 15.5px;
+      line-height: 1.78;
     }
-    .art-sec li { margin-bottom: 7px; }
+    .art-sec li { margin-bottom: 8px; }
+    .paper-fig {
+      margin: 14px 0 20px 0;
+      padding: 12px;
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      background: var(--callout-bg);
+    }
+    .paper-fig img {
+      max-width: 100%;
+      height: auto;
+      display: block;
+      margin: 0 auto;
+      border-radius: 6px;
+    }
+    .paper-fig figcaption {
+      margin: 10px 4px 0 4px;
+      font-size: 13px;
+      line-height: 1.6;
+      color: var(--text);
+    }
+    .orig-fig-cap {
+      display: block;
+      margin-top: 4px;
+      font-size: 12px;
+      color: var(--muted);
+      line-height: 1.5;
+    }
+    .flow-card {
+      margin: 14px 0 18px 0;
+      padding: 16px;
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      background: var(--callout-bg);
+    }
+    .flow-title {
+      font-size: 13px;
+      font-weight: 700;
+      color: var(--text);
+      margin-bottom: 12px;
+      letter-spacing: 0.01em;
+    }
+    .flow-steps {
+      display: flex;
+      flex-direction: column;
+      align-items: stretch;
+    }
+    .flow-step {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 11px 14px;
+    }
+    .flow-stage {
+      font-size: 11.5px;
+      color: var(--muted);
+      margin-bottom: 2px;
+    }
+    .flow-label {
+      font-size: 14.5px;
+      font-weight: 700;
+      line-height: 1.4;
+      color: var(--text);
+    }
+    .flow-detail {
+      font-size: 13.5px;
+      color: var(--muted);
+      line-height: 1.55;
+      margin-top: 2px;
+    }
+    .flow-conn {
+      display: flex;
+      justify-content: center;
+      padding: 4px 0;
+      color: var(--muted);
+      opacity: 0.75;
+    }
     .art-takeaways {
       background: var(--callout-bg);
       border: 1px solid var(--border);
       border-radius: 10px;
-      padding: 14px 18px 6px;
+      padding: 16px 20px 8px;
     }
+    .art-takeaways h2 { border-bottom-color: var(--border); }
     .art-foot {
-      margin-top: 28px;
+      margin-top: 30px;
       padding-top: 18px;
       border-top: 1px solid var(--border);
       display: flex;
@@ -157,7 +268,7 @@
       align-items: center;
       justify-content: space-between;
       gap: 12px;
-      font-size: 13.5px;
+      font-size: 13px;
     }
     .btn-link {
       display: inline-flex;
@@ -173,9 +284,9 @@
     }
     .btn-link:hover { border-color: var(--muted); }
     .btn-rss {
-      background: #2563eb;
-      color: #ffffff;
-      border-color: #2563eb;
+      background: var(--primary);
+      color: var(--primary-text);
+      border-color: var(--primary);
     }
   </style>
 </head>
@@ -187,16 +298,20 @@
     </nav>
     <article class="article-card">
       <div class="meta-row">
-        <span class="badge badge-col" style="background:#2563eb">Kaggle 观察</span>
-        <span class="badge badge-tag" style="border-color:#2563eb;color:#2563eb">社区热议</span>
-        <span class="badge badge-score">95/100</span>
+        <span class="badge badge-score score-high">95 分</span>
+        <span class="badge badge-col">Kaggle 观察</span>
+        <span class="badge badge-tag">社区热议</span>
         <span class="meta-issue">#001</span>
       </div>
       <h1>DeepMind Kaggle AGI 大奖被指 AI 判卷、结果翻车</h1>
       <p class="orig-title">原标题：[HN 热议] Evidence of inconsistencies in evaluation process and selection of winners (474 pts / 298 评)</p>
-      <p class="byline">Hacker News · Kaggle 讨论 · twerkmeister · 2026-07-17 19:30 CST</p>
+      <div class="byline"><span>Hacker News · Kaggle 讨论 · twerkmeister · 2026-07-17 19:30 CST</span></div>
       <div class="tldr"><strong>核心结论</strong><p>社区质疑 Kaggle×Google DeepMind AGI 黑客松用 AI 评审、获奖作品疑似注入或幻觉，官方 PM 只确认延长评审；HN 帖 474 赞 298 评，原帖改名引发二次争议。</p></div>
-      <section class="art-sec"><h2>讨论背景与发起人</h2><p style="margin:0 0 12px 0;">Kaggle 讨论帖《Announcing the Measuring Progress Toward AGI: Cognitive Abilities Hackathon Winners》由 Nicholas Kang 于 2026-07-13 发布，22 赞/44 回复。主楼称 1,000+ 队伍、五个认知赛道，宣布 MEDLEY-BENCH、LearningBench、GAUGE 等 $25,000 大奖；MEDLEY-BENCH 引入社会压力测元认知，LearningBench 受 ARC-AGI 启发测会话内学习，GAUGE 测知识与行动差距。HN 用户 twerkmeister 发帖《Evidence of inconsistencies in evaluation process and selection of winners》，474 赞/298 评，并指出帖子被改名。</p></section><section class="art-sec"><h2>各方观点与高赞评论拆解</h2><p style="margin:0 0 12px 0;">hoppp 称 AI 生成代码+AI 判卷让公平黑客松死亡，ecshafer 批评盲信 AI 结果；ablation 引用“接受结果”评论为 gold；leo3191 以 Nick、Kaggle Benchmarks PM 身份称比赛由 Kaggle 与 Google DeepMind 合办、约 20 名评委，评审从 5/31 延到 7/13；GodelNumbering 指出获奖论文 MEDLEY-BENCH 标题与 arxiv 2604.16009 一致，称是“最露骨的 Claude 线”。</p></section><section class="art-sec"><h2>赛场风向与避坑判断</h2><p style="margin:0 0 12px 0;">争议指向评测透明度与获奖可复核性；sublimefire 建议公布接近获奖者名单以便撤销奖金；jgilias 讽“可能也是 AI 打分”。若评审依赖 AI 且无独立复核，$25K 大奖公信力会持续受损，Kaggle Benchmarks 新赛需回应评委构成、评审时长与申诉机制。</p></section>
+      <section class="art-sec"><h2>讨论背景与发起人</h2><p style="margin:0 0 12px 0;line-height:1.76;">Kaggle 讨论帖《Announcing the Measuring Progress Toward AGI: Cognitive Abilities Hackathon Winners》由 Nicholas Kang 于 2026-07-13 发布，22 赞/44 回复。</p>
+<p style="margin:0 0 12px 0;line-height:1.76;">主楼称 1,000+ 队伍、五个认知赛道，宣布 MEDLEY-BENCH、LearningBench、GAUGE 等 $25,000 大奖；MEDLEY-BENCH 引入社会压力测元认知，LearningBench 受 ARC-AGI 启发测会话内学习，GAUGE 测知识与行动差距。</p>
+<p style="margin:0 0 12px 0;line-height:1.76;">HN 用户 twerkmeister 发帖《Evidence of inconsistencies in evaluation process and selection of winners》，474 赞/298 评，并指出帖子被改名。</p></section><section class="art-sec"><h2>各方观点与高赞评论拆解</h2><p style="margin:0 0 12px 0;line-height:1.76;">hoppp 称 AI 生成代码+AI 判卷让公平黑客松死亡，ecshafer 批评盲信 AI 结果；ablation 引用“接受结果”评论为 gold；</p>
+<p style="margin:0 0 12px 0;line-height:1.76;">leo3191 以 Nick、Kaggle Benchmarks PM 身份称比赛由 Kaggle 与 Google DeepMind 合办、约 20 名评委，评审从 5/31 延到 7/13；</p>
+<p style="margin:0 0 12px 0;line-height:1.76;">GodelNumbering 指出获奖论文 MEDLEY-BENCH 标题与 arxiv 2604.16009 一致，称是“最露骨的 Claude 线”。</p></section><section class="art-sec"><h2>赛场风向与避坑判断</h2><p style="margin:0 0 12px 0;line-height:1.76;">争议指向评测透明度与获奖可复核性；sublimefire 建议公布接近获奖者名单以便撤销奖金；jgilias 讽“可能也是 AI 打分”。若评审依赖 AI 且无独立复核，$25K 大奖公信力会持续受损，Kaggle Benchmarks 新赛需回应评委构成、评审时长与申诉机制。</p></section>
       <section class="art-sec art-takeaways"><h2>可直接带走的要点</h2><ul><li>官方仅确认延期与评委规模，未回应具体不一致。</li><li>原帖改名与 474 赞说明社区对 AI 评审不信任。</li><li>若比赛无复核/申诉流程，$25K 大奖公信力会持续受损。</li></ul></section>
       <div class="art-foot">
         <a class="btn-link" href="https://news.ycombinator.com/item?id=48946010" target="_blank" rel="noopener noreferrer">查看原始来源 ↗</a>

@@ -7,31 +7,43 @@
   <meta name="description" content="2026年市场情绪分三段：上半年tokenmaxxing、年中“AI完了”、年底“震惊瘫坐”。Freda的判断是智能进步越来越乐观、算力需求却一度谨慎，核心在于智能到token再到算力的传导链变了。"/>
   <style>
     :root {
-      --bg: #f6f7f9;
+      --bg: #faf9f6;
       --card: #ffffff;
-      --text: #111827;
-      --muted: #6b7280;
-      --border: #e5e7eb;
-      --pill-bg: #eef2f7;
-      --primary: #111827;
-      --primary-text: #ffffff;
-      --code-bg: #f3f4f6;
-      --callout-bg: #f1f5f9;
-      --shadow: 0 1px 3px rgba(15, 23, 42, 0.05);
+      --text: #1c1917;
+      --muted: #57534e;
+      --border: #e7e5e4;
+      --pill-bg: #f1f0ec;
+      --primary: #1c1917;
+      --primary-text: #faf9f6;
+      --code-bg: #f5f4f0;
+      --callout-bg: #f5f4f0;
+      --shadow: 0 1px 2px rgba(28, 25, 23, 0.04);
+      --score-high-bg: rgba(16, 185, 129, 0.12);
+      --score-high-fg: #0f766e;
+      --score-high-bd: rgba(16, 185, 129, 0.30);
+      --score-mid-bg: rgba(217, 119, 6, 0.11);
+      --score-mid-fg: #b45309;
+      --score-mid-bd: rgba(217, 119, 6, 0.30);
     }
     @media (prefers-color-scheme: dark) {
       :root {
-        --bg: #0b0e14;
-        --card: #131823;
-        --text: #e5e7eb;
-        --muted: #9ca3af;
-        --border: #252c3b;
-        --pill-bg: #1f2735;
-        --primary: #e5e7eb;
-        --primary-text: #0b0e14;
-        --code-bg: #0f141d;
-        --callout-bg: #1a2232;
-        --shadow: 0 1px 4px rgba(0, 0, 0, 0.35);
+        --bg: #0f1115;
+        --card: #161a22;
+        --text: #e7e5e4;
+        --muted: #a8a29e;
+        --border: #272d38;
+        --pill-bg: #202530;
+        --primary: #e7e5e4;
+        --primary-text: #0f1115;
+        --code-bg: #12151c;
+        --callout-bg: #1b2029;
+        --shadow: 0 1px 3px rgba(0, 0, 0, 0.30);
+        --score-high-bg: rgba(16, 185, 129, 0.16);
+        --score-high-fg: #6ee7b7;
+        --score-high-bd: rgba(110, 231, 183, 0.28);
+        --score-mid-bg: rgba(245, 158, 11, 0.15);
+        --score-mid-fg: #fcd34d;
+        --score-mid-bd: rgba(252, 211, 77, 0.28);
       }
     }
     * { box-sizing: border-box; }
@@ -40,26 +52,28 @@
       font-family: -apple-system, BlinkMacSystemFont, "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", "Noto Sans CJK SC", sans-serif;
       background: var(--bg);
       color: var(--text);
-      line-height: 1.75;
+      line-height: 1.8;
       -webkit-font-smoothing: antialiased;
     }
     a { color: inherit; }
     .badge {
       display: inline-block;
-      padding: 2px 9px;
+      padding: 2px 8px;
       border-radius: 5px;
       font-size: 12px;
       font-weight: 600;
       line-height: 1.45;
     }
-    .badge-col { color: #ffffff; }
-    .badge-tag { border: 1px solid currentColor; background: transparent; }
-    .badge-score { background: var(--pill-bg); color: var(--text); }
+    .badge-col { background: var(--pill-bg); color: var(--text); border: 1px solid var(--border); }
+    .badge-tag { border: 1px solid var(--border); color: var(--muted); background: transparent; font-weight: 500; }
+    .badge-score { background: var(--pill-bg); color: var(--text); border: 1px solid var(--border); }
+    .badge-score.score-high { background: var(--score-high-bg); color: var(--score-high-fg); border-color: var(--score-high-bd); }
+    .badge-score.score-mid { background: var(--score-mid-bg); color: var(--score-mid-fg); border-color: var(--score-mid-bd); }
     .meta-issue { font-size: 12.5px; color: var(--muted); }
     .art-wrap {
-      max-width: 740px;
+      max-width: 700px;
       margin: 0 auto;
-      padding: 28px 20px 64px;
+      padding: 28px 20px 72px;
     }
     .top-nav {
       display: flex;
@@ -68,39 +82,40 @@
       justify-content: space-between;
       gap: 10px;
       margin-bottom: 24px;
-      font-size: 13.5px;
+      font-size: 13px;
       color: var(--muted);
     }
     .top-nav a {
       text-decoration: none;
-      font-weight: 600;
+      font-weight: 500;
     }
     .top-nav a:hover { color: var(--text); text-decoration: underline; }
     .article-card {
       background: var(--card);
       border: 1px solid var(--border);
-      border-top: 4px solid #059669;
-      border-radius: 14px;
-      padding: clamp(22px, 4vw, 38px);
+      border-radius: 12px;
+      padding: clamp(22px, 4vw, 40px);
       box-shadow: var(--shadow);
     }
     .meta-row {
       display: flex;
       flex-wrap: wrap;
       align-items: center;
-      gap: 8px;
-      margin-bottom: 14px;
+      gap: 7px;
+      margin-bottom: 16px;
     }
     h1 {
       margin: 0 0 10px 0;
-      font-size: clamp(22px, 3.6vw, 29px);
-      line-height: 1.32;
+      font-size: clamp(22px, 3.6vw, 28px);
+      line-height: 1.36;
       letter-spacing: -0.015em;
+      font-weight: 700;
     }
     .orig-title {
       margin: 0 0 10px 0;
       font-size: 13px;
       color: var(--muted);
+      line-height: 1.5;
     }
     .byline {
       margin: 0 0 22px 0;
@@ -108,48 +123,144 @@
       color: var(--muted);
       padding-bottom: 16px;
       border-bottom: 1px solid var(--border);
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 8px;
+    }
+    .cred-pill {
+      display: inline-block;
+      padding: 1px 8px;
+      border-radius: 4px;
+      background: var(--pill-bg);
+      color: var(--text);
+      font-size: 12px;
+      font-weight: 500;
     }
     .tldr {
       background: var(--callout-bg);
-      border-left: 4px solid #059669;
+      border-left: 3px solid var(--muted);
       border-radius: 0 8px 8px 0;
       padding: 14px 16px;
-      margin: 0 0 24px 0;
+      margin: 0 0 26px 0;
       font-size: 15px;
+      line-height: 1.72;
     }
     .tldr strong {
       display: block;
-      font-size: 12.5px;
-      color: #059669;
+      font-size: 12px;
+      color: var(--muted);
       margin-bottom: 4px;
-      letter-spacing: 0.02em;
+      letter-spacing: 0.04em;
     }
     .tldr p { margin: 0; }
-    .art-sec { margin: 22px 0; }
+    .art-sec { margin: 26px 0; }
     .art-sec h2 {
-      margin: 0 0 10px 0;
-      font-size: 17px;
-      color: #059669;
-      line-height: 1.35;
+      margin: 0 0 12px 0;
+      font-size: 16.5px;
+      font-weight: 700;
+      color: var(--text);
+      line-height: 1.4;
+      padding-bottom: 6px;
+      border-bottom: 1px solid var(--border);
     }
     .art-sec p {
-      margin: 0 0 12px 0;
+      margin: 0 0 13px 0;
       font-size: 15.5px;
+      line-height: 1.8;
     }
     .art-sec ul {
-      margin: 6px 0 12px 0;
+      margin: 6px 0 14px 0;
       padding-left: 22px;
       font-size: 15.5px;
+      line-height: 1.78;
     }
-    .art-sec li { margin-bottom: 7px; }
+    .art-sec li { margin-bottom: 8px; }
+    .paper-fig {
+      margin: 14px 0 20px 0;
+      padding: 12px;
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      background: var(--callout-bg);
+    }
+    .paper-fig img {
+      max-width: 100%;
+      height: auto;
+      display: block;
+      margin: 0 auto;
+      border-radius: 6px;
+    }
+    .paper-fig figcaption {
+      margin: 10px 4px 0 4px;
+      font-size: 13px;
+      line-height: 1.6;
+      color: var(--text);
+    }
+    .orig-fig-cap {
+      display: block;
+      margin-top: 4px;
+      font-size: 12px;
+      color: var(--muted);
+      line-height: 1.5;
+    }
+    .flow-card {
+      margin: 14px 0 18px 0;
+      padding: 16px;
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      background: var(--callout-bg);
+    }
+    .flow-title {
+      font-size: 13px;
+      font-weight: 700;
+      color: var(--text);
+      margin-bottom: 12px;
+      letter-spacing: 0.01em;
+    }
+    .flow-steps {
+      display: flex;
+      flex-direction: column;
+      align-items: stretch;
+    }
+    .flow-step {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 11px 14px;
+    }
+    .flow-stage {
+      font-size: 11.5px;
+      color: var(--muted);
+      margin-bottom: 2px;
+    }
+    .flow-label {
+      font-size: 14.5px;
+      font-weight: 700;
+      line-height: 1.4;
+      color: var(--text);
+    }
+    .flow-detail {
+      font-size: 13.5px;
+      color: var(--muted);
+      line-height: 1.55;
+      margin-top: 2px;
+    }
+    .flow-conn {
+      display: flex;
+      justify-content: center;
+      padding: 4px 0;
+      color: var(--muted);
+      opacity: 0.75;
+    }
     .art-takeaways {
       background: var(--callout-bg);
       border: 1px solid var(--border);
       border-radius: 10px;
-      padding: 14px 18px 6px;
+      padding: 16px 20px 8px;
     }
+    .art-takeaways h2 { border-bottom-color: var(--border); }
     .art-foot {
-      margin-top: 28px;
+      margin-top: 30px;
       padding-top: 18px;
       border-top: 1px solid var(--border);
       display: flex;
@@ -157,7 +268,7 @@
       align-items: center;
       justify-content: space-between;
       gap: 12px;
-      font-size: 13.5px;
+      font-size: 13px;
     }
     .btn-link {
       display: inline-flex;
@@ -173,9 +284,9 @@
     }
     .btn-link:hover { border-color: var(--muted); }
     .btn-rss {
-      background: #059669;
-      color: #ffffff;
-      border-color: #059669;
+      background: var(--primary);
+      color: var(--primary-text);
+      border-color: var(--primary);
     }
   </style>
 </head>
@@ -187,16 +298,19 @@
     </nav>
     <article class="article-card">
       <div class="meta-row">
-        <span class="badge badge-col" style="background:#059669">AI 副业与实战访谈</span>
-        <span class="badge badge-tag" style="border-color:#059669;color:#059669">人物访谈</span>
-        <span class="badge badge-score">88/100</span>
+        <span class="badge badge-score score-high">88 分</span>
+        <span class="badge badge-col">AI 副业与实战访谈</span>
+        <span class="badge badge-tag">人物访谈</span>
         <span class="meta-issue">#002</span>
       </div>
       <h1>Freda跨年复盘：智能通缩、VC二级化与不可通缩之物</h1>
       <p class="orig-title">原标题：162. 2026-2027跨年对谈：和Freda聊智能通缩、大模型一统江湖、投资的优美、VC二级化和AI时代古希腊人</p>
-      <p class="byline">张小珺Jùn｜商业访谈录 · 2026-12-31 08:00 CST</p>
+      <div class="byline"><span>张小珺Jùn｜商业访谈录 · 2026-12-31 08:00 CST</span></div>
       <div class="tldr"><strong>核心结论</strong><p>2026年市场情绪分三段：上半年tokenmaxxing、年中“AI完了”、年底“震惊瘫坐”。Freda的判断是智能进步越来越乐观、算力需求却一度谨慎，核心在于智能到token再到算力的传导链变了。</p></div>
-      <section class="art-sec"><h2>真问题还是伪需求</h2><p style="margin:0 0 12px 0;">这期访谈没有卖课、没有副业速成，而是把2026年AI产业的真实情绪周期摊开：从tokenmaxxing到“AI完了”再到“震惊瘫坐”。伪需求往往出现在情绪最高点——当所有人都在喊tokenmaxxing时，真正的问题不是“有没有需求”，而是“需求传导到哪一步”。Freda指出，智能进步越快，token和算力之间的传导链越容易失真，这才是2026年最容易被误读的地方。</p></section><section class="art-sec"><h2>商业逻辑、实操流程与 AI 工具链</h2><p style="margin:0 0 12px 0;">访谈拆解了从智能到token、再到算力的经济账，并引入RSI与智能通缩的飞轮机制。Agent swarm被用来回答“AI到底还有多少活可以干”，机器人领域则指向“大模型一统江湖”。AI制药部分区分了无罪推定与有罪推定两种路径，并强调“AI没有替代实验，它在制造实验”。网络安全、AI预测（从proxy economy到oracle economy）、Personal Agent引发的广告市场大变局，都是这条传导链上的具体落点。</p></section><section class="art-sec"><h2>起量渠道与变现账本</h2><p style="margin:0 0 12px 0;">Freda提到美国VC市场的结构性变化——VC二级化，以及太空数据中心的重新经济账。广告市场因Personal Agent从争夺attention转向争夺intent，OpenAI、Google与Meta的格局将被重算。这些判断没有给出具体变现数字，但清晰标出了2027年可能变局的五个垂直领域：机器人、AI制药、网络安全、预测、Personal Agent。未披露具体财务数据之处，正是商业闭环尚未闭合的信号。</p></section><section class="art-sec"><h2>反常识教训与可复制动作</h2><p style="margin:0 0 12px 0;">访谈最后落到一个反常识结论：反对大睡理论，三倍做多吃饭。当智能越来越便宜，珍贵的是无法被通缩的东西——常识、优美（Elegance matters）和人的奖励函数。可复制的动作不是追工具，而是重新定义自己的奖励函数，寻找那些无法被通缩的能力。Freda用“还剩120顿饭”收尾，把宏大叙事拉回个体行动。</p></section>
+      <section class="art-sec"><h2>真问题还是伪需求</h2><p style="margin:0 0 12px 0;line-height:1.76;">这期访谈没有卖课、没有副业速成，而是把2026年AI产业的真实情绪周期摊开：从tokenmaxxing到“AI完了”再到“震惊瘫坐”。伪需求往往出现在情绪最高点——当所有人都在喊tokenmaxxing时，真正的问题不是“有没有需求”，而是“需求传导到哪一步”。</p>
+<p style="margin:0 0 12px 0;line-height:1.76;">Freda指出，智能进步越快，token和算力之间的传导链越容易失真，这才是2026年最容易被误读的地方。</p></section><section class="art-sec"><h2>商业逻辑、实操流程与 AI 工具链</h2><p style="margin:0 0 12px 0;line-height:1.76;">访谈拆解了从智能到token、再到算力的经济账，并引入RSI与智能通缩的飞轮机制。Agent swarm被用来回答“AI到底还有多少活可以干”，机器人领域则指向“大模型一统江湖”。AI制药部分区分了无罪推定与有罪推定两种路径，并强调“AI没有替代实验，它在制造实验”。</p>
+<p style="margin:0 0 12px 0;line-height:1.76;">网络安全、AI预测（从proxy economy到oracle economy）、Personal Agent引发的广告市场大变局，都是这条传导链上的具体落点。</p></section><section class="art-sec"><h2>起量渠道与变现账本</h2><p style="margin:0 0 12px 0;line-height:1.76;">Freda提到美国VC市场的结构性变化——VC二级化，以及太空数据中心的重新经济账。广告市场因Personal Agent从争夺attention转向争夺intent，OpenAI、Google与Meta的格局将被重算。</p>
+<p style="margin:0 0 12px 0;line-height:1.76;">这些判断没有给出具体变现数字，但清晰标出了2027年可能变局的五个垂直领域：机器人、AI制药、网络安全、预测、Personal Agent。未披露具体财务数据之处，正是商业闭环尚未闭合的信号。</p></section><section class="art-sec"><h2>反常识教训与可复制动作</h2><p style="margin:0 0 12px 0;line-height:1.76;">访谈最后落到一个反常识结论：反对大睡理论，三倍做多吃饭。当智能越来越便宜，珍贵的是无法被通缩的东西——常识、优美（Elegance matters）和人的奖励函数。可复制的动作不是追工具，而是重新定义自己的奖励函数，寻找那些无法被通缩的能力。Freda用“还剩120顿饭”收尾，把宏大叙事拉回个体行动。</p></section>
       <section class="art-sec art-takeaways"><h2>可直接带走的要点</h2><ul><li>2026年市场情绪分三段，tokenmaxxing到“震惊瘫坐”的传导链是理解智能通缩的关键。</li><li>AI制药的无罪推定与有罪推定、AI预测的proxy到oracle economy，是2027年值得盯的垂直切口。</li><li>当智能被通缩，常识、优美和人的奖励函数成为不可通缩资产，行动原则是“三倍做多吃饭”。</li></ul></section>
       <div class="art-foot">
         <a class="btn-link" href="https://www.xiaoyuzhoufm.com/episode/6b34bf2b73f16d796037cf3c" target="_blank" rel="noopener noreferrer">查看原始来源 ↗</a>

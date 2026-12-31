@@ -7,31 +7,43 @@
   <meta name="description" content="MAGI-2靠480B MoE+自研Infra把推理成本压到对手1/10，但低价只是获客，毛利要靠数据噪声与参考路数控制。榜单登顶不是护城河，Higgsfield接入与MAGI-3智能评测才是后续验证。"/>
   <style>
     :root {
-      --bg: #f6f7f9;
+      --bg: #faf9f6;
       --card: #ffffff;
-      --text: #111827;
-      --muted: #6b7280;
-      --border: #e5e7eb;
-      --pill-bg: #eef2f7;
-      --primary: #111827;
-      --primary-text: #ffffff;
-      --code-bg: #f3f4f6;
-      --callout-bg: #f1f5f9;
-      --shadow: 0 1px 3px rgba(15, 23, 42, 0.05);
+      --text: #1c1917;
+      --muted: #57534e;
+      --border: #e7e5e4;
+      --pill-bg: #f1f0ec;
+      --primary: #1c1917;
+      --primary-text: #faf9f6;
+      --code-bg: #f5f4f0;
+      --callout-bg: #f5f4f0;
+      --shadow: 0 1px 2px rgba(28, 25, 23, 0.04);
+      --score-high-bg: rgba(16, 185, 129, 0.12);
+      --score-high-fg: #0f766e;
+      --score-high-bd: rgba(16, 185, 129, 0.30);
+      --score-mid-bg: rgba(217, 119, 6, 0.11);
+      --score-mid-fg: #b45309;
+      --score-mid-bd: rgba(217, 119, 6, 0.30);
     }
     @media (prefers-color-scheme: dark) {
       :root {
-        --bg: #0b0e14;
-        --card: #131823;
-        --text: #e5e7eb;
-        --muted: #9ca3af;
-        --border: #252c3b;
-        --pill-bg: #1f2735;
-        --primary: #e5e7eb;
-        --primary-text: #0b0e14;
-        --code-bg: #0f141d;
-        --callout-bg: #1a2232;
-        --shadow: 0 1px 4px rgba(0, 0, 0, 0.35);
+        --bg: #0f1115;
+        --card: #161a22;
+        --text: #e7e5e4;
+        --muted: #a8a29e;
+        --border: #272d38;
+        --pill-bg: #202530;
+        --primary: #e7e5e4;
+        --primary-text: #0f1115;
+        --code-bg: #12151c;
+        --callout-bg: #1b2029;
+        --shadow: 0 1px 3px rgba(0, 0, 0, 0.30);
+        --score-high-bg: rgba(16, 185, 129, 0.16);
+        --score-high-fg: #6ee7b7;
+        --score-high-bd: rgba(110, 231, 183, 0.28);
+        --score-mid-bg: rgba(245, 158, 11, 0.15);
+        --score-mid-fg: #fcd34d;
+        --score-mid-bd: rgba(252, 211, 77, 0.28);
       }
     }
     * { box-sizing: border-box; }
@@ -40,26 +52,28 @@
       font-family: -apple-system, BlinkMacSystemFont, "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", "Noto Sans CJK SC", sans-serif;
       background: var(--bg);
       color: var(--text);
-      line-height: 1.75;
+      line-height: 1.8;
       -webkit-font-smoothing: antialiased;
     }
     a { color: inherit; }
     .badge {
       display: inline-block;
-      padding: 2px 9px;
+      padding: 2px 8px;
       border-radius: 5px;
       font-size: 12px;
       font-weight: 600;
       line-height: 1.45;
     }
-    .badge-col { color: #ffffff; }
-    .badge-tag { border: 1px solid currentColor; background: transparent; }
-    .badge-score { background: var(--pill-bg); color: var(--text); }
+    .badge-col { background: var(--pill-bg); color: var(--text); border: 1px solid var(--border); }
+    .badge-tag { border: 1px solid var(--border); color: var(--muted); background: transparent; font-weight: 500; }
+    .badge-score { background: var(--pill-bg); color: var(--text); border: 1px solid var(--border); }
+    .badge-score.score-high { background: var(--score-high-bg); color: var(--score-high-fg); border-color: var(--score-high-bd); }
+    .badge-score.score-mid { background: var(--score-mid-bg); color: var(--score-mid-fg); border-color: var(--score-mid-bd); }
     .meta-issue { font-size: 12.5px; color: var(--muted); }
     .art-wrap {
-      max-width: 740px;
+      max-width: 700px;
       margin: 0 auto;
-      padding: 28px 20px 64px;
+      padding: 28px 20px 72px;
     }
     .top-nav {
       display: flex;
@@ -68,39 +82,40 @@
       justify-content: space-between;
       gap: 10px;
       margin-bottom: 24px;
-      font-size: 13.5px;
+      font-size: 13px;
       color: var(--muted);
     }
     .top-nav a {
       text-decoration: none;
-      font-weight: 600;
+      font-weight: 500;
     }
     .top-nav a:hover { color: var(--text); text-decoration: underline; }
     .article-card {
       background: var(--card);
       border: 1px solid var(--border);
-      border-top: 4px solid #059669;
-      border-radius: 14px;
-      padding: clamp(22px, 4vw, 38px);
+      border-radius: 12px;
+      padding: clamp(22px, 4vw, 40px);
       box-shadow: var(--shadow);
     }
     .meta-row {
       display: flex;
       flex-wrap: wrap;
       align-items: center;
-      gap: 8px;
-      margin-bottom: 14px;
+      gap: 7px;
+      margin-bottom: 16px;
     }
     h1 {
       margin: 0 0 10px 0;
-      font-size: clamp(22px, 3.6vw, 29px);
-      line-height: 1.32;
+      font-size: clamp(22px, 3.6vw, 28px);
+      line-height: 1.36;
       letter-spacing: -0.015em;
+      font-weight: 700;
     }
     .orig-title {
       margin: 0 0 10px 0;
       font-size: 13px;
       color: var(--muted);
+      line-height: 1.5;
     }
     .byline {
       margin: 0 0 22px 0;
@@ -108,48 +123,144 @@
       color: var(--muted);
       padding-bottom: 16px;
       border-bottom: 1px solid var(--border);
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 8px;
+    }
+    .cred-pill {
+      display: inline-block;
+      padding: 1px 8px;
+      border-radius: 4px;
+      background: var(--pill-bg);
+      color: var(--text);
+      font-size: 12px;
+      font-weight: 500;
     }
     .tldr {
       background: var(--callout-bg);
-      border-left: 4px solid #059669;
+      border-left: 3px solid var(--muted);
       border-radius: 0 8px 8px 0;
       padding: 14px 16px;
-      margin: 0 0 24px 0;
+      margin: 0 0 26px 0;
       font-size: 15px;
+      line-height: 1.72;
     }
     .tldr strong {
       display: block;
-      font-size: 12.5px;
-      color: #059669;
+      font-size: 12px;
+      color: var(--muted);
       margin-bottom: 4px;
-      letter-spacing: 0.02em;
+      letter-spacing: 0.04em;
     }
     .tldr p { margin: 0; }
-    .art-sec { margin: 22px 0; }
+    .art-sec { margin: 26px 0; }
     .art-sec h2 {
-      margin: 0 0 10px 0;
-      font-size: 17px;
-      color: #059669;
-      line-height: 1.35;
+      margin: 0 0 12px 0;
+      font-size: 16.5px;
+      font-weight: 700;
+      color: var(--text);
+      line-height: 1.4;
+      padding-bottom: 6px;
+      border-bottom: 1px solid var(--border);
     }
     .art-sec p {
-      margin: 0 0 12px 0;
+      margin: 0 0 13px 0;
       font-size: 15.5px;
+      line-height: 1.8;
     }
     .art-sec ul {
-      margin: 6px 0 12px 0;
+      margin: 6px 0 14px 0;
       padding-left: 22px;
       font-size: 15.5px;
+      line-height: 1.78;
     }
-    .art-sec li { margin-bottom: 7px; }
+    .art-sec li { margin-bottom: 8px; }
+    .paper-fig {
+      margin: 14px 0 20px 0;
+      padding: 12px;
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      background: var(--callout-bg);
+    }
+    .paper-fig img {
+      max-width: 100%;
+      height: auto;
+      display: block;
+      margin: 0 auto;
+      border-radius: 6px;
+    }
+    .paper-fig figcaption {
+      margin: 10px 4px 0 4px;
+      font-size: 13px;
+      line-height: 1.6;
+      color: var(--text);
+    }
+    .orig-fig-cap {
+      display: block;
+      margin-top: 4px;
+      font-size: 12px;
+      color: var(--muted);
+      line-height: 1.5;
+    }
+    .flow-card {
+      margin: 14px 0 18px 0;
+      padding: 16px;
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      background: var(--callout-bg);
+    }
+    .flow-title {
+      font-size: 13px;
+      font-weight: 700;
+      color: var(--text);
+      margin-bottom: 12px;
+      letter-spacing: 0.01em;
+    }
+    .flow-steps {
+      display: flex;
+      flex-direction: column;
+      align-items: stretch;
+    }
+    .flow-step {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 11px 14px;
+    }
+    .flow-stage {
+      font-size: 11.5px;
+      color: var(--muted);
+      margin-bottom: 2px;
+    }
+    .flow-label {
+      font-size: 14.5px;
+      font-weight: 700;
+      line-height: 1.4;
+      color: var(--text);
+    }
+    .flow-detail {
+      font-size: 13.5px;
+      color: var(--muted);
+      line-height: 1.55;
+      margin-top: 2px;
+    }
+    .flow-conn {
+      display: flex;
+      justify-content: center;
+      padding: 4px 0;
+      color: var(--muted);
+      opacity: 0.75;
+    }
     .art-takeaways {
       background: var(--callout-bg);
       border: 1px solid var(--border);
       border-radius: 10px;
-      padding: 14px 18px 6px;
+      padding: 16px 20px 8px;
     }
+    .art-takeaways h2 { border-bottom-color: var(--border); }
     .art-foot {
-      margin-top: 28px;
+      margin-top: 30px;
       padding-top: 18px;
       border-top: 1px solid var(--border);
       display: flex;
@@ -157,7 +268,7 @@
       align-items: center;
       justify-content: space-between;
       gap: 12px;
-      font-size: 13.5px;
+      font-size: 13px;
     }
     .btn-link {
       display: inline-flex;
@@ -173,9 +284,9 @@
     }
     .btn-link:hover { border-color: var(--muted); }
     .btn-rss {
-      background: #059669;
-      color: #ffffff;
-      border-color: #059669;
+      background: var(--primary);
+      color: var(--primary-text);
+      border-color: var(--primary);
     }
   </style>
 </head>
@@ -187,16 +298,17 @@
     </nav>
     <article class="article-card">
       <div class="meta-row">
-        <span class="badge badge-col" style="background:#059669">AI 副业与实战访谈</span>
-        <span class="badge badge-tag" style="border-color:#059669;color:#059669">人物访谈</span>
-        <span class="badge badge-score">92/100</span>
+        <span class="badge badge-score score-high">92 分</span>
+        <span class="badge badge-col">AI 副业与实战访谈</span>
+        <span class="badge badge-tag">人物访谈</span>
         <span class="meta-issue">#001</span>
       </div>
       <h1>百人公司如何用MAGI-2把视频模型成本打下来？</h1>
       <p class="orig-title">原标题：【十字路口】巨头环伺之下，如何做出世界第一的视频模型？｜对谈 Sand AI，复盘 MAGI-2 的几个关键决策【视频播客】</p>
-      <p class="byline">YT · 十字路口Crossing · Koji杨远骋 · 2026-12-24 00:28 CST</p>
+      <div class="byline"><span>YT · 十字路口Crossing · Koji杨远骋 · 2026-12-24 00:28 CST</span></div>
       <div class="tldr"><strong>核心结论</strong><p>MAGI-2靠480B MoE+自研Infra把推理成本压到对手1/10，但低价只是获客，毛利要靠数据噪声与参考路数控制。榜单登顶不是护城河，Higgsfield接入与MAGI-3智能评测才是后续验证。</p></div>
-      <section class="art-sec"><h2>真问题还是伪需求</h2><p style="margin:0 0 12px 0;">不是问AI能不能做视频，而是巨头重兵压境下，百人公司如何在480B MoE上跑通原生音视频同构、30秒长镜头、20路多模态参考，并把推理成本压到对手1/10。伪需求是追逐参数榜单，真需求是交付稳定长镜头与可控多模态参考；MAGI-2在Artificial Analysis登顶，但HappyWan、Kling 4.5、PixVerse V7、Seedance 2.6接连发布，说明榜单只是入场券，不是护城河。</p></section><section class="art-sec"><h2>商业逻辑、实操流程与AI工具链</h2><p style="margin:0 0 12px 0;">从GAGA到MoE，团队选择自研Infra，用MoE把算力成本摊薄；训练数据不能洗太干净，保留噪声与真实分布，避免模型变成精致但无用的演示。MAGI-1的苦涩教训让MAGI-2转向原生音视频同构，而不是先训视频再补音频。Code-to-Video冲击下，团队把代码生成与视频生成并入同一参考体系，20路多模态参考让文本、图像、音频、代码同时约束画面。</p></section><section class="art-sec"><h2>起量渠道与变现账本</h2><p style="margin:0 0 12px 0;">发布后两周，MAGI-2刷屏，但播客未披露API定价、月活、收入与毛利率；只确认低价与毛利的选择是主动决策，推理成本到对手1/10。Higgsfield闪电接入说明渠道不是自建社区，而是接入现有创作者工作流。百人公司没有汇报线，靠有组织的科研推进，MAGI-3与智能评测在规划中，但商业化负责人王佳未给出ARR或客户名单，商业闭环仍待验证。</p></section><section class="art-sec"><h2>反常识教训与可复制动作</h2><p style="margin:0 0 12px 0;">第一，成本底气来自自研Infra与MoE，不是模型规模本身；第二，数据保留噪声比过度清洗更能维持真实感；第三，低价是获客手段，毛利要靠推理成本与参考路数控制。可复制动作：先选一个长镜头+多模态参考的细分场景，用自研Infra压推理成本，再让Higgsfield类渠道接入，而不是先做通用视频平台。</p></section>
+      <section class="art-sec"><h2>真问题还是伪需求</h2><p style="margin:0 0 12px 0;line-height:1.76;">不是问AI能不能做视频，而是巨头重兵压境下，百人公司如何在480B MoE上跑通原生音视频同构、30秒长镜头、20路多模态参考，并把推理成本压到对手1/10。伪需求是追逐参数榜单，真需求是交付稳定长镜头与可控多模态参考；</p>
+<p style="margin:0 0 12px 0;line-height:1.76;">MAGI-2在Artificial Analysis登顶，但HappyWan、Kling 4.5、PixVerse V7、Seedance 2.6接连发布，说明榜单只是入场券，不是护城河。</p></section><section class="art-sec"><h2>商业逻辑、实操流程与AI工具链</h2><p style="margin:0 0 12px 0;line-height:1.76;">从GAGA到MoE，团队选择自研Infra，用MoE把算力成本摊薄；训练数据不能洗太干净，保留噪声与真实分布，避免模型变成精致但无用的演示。MAGI-1的苦涩教训让MAGI-2转向原生音视频同构，而不是先训视频再补音频。Code-to-Video冲击下，团队把代码生成与视频生成并入同一参考体系，20路多模态参考让文本、图像、音频、代码同时约束画面。</p></section><section class="art-sec"><h2>起量渠道与变现账本</h2><p style="margin:0 0 12px 0;line-height:1.76;">发布后两周，MAGI-2刷屏，但播客未披露API定价、月活、收入与毛利率；只确认低价与毛利的选择是主动决策，推理成本到对手1/10。Higgsfield闪电接入说明渠道不是自建社区，而是接入现有创作者工作流。百人公司没有汇报线，靠有组织的科研推进，MAGI-3与智能评测在规划中，但商业化负责人王佳未给出ARR或客户名单，商业闭环仍待验证。</p></section><section class="art-sec"><h2>反常识教训与可复制动作</h2><p style="margin:0 0 12px 0;line-height:1.76;">第一，成本底气来自自研Infra与MoE，不是模型规模本身；第二，数据保留噪声比过度清洗更能维持真实感；第三，低价是获客手段，毛利要靠推理成本与参考路数控制。可复制动作：先选一个长镜头+多模态参考的细分场景，用自研Infra压推理成本，再让Higgsfield类渠道接入，而不是先做通用视频平台。</p></section>
       <section class="art-sec art-takeaways"><h2>可直接带走的要点</h2><ul><li>MAGI-2的1/10推理成本来自480B MoE+自研Infra，不是单纯堆参数。</li><li>数据不能洗太干净，噪声与真实分布是长镜头与多模态参考的稳定性来源。</li><li>低价获客后，毛利验证要看Higgsfield接入、MAGI-3智能评测与真实客户付费。</li></ul></section>
       <div class="art-foot">
         <a class="btn-link" href="https://www.youtube.com/watch?v=pIXMNT_dDNY" target="_blank" rel="noopener noreferrer">查看原始来源 ↗</a>

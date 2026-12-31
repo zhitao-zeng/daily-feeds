@@ -7,31 +7,43 @@
   <meta name="description" content="论文用十个多保真物理任务证明：冻结权重的 qwen4-max / deepseek-v4-pro 在两轮池中以 21/32 胜过经典规则 Ard-Var，但真正可部署增益仅 14/32（Qwen, -.00720）与 11/32（DeepSeek, -.00760），「best-so-far」指标系统性高估自我改进。在"/>
   <style>
     :root {
-      --bg: #f6f7f9;
+      --bg: #faf9f6;
       --card: #ffffff;
-      --text: #111827;
-      --muted: #6b7280;
-      --border: #e5e7eb;
-      --pill-bg: #eef2f7;
-      --primary: #111827;
-      --primary-text: #ffffff;
-      --code-bg: #f3f4f6;
-      --callout-bg: #f1f5f9;
-      --shadow: 0 1px 3px rgba(15, 23, 42, 0.05);
+      --text: #1c1917;
+      --muted: #57534e;
+      --border: #e7e5e4;
+      --pill-bg: #f1f0ec;
+      --primary: #1c1917;
+      --primary-text: #faf9f6;
+      --code-bg: #f5f4f0;
+      --callout-bg: #f5f4f0;
+      --shadow: 0 1px 2px rgba(28, 25, 23, 0.04);
+      --score-high-bg: rgba(16, 185, 129, 0.12);
+      --score-high-fg: #0f766e;
+      --score-high-bd: rgba(16, 185, 129, 0.30);
+      --score-mid-bg: rgba(217, 119, 6, 0.11);
+      --score-mid-fg: #b45309;
+      --score-mid-bd: rgba(217, 119, 6, 0.30);
     }
     @media (prefers-color-scheme: dark) {
       :root {
-        --bg: #0b0e14;
-        --card: #131823;
-        --text: #e5e7eb;
-        --muted: #9ca3af;
-        --border: #252c3b;
-        --pill-bg: #1f2735;
-        --primary: #e5e7eb;
-        --primary-text: #0b0e14;
-        --code-bg: #0f141d;
-        --callout-bg: #1a2232;
-        --shadow: 0 1px 4px rgba(0, 0, 0, 0.35);
+        --bg: #0f1115;
+        --card: #161a22;
+        --text: #e7e5e4;
+        --muted: #a8a29e;
+        --border: #272d38;
+        --pill-bg: #202530;
+        --primary: #e7e5e4;
+        --primary-text: #0f1115;
+        --code-bg: #12151c;
+        --callout-bg: #1b2029;
+        --shadow: 0 1px 3px rgba(0, 0, 0, 0.30);
+        --score-high-bg: rgba(16, 185, 129, 0.16);
+        --score-high-fg: #6ee7b7;
+        --score-high-bd: rgba(110, 231, 183, 0.28);
+        --score-mid-bg: rgba(245, 158, 11, 0.15);
+        --score-mid-fg: #fcd34d;
+        --score-mid-bd: rgba(252, 211, 77, 0.28);
       }
     }
     * { box-sizing: border-box; }
@@ -40,26 +52,28 @@
       font-family: -apple-system, BlinkMacSystemFont, "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", "Noto Sans CJK SC", sans-serif;
       background: var(--bg);
       color: var(--text);
-      line-height: 1.75;
+      line-height: 1.8;
       -webkit-font-smoothing: antialiased;
     }
     a { color: inherit; }
     .badge {
       display: inline-block;
-      padding: 2px 9px;
+      padding: 2px 8px;
       border-radius: 5px;
       font-size: 12px;
       font-weight: 600;
       line-height: 1.45;
     }
-    .badge-col { color: #ffffff; }
-    .badge-tag { border: 1px solid currentColor; background: transparent; }
-    .badge-score { background: var(--pill-bg); color: var(--text); }
+    .badge-col { background: var(--pill-bg); color: var(--text); border: 1px solid var(--border); }
+    .badge-tag { border: 1px solid var(--border); color: var(--muted); background: transparent; font-weight: 500; }
+    .badge-score { background: var(--pill-bg); color: var(--text); border: 1px solid var(--border); }
+    .badge-score.score-high { background: var(--score-high-bg); color: var(--score-high-fg); border-color: var(--score-high-bd); }
+    .badge-score.score-mid { background: var(--score-mid-bg); color: var(--score-mid-fg); border-color: var(--score-mid-bd); }
     .meta-issue { font-size: 12.5px; color: var(--muted); }
     .art-wrap {
-      max-width: 740px;
+      max-width: 700px;
       margin: 0 auto;
-      padding: 28px 20px 64px;
+      padding: 28px 20px 72px;
     }
     .top-nav {
       display: flex;
@@ -68,39 +82,40 @@
       justify-content: space-between;
       gap: 10px;
       margin-bottom: 24px;
-      font-size: 13.5px;
+      font-size: 13px;
       color: var(--muted);
     }
     .top-nav a {
       text-decoration: none;
-      font-weight: 600;
+      font-weight: 500;
     }
     .top-nav a:hover { color: var(--text); text-decoration: underline; }
     .article-card {
       background: var(--card);
       border: 1px solid var(--border);
-      border-top: 4px solid #7c3aed;
-      border-radius: 14px;
-      padding: clamp(22px, 4vw, 38px);
+      border-radius: 12px;
+      padding: clamp(22px, 4vw, 40px);
       box-shadow: var(--shadow);
     }
     .meta-row {
       display: flex;
       flex-wrap: wrap;
       align-items: center;
-      gap: 8px;
-      margin-bottom: 14px;
+      gap: 7px;
+      margin-bottom: 16px;
     }
     h1 {
       margin: 0 0 10px 0;
-      font-size: clamp(22px, 3.6vw, 29px);
-      line-height: 1.32;
+      font-size: clamp(22px, 3.6vw, 28px);
+      line-height: 1.36;
       letter-spacing: -0.015em;
+      font-weight: 700;
     }
     .orig-title {
       margin: 0 0 10px 0;
       font-size: 13px;
       color: var(--muted);
+      line-height: 1.5;
     }
     .byline {
       margin: 0 0 22px 0;
@@ -108,48 +123,144 @@
       color: var(--muted);
       padding-bottom: 16px;
       border-bottom: 1px solid var(--border);
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 8px;
+    }
+    .cred-pill {
+      display: inline-block;
+      padding: 1px 8px;
+      border-radius: 4px;
+      background: var(--pill-bg);
+      color: var(--text);
+      font-size: 12px;
+      font-weight: 500;
     }
     .tldr {
       background: var(--callout-bg);
-      border-left: 4px solid #7c3aed;
+      border-left: 3px solid var(--muted);
       border-radius: 0 8px 8px 0;
       padding: 14px 16px;
-      margin: 0 0 24px 0;
+      margin: 0 0 26px 0;
       font-size: 15px;
+      line-height: 1.72;
     }
     .tldr strong {
       display: block;
-      font-size: 12.5px;
-      color: #7c3aed;
+      font-size: 12px;
+      color: var(--muted);
       margin-bottom: 4px;
-      letter-spacing: 0.02em;
+      letter-spacing: 0.04em;
     }
     .tldr p { margin: 0; }
-    .art-sec { margin: 22px 0; }
+    .art-sec { margin: 26px 0; }
     .art-sec h2 {
-      margin: 0 0 10px 0;
-      font-size: 17px;
-      color: #7c3aed;
-      line-height: 1.35;
+      margin: 0 0 12px 0;
+      font-size: 16.5px;
+      font-weight: 700;
+      color: var(--text);
+      line-height: 1.4;
+      padding-bottom: 6px;
+      border-bottom: 1px solid var(--border);
     }
     .art-sec p {
-      margin: 0 0 12px 0;
+      margin: 0 0 13px 0;
       font-size: 15.5px;
+      line-height: 1.8;
     }
     .art-sec ul {
-      margin: 6px 0 12px 0;
+      margin: 6px 0 14px 0;
       padding-left: 22px;
       font-size: 15.5px;
+      line-height: 1.78;
     }
-    .art-sec li { margin-bottom: 7px; }
+    .art-sec li { margin-bottom: 8px; }
+    .paper-fig {
+      margin: 14px 0 20px 0;
+      padding: 12px;
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      background: var(--callout-bg);
+    }
+    .paper-fig img {
+      max-width: 100%;
+      height: auto;
+      display: block;
+      margin: 0 auto;
+      border-radius: 6px;
+    }
+    .paper-fig figcaption {
+      margin: 10px 4px 0 4px;
+      font-size: 13px;
+      line-height: 1.6;
+      color: var(--text);
+    }
+    .orig-fig-cap {
+      display: block;
+      margin-top: 4px;
+      font-size: 12px;
+      color: var(--muted);
+      line-height: 1.5;
+    }
+    .flow-card {
+      margin: 14px 0 18px 0;
+      padding: 16px;
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      background: var(--callout-bg);
+    }
+    .flow-title {
+      font-size: 13px;
+      font-weight: 700;
+      color: var(--text);
+      margin-bottom: 12px;
+      letter-spacing: 0.01em;
+    }
+    .flow-steps {
+      display: flex;
+      flex-direction: column;
+      align-items: stretch;
+    }
+    .flow-step {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 11px 14px;
+    }
+    .flow-stage {
+      font-size: 11.5px;
+      color: var(--muted);
+      margin-bottom: 2px;
+    }
+    .flow-label {
+      font-size: 14.5px;
+      font-weight: 700;
+      line-height: 1.4;
+      color: var(--text);
+    }
+    .flow-detail {
+      font-size: 13.5px;
+      color: var(--muted);
+      line-height: 1.55;
+      margin-top: 2px;
+    }
+    .flow-conn {
+      display: flex;
+      justify-content: center;
+      padding: 4px 0;
+      color: var(--muted);
+      opacity: 0.75;
+    }
     .art-takeaways {
       background: var(--callout-bg);
       border: 1px solid var(--border);
       border-radius: 10px;
-      padding: 14px 18px 6px;
+      padding: 16px 20px 8px;
     }
+    .art-takeaways h2 { border-bottom-color: var(--border); }
     .art-foot {
-      margin-top: 28px;
+      margin-top: 30px;
       padding-top: 18px;
       border-top: 1px solid var(--border);
       display: flex;
@@ -157,7 +268,7 @@
       align-items: center;
       justify-content: space-between;
       gap: 12px;
-      font-size: 13.5px;
+      font-size: 13px;
     }
     .btn-link {
       display: inline-flex;
@@ -173,9 +284,9 @@
     }
     .btn-link:hover { border-color: var(--muted); }
     .btn-rss {
-      background: #7c3aed;
-      color: #ffffff;
-      border-color: #7c3aed;
+      background: var(--primary);
+      color: var(--primary-text);
+      border-color: var(--primary);
     }
   </style>
 </head>
@@ -187,16 +298,16 @@
     </nav>
     <article class="article-card">
       <div class="meta-row">
-        <span class="badge badge-col" style="background:#7c3aed">RSI 实战专栏</span>
-        <span class="badge badge-tag" style="border-color:#7c3aed;color:#7c3aed">自进化机制</span>
-        <span class="badge badge-score">85/100</span>
+        <span class="badge badge-score score-mid">85 分</span>
+        <span class="badge badge-col">RSI 实战专栏</span>
+        <span class="badge badge-tag">自进化机制</span>
         <span class="meta-issue">#001</span>
       </div>
       <h1>发现≠部署：自我改进的六量拆解与选择性门控</h1>
       <p class="orig-title">原标题：[85分 · arXiv] 超越热启动：更好的发现何时能转化为更好的自我改进？</p>
-      <p class="byline">RSS-ZH Top Picks · 2026-12-30 13:00 CST</p>
+      <div class="byline"><span>RSS-ZH Top Picks · 2026-12-30 13:00 CST</span></div>
       <div class="tldr"><strong>核心结论</strong><p>论文用十个多保真物理任务证明：冻结权重的 qwen4-max / deepseek-v4-pro 在两轮池中以 21/32 胜过经典规则 Ard-Var，但真正可部署增益仅 14/32（Qwen, -.00720）与 11/32（DeepSeek, -.00760），「best-so-far」指标系统性高估自我改进。在线 PDE/ODE 四轮 20 个新块上，crossover 加 60×4 校验把下行风险从 35% 压到 2.5%（降幅 98%，p_Holm=.0146），但均值增益未提升（-.0176, p=.178），选择性门控降低方差而非提升期望。</p></div>
-      <section class="art-sec"><h2>核心问题与反直觉发现</h2><ul style="margin:6px 0 12px 0;padding-left:20px;"><li style="margin:0 0 6px 0;">论文核心断裂：在表达力严格等价（F_L=F_0）的十个多保真物理任务上，best-so-far 候选这一常用评测指标把「找到好东西」误当作「能部署好东西」。</li><li style="margin:0 0 6px 0;">实测：冻结权重模型 qwen4-max 与 deepseek-v4-pro 在两轮池中发现胜率达 21/32，但真正可部署增益只有 14/32（Qwen, -.00720）和 11/32（DeepSeek, -.00760）的 disjoint-start 块。</li><li style="margin:0 0 6px 0;">反直觉点：迭代搜索耦合了六个必须分开测量的量——候选发现、反馈选择、 realized deployment、父代质量、编辑父代后的后续发现、递归迁移；只报 best-so-far 会掩盖后四者。</li></ul></section><section class="art-sec"><h2>具体机制与关键步骤</h2><ul style="margin:6px 0 12px 0;padding-left:20px;"><li style="margin:0 0 6px 0;">多保真实验设计：每个程序在廉价代理上选点，再跑四个高保真求解，隔离发现/选择/部署/父代质量/编辑增益/递归迁移六个量。</li><li style="margin:0 0 6px 0;">递归宏检验：后期源码提案中 87.7%–92.0% 调用递归宏，但相比池化蒸馏或无库（L_0）并无稳定迁移优势；跨模型 PDE 研究同样无一致收益。</li><li style="margin:0 0 6px 0;">选择性门控：预注册 64 块在线装箱/调度确认，六实例屏幕跟踪初始基线损失；冻结三动作门控（接受/拒绝/审查）只依赖初始基线损失，不依赖后续噪声反馈。</li></ul></section><section class="art-sec"><h2>实验数据与基线对比</h2><ul style="margin:6px 0 12px 0;padding-left:20px;"><li style="margin:0 0 6px 0;">父代编辑：192 对共享历史的随机父代-编辑对显示，编辑「反馈赢家」没有发现收益（-.00081, p=.457），父代选择信号可能被噪声主导。</li><li style="margin:0 0 6px 0;">在线 PDE/ODE 四轮 20 个新块：crossover 加 60×4 校验把下行风险从 35% 压到 2.5%（降幅 98%，p_Holm=.0146），但均值增益 -.0176（p=.178），且拒绝 17/24 真增益、放过 12/13 真损失。</li><li style="margin:0 0 6px 0;">在线装箱/调度：1,152 次调用、97.5% 有效槽位、63/64 活跃块；三动作门控比速率匹配随机接受高 +.609 pp（p=3e-5&lt;α=.025），原始下行质量降 77%，保留 90% 原始增益，比统一审查少 68.6% 审查量（+.331 pp, p_Holm=.0314）。</li></ul></section><section class="art-sec"><h2>改了哪一环与工程局限性</h2><ul style="margin:6px 0 12px 0;padding-left:20px;"><li style="margin:0 0 6px 0;">改的环节：路由/裁判验证——用冻结三动作选择性门控替代「反馈赢家直接采用」与「统一审查」，把验证信号从噪声反馈收敛到初始基线损失。</li><li style="margin:0 0 6px 0;">未改的环节：规划与记忆——递归宏调用率 87.7%–92.0% 却无迁移优势，说明「编辑父代」这一规划路径本身无效；父代选择信号被噪声主导（p=.457）。</li><li style="margin:0 0 6px 0;">工程局限：全部实验基于冻结权重模型，未涉及在线微调；门控只降方差（下行 98%）不升期望（均值 -.0176, p=.178），对追求均值增益的部署场景帮助有限；六实例屏幕在 63/64 活跃块下仍漏 1 块，门控对屏幕数量敏感。</li></ul></section>
+      <section class="art-sec"><h2>核心问题与反直觉发现</h2><ul style="margin:8px 0 14px 0;padding-left:20px;"><li style="margin:0 0 8px 0;line-height:1.72;">论文核心断裂：在表达力严格等价（F_L=F_0）的十个多保真物理任务上，best-so-far 候选这一常用评测指标把「找到好东西」误当作「能部署好东西」。</li><li style="margin:0 0 8px 0;line-height:1.72;">实测：冻结权重模型 qwen4-max 与 deepseek-v4-pro 在两轮池中发现胜率达 21/32，但真正可部署增益只有 14/32（Qwen, -.00720）和 11/32（DeepSeek, -.00760）的 disjoint-start 块。</li><li style="margin:0 0 8px 0;line-height:1.72;">反直觉点：迭代搜索耦合了六个必须分开测量的量——候选发现、反馈选择、 realized deployment、父代质量、编辑父代后的后续发现、递归迁移；只报 best-so-far 会掩盖后四者。</li></ul></section><section class="art-sec"><h2>具体机制与关键步骤</h2><ul style="margin:8px 0 14px 0;padding-left:20px;"><li style="margin:0 0 8px 0;line-height:1.72;">多保真实验设计：每个程序在廉价代理上选点，再跑四个高保真求解，隔离发现/选择/部署/父代质量/编辑增益/递归迁移六个量。</li><li style="margin:0 0 8px 0;line-height:1.72;">递归宏检验：后期源码提案中 87.7%–92.0% 调用递归宏，但相比池化蒸馏或无库（L_0）并无稳定迁移优势；跨模型 PDE 研究同样无一致收益。</li><li style="margin:0 0 8px 0;line-height:1.72;">选择性门控：预注册 64 块在线装箱/调度确认，六实例屏幕跟踪初始基线损失；冻结三动作门控（接受/拒绝/审查）只依赖初始基线损失，不依赖后续噪声反馈。</li></ul></section><section class="art-sec"><h2>实验数据与基线对比</h2><ul style="margin:8px 0 14px 0;padding-left:20px;"><li style="margin:0 0 8px 0;line-height:1.72;">父代编辑：192 对共享历史的随机父代-编辑对显示，编辑「反馈赢家」没有发现收益（-.00081, p=.457），父代选择信号可能被噪声主导。</li><li style="margin:0 0 8px 0;line-height:1.72;">在线 PDE/ODE 四轮 20 个新块：crossover 加 60×4 校验把下行风险从 35% 压到 2.5%（降幅 98%，p_Holm=.0146），但均值增益 -.0176（p=.178），且拒绝 17/24 真增益、放过 12/13 真损失。</li><li style="margin:0 0 8px 0;line-height:1.72;">在线装箱/调度：1,152 次调用、97.5% 有效槽位、63/64 活跃块；三动作门控比速率匹配随机接受高 +.609 pp（p=3e-5&lt;α=.025），原始下行质量降 77%，保留 90% 原始增益，比统一审查少 68.6% 审查量（+.331 pp, p_Holm=.0314）。</li></ul></section><section class="art-sec"><h2>改了哪一环与工程局限性</h2><ul style="margin:8px 0 14px 0;padding-left:20px;"><li style="margin:0 0 8px 0;line-height:1.72;">改的环节：路由/裁判验证——用冻结三动作选择性门控替代「反馈赢家直接采用」与「统一审查」，把验证信号从噪声反馈收敛到初始基线损失。</li><li style="margin:0 0 8px 0;line-height:1.72;">未改的环节：规划与记忆——递归宏调用率 87.7%–92.0% 却无迁移优势，说明「编辑父代」这一规划路径本身无效；父代选择信号被噪声主导（p=.457）。</li><li style="margin:0 0 8px 0;line-height:1.72;">工程局限：全部实验基于冻结权重模型，未涉及在线微调；门控只降方差（下行 98%）不升期望（均值 -.0176, p=.178），对追求均值增益的部署场景帮助有限；六实例屏幕在 63/64 活跃块下仍漏 1 块，门控对屏幕数量敏感。</li></ul></section>
       <section class="art-sec art-takeaways"><h2>可直接带走的要点</h2><ul><li>best-so-far 发现率 21/32 与可部署率 14/32（Qwen）/11/32（DeepSeek）的断层证明：自我改进评测必须分开报告发现、选择、部署、父代质量四个量。</li><li>递归宏在 87.7%–92.0% 后期提案中出现却无迁移优势，编辑反馈赢家无发现增益（-.00081, p=.457）——父代选择信号被噪声主导，规划/记忆环节是主要断点。</li><li>冻结三动作选择性门控把下行风险压 98%（35%→2.5%）但均值不升（-.0176, p=.178），且拒绝 17/24 真增益：它是方差控制器而非增益引擎，适合风险敏感部署，不适合追求均值改进。</li></ul></section>
       <div class="art-foot">
         <a class="btn-link" href="https://arxiv.org/abs/2612.45398" target="_blank" rel="noopener noreferrer">查看原始来源 ↗</a>

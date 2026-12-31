@@ -16,14 +16,32 @@ from unittest import mock
 
 sys.path.insert(0, str(Path(__file__).resolve().parent.parent))
 
-from feedgen.curator import curate_column
-from feedgen.deep_fetch import _format_discussion_thread, enrich_entry_for_distill
-from feedgen.fetchers import FetchResult, _is_noisy_kaggle_topic
+from feedgen.curator import _sanitize_diagram, curate_column
+from feedgen.deep_fetch import (
+    _detect_image_ext,
+    _format_discussion_thread,
+    enrich_entry_for_distill,
+    extract_arxiv_id,
+    fetch_arxiv_html_and_figures,
+    parse_arxiv_figure_candidates,
+    sanitize_asset_filename,
+)
+from feedgen.fetchers import FetchResult, _is_noisy_kaggle_topic, _parse_hf_daily_papers
 from feedgen.llm import PhanthyLLMClient, _extract_json_block
 from feedgen.pipeline import _setup_logging, run_pipeline
 from feedgen.privacy import PrivacyViolationError, assert_public_safe, scan_text
-from feedgen.renderer import article_slug, article_url, render_opml, render_rss_xml, write_all_outputs
+from feedgen.renderer import (
+    _format_rich_text_html,
+    article_slug,
+    article_url,
+    render_article_page_html,
+    render_card_html,
+    render_opml,
+    render_rss_xml,
+    write_all_outputs,
+)
 from feedgen.rss_parser import RawEntry, format_duration, parse_feed
+from feedgen.sources import ARXIV_RSI_FEED, HF_DAILY_PAPERS_URL, RSI_RSS_FEEDS
 from feedgen.state import FeedState, item_fingerprint
 
 
@@ -476,7 +494,7 @@ class TestDailyFeeds(unittest.TestCase):
 
         with (
             mock.patch.object(llm, "chat_json", side_effect=fake_chat_json),
-            mock.patch("feedgen.curator.enrich_entry_for_distill", side_effect=lambda _col, e: f"deep:{e.title}"),
+            mock.patch("feedgen.curator.enrich_entry_for_distill", side_effect=lambda _col, e, **_kw: f"deep:{e.title}"),
         ):
             cards, model_used = curate_column(
                 "rsi",
@@ -509,6 +527,237 @@ class TestDailyFeeds(unittest.TestCase):
             lines = [ln for ln in log_path.read_text(encoding="utf-8").splitlines() if "single-line-check" in ln]
             self.assertEqual(len(lines), 1)
             self.assertEqual(len(logging.getLogger().handlers), 1)
+
+    def test_first_hand_rsi_sources_and_hf_daily_papers(self) -> None:
+        self.assertGreaterEqual(len(RSI_RSS_FEEDS), 10)
+        for name, url in RSI_RSS_FEEDS:
+            self.assertNotIn("aprilvkuo.github.io", url, f"Mirror left in {name}")
+            self.assertNotIn("daily.egguo.com", url, f"Secondary source left in {name}")
+            self.assertTrue(url.startswith("https://"), f"Non-HTTPS URL in {name}")
+        self.assertIn("cs.CL", ARXIV_RSI_FEED[1])
+        self.assertIn("huggingface.co/api/daily_papers", HF_DAILY_PAPERS_URL)
+
+        sample_hf = [
+            {
+                "title": "Multi-Turn FlowBalance: Outcome-Grounded Self-Improvement for Interactive Agents",
+                "summary": "An outcome-grounded self-improvement framework with verifiable rewards for interactive agents.",
+                "publishedAt": "2026-12-29T19:00:00.000Z",
+                "numComments": 3,
+                "organization": {"fullname": "Demo Lab"},
+                "paper": {
+                    "id": "2612.48151v1",
+                    "upvotes": 5,
+                    "authors": [{"name": "Alice"}, {"name": "Bob"}],
+                    "githubRepo": "https://github.com/example/flowbalance",
+                    "githubStars": 42,
+                },
+            },
+            {
+                "title": "Unrelated Medical Imaging Survey of MRI",
+                "summary": "A survey of medical imaging datasets.",
+                "publishedAt": "2026-12-29T19:00:00.000Z",
+                "paper": {"id": "2612.00001", "upvotes": 99},
+            },
+        ]
+        entries = _parse_hf_daily_papers(sample_hf, seen_set=set())
+        self.assertEqual(len(entries), 1)
+        self.assertEqual(entries[0].url, "https://arxiv.org/abs/2612.48151")
+        self.assertEqual(entries[0].source_name, "HF Daily Papers")
+        self.assertIn("HF 5↑", entries[0].summary)
+        self.assertIn("flowbalance", entries[0].summary)
+
+    def test_arxiv_figure_extraction_sanitization_and_fallback(self) -> None:
+        self.assertEqual(extract_arxiv_id("https://arxiv.org/abs/2612.48731v2", strip_version=True), "2612.48731")
+        self.assertEqual(extract_arxiv_id("https://arxiv.org/html/2612.48731v1"), "2612.48731v1")
+        self.assertEqual(sanitize_asset_filename("../../2612.48731!", 1, ".PNG"), "2612.48731-fig1.png")
+        self.assertEqual(sanitize_asset_filename("2612.48731", 2, ".exe"), "2612.48731-fig2.png")
+
+        self.assertEqual(_detect_image_ext(b"\x89PNG\r\n\x1a\nxxxx", "application/octet-stream", "a.bin"), ".png")
+        self.assertEqual(_detect_image_ext(b"\xff\xd8\xff\xe0xxxx", "image/jpeg", "a.jpg"), ".jpg")
+        self.assertEqual(_detect_image_ext(b"RIFF1234WEBPxxxx", "image/webp", "a.webp"), ".webp")
+        self.assertEqual(_detect_image_ext(b"<svg xmlns='http://www.w3.org/2000/svg'></svg>", "image/svg+xml", "a.svg"), ".svg")
+        self.assertEqual(_detect_image_ext(b"<!doctype html><html>404</html>", "image/png", "a.png"), "")
+
+        html_sample = """
+        <article>
+          <figure>
+            <img src="2612.48731v1/icon.png" width="24" height="24"/>
+            <figcaption>Figure 0: tiny icon</figcaption>
+          </figure>
+          <figure>
+            <figcaption>Table 1: Benchmark scores</figcaption>
+            <img src="2612.48731v1/table.png"/>
+          </figure>
+          <figure>
+            <img src="2612.48731v1/paradigm.png"/>
+            <figcaption>Figure 1: Three paradigms for self-improving agents.</figcaption>
+          </figure>
+          <figure>
+            <img src="2612.48731v1/framework.png"/>
+            <figcaption>Figure 2: Overview of the agent harness architecture pipeline.</figcaption>
+          </figure>
+          <figure>
+            <img src="2612.48731v1/ablation.png"/>
+            <figcaption>Figure 9: Minor sensitivity plot.</figcaption>
+          </figure>
+        </article>
+        """
+        cands = parse_arxiv_figure_candidates(html_sample, "https://arxiv.org/html/2612.48731", max_figures=2)
+        self.assertEqual(len(cands), 2)
+        self.assertEqual(cands[0]["img_url"], "https://arxiv.org/html/2612.48731v1/paradigm.png")
+        self.assertEqual(cands[1]["img_url"], "https://arxiv.org/html/2612.48731v1/framework.png")
+
+        cands_svg = parse_arxiv_figure_candidates(
+            '<article><figure><object type="image/svg+xml" data="2612.47265v1/motivation.svg" width="584" height="203"></object>'
+            '<figcaption>Figure 1: Consolidated whole motivation.</figcaption></figure></article>',
+            "https://arxiv.org/html/2612.47265",
+            max_figures=2,
+        )
+        self.assertEqual(len(cands_svg), 1)
+        self.assertEqual(cands_svg[0]["img_url"], "https://arxiv.org/html/2612.47265v1/motivation.svg")
+
+        # Fallback cleanly when arXiv HTML has no figures / is unavailable
+        with tempfile.TemporaryDirectory() as td:
+            with mock.patch("feedgen.deep_fetch.fetch_bytes", side_effect=RuntimeError("404")):
+                digest, figs = fetch_arxiv_html_and_figures("https://arxiv.org/abs/2612.99999", assets_dir=Path(td))
+            self.assertEqual(digest, "")
+            self.assertEqual(figs, [])
+
+    def test_editorial_renderer_diagram_figures_and_xss_escape(self) -> None:
+        now = datetime(2026, 12, 31, 0, 0, tzinfo=timezone.utc)
+        # Verify paragraph splitting, bullets, **bold**, and XSS escaping (escape BEFORE bold).
+        raw_blob = (
+            "这是一段带有 <script>alert(1)</script> 和 **加粗核心词** 的长段落。"
+            "第一句说明了原来离线打分与真实执行脱钩的问题非常突出，导致很多迭代看起来在涨分其实在退化。"
+            "第二句解释了新方案改用环境真实通过率来约束策略更新，从而显著降低了投机作弊现象。"
+            "第三句补充了作者在多个公开基准上的复现结果以及工程成本变化，方便读者判断值不值得引入自己的工作流。"
+            "\n\n- **关键招数**：用真实环境结果替代口头自评"
+        )
+        rich_html = _format_rich_text_html(raw_blob)
+        self.assertNotIn("<script>", rich_html)
+        self.assertIn("&lt;script&gt;alert(1)&lt;/script&gt;", rich_html)
+        self.assertIn("<strong>加粗核心词</strong>", rich_html)
+        self.assertIn("<li ", rich_html)
+        self.assertIn("<strong>关键招数</strong>", rich_html)
+        self.assertGreaterEqual(rich_html.count("<p "), 2)
+
+        diag = _sanitize_diagram(
+            {
+                "title": "自进化闭环四步走",
+                "steps": [
+                    {"stage": "1. 痛点", "label": "离线假涨分", "detail": "单步预测准但多步崩"},
+                    {"stage": "2. 改动", "label": "结果锚定", "detail": "用最终成败回传奖励"},
+                    {"stage": "3. 闭环", "label": "流量平衡", "detail": "抑制反复绕圈子"},
+                    {"stage": "4. 收益", "label": "稳步提升", "detail": "省成本且更抗噪"},
+                ],
+            }
+        )
+        self.assertIsNotNone(diag)
+        item = {
+            "id": "rsi999888777",
+            "slug": "2026-12-31-rsi-rsi999888777",
+            "column": "rsi",
+            "issue_label": "#002",
+            "issue_date": "2026-12-31",
+            "score": 90,
+            "tag": "自进化机制",
+            "title": "用结果锚定避免 Agent 自嗨",
+            "tldr": "按最终任务成败回传奖励，抑制多轮死循环。",
+            "credibility_note": "arXiv 预印本 · 作者自报 · 已开源代码",
+            "url": "https://arxiv.org/abs/2612.48151",
+            "source_name": "HF Daily Papers",
+            "author": "Demo Lab",
+            "published_at": now.isoformat(),
+            "diagram": diag,
+            "figures": [
+                {
+                    "filename": "2612.48151-fig1.png",
+                    "url": "https://zhitao-zeng.github.io/daily-feeds/assets/papers/2612.48151-fig1.png",
+                    "orig_caption": "Figure 1: Overview of FlowBalance.",
+                    "caption_zh": "左图展示旧方法死循环，右图展示结果锚定后的回传路径。",
+                }
+            ],
+            "sections": [
+                {"label": "30 秒大白话（一听就懂）", "text": "以前像只考选择题不看项目上线。这篇改成看最后能不能交付。"},
+                {"label": "可信度与实验核查", "text": "- **论文状态**：arXiv 预印本"},
+            ],
+            "takeaways": ["**先看闭环**：把验收挂钩真实结果"],
+        }
+        rss_html = render_card_html(item, show_column_badge=True)
+        self.assertNotIn("#2563eb", rss_html.lower())
+        self.assertNotIn("<svg", rss_html.lower())  # SVG-free visual flow card in RSS
+        self.assertIn("流程一图看懂 · 自进化闭环四步走", rss_html)
+        self.assertIn("↓", rss_html)
+        self.assertIn("https://zhitao-zeng.github.io/daily-feeds/assets/papers/2612.48151-fig1.png", rss_html)
+        self.assertIn("图 1 图解：", rss_html)
+        self.assertIn("arXiv 预印本 · 作者自报 · 已开源代码", rss_html)
+
+        web_html = render_article_page_html(item)
+        self.assertNotIn("#2563eb", web_html.lower())
+        self.assertIn("<svg class=\"flow-arrow\"", web_html)
+        self.assertIn("../assets/papers/2612.48151-fig1.png", web_html)
+        self.assertIn("max-width: 700px", web_html)
+        self.assertIn("line-height: 1.8", web_html)
+
+    def test_pipeline_preserves_assets_and_skips_empty_rewrite(self) -> None:
+        with tempfile.TemporaryDirectory() as td:
+            docs_dir = Path(td) / "docs"
+            state_dir = Path(td) / "state"
+            now = datetime(2026, 12, 31, 0, 0, tzinfo=timezone.utc)
+            assets_papers = docs_dir / "assets" / "papers"
+            assets_papers.mkdir(parents=True, exist_ok=True)
+            keep_img = assets_papers / "2612.48151-fig1.png"
+            keep_img.write_bytes(b"\x89PNG\r\n\x1a\n" + b"\x00" * 1024)
+
+            st = FeedState(state_dir=state_dir)
+            st.add_items(
+                [
+                    {
+                        "id": "keepfig12345",
+                        "column": "rsi",
+                        "issue_label": "#001",
+                        "issue_date": "2026-12-31",
+                        "score": 88,
+                        "tag": "自进化机制",
+                        "title": "Existing RSI paper",
+                        "url": "https://arxiv.org/abs/2612.48151",
+                        "published_at": now.isoformat(),
+                        "curated_at": now.isoformat(),
+                        "figures": [
+                            {
+                                "filename": "2612.48151-fig1.png",
+                                "url": "https://zhitao-zeng.github.io/daily-feeds/assets/papers/2612.48151-fig1.png",
+                                "orig_caption": "Fig 1",
+                                "caption_zh": "图解",
+                            }
+                        ],
+                        "sections": [{"label": "30 秒大白话", "text": "内容"}],
+                    }
+                ],
+                now,
+            )
+            st.record_run(1, "2026-12-31", now)
+            st.save()
+
+            # Initial rerender writes docs/ and keeps assets/papers/2612.48151-fig1.png
+            run_pipeline(docs_dir=docs_dir, state_dir=state_dir, rerender=True, now=now)
+            self.assertTrue(keep_img.exists())
+            feed_path = docs_dir / "feed.xml"
+            orig_feed = feed_path.read_text(encoding="utf-8")
+
+            # Subsequent empty run skips docs rewrite for clean no-op
+            later = datetime(2026, 12, 31, 6, 0, tzinfo=timezone.utc)
+            res = run_pipeline(
+                docs_dir=docs_dir,
+                state_dir=state_dir,
+                llm=_FakeLLM(),
+                fetchers={"rsi": lambda: FetchResult(entries=[], sources_ok=1)},
+                columns=["rsi"],
+                now=later,
+            )
+            self.assertTrue(res.get("skipped_rewrite"))
+            self.assertEqual(feed_path.read_text(encoding="utf-8"), orig_feed)
+            self.assertTrue(keep_img.exists())
 
     def test_repo_scripts_and_systemd_have_no_leaked_ids_or_keys(self) -> None:
         repo_root = Path(__file__).resolve().parent.parent

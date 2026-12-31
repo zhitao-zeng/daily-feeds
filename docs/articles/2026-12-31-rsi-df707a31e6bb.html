@@ -1,0 +1,322 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8"/>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>FlowBalance：用完整任务结果做自进化 · 《RSI 实战专栏》</title>
+  <meta name="description" content="只给策略动作打分、用完整 episode 构造目标，把任务结果直接变成训练信号。FlowRL 在 ALFWorld 比 GRPO 最高 +4.69pp、AppWorld +5.91pp。"/>
+  <style>
+    :root {
+      --bg: #faf9f6;
+      --card: #ffffff;
+      --text: #1c1917;
+      --muted: #57534e;
+      --border: #e7e5e4;
+      --pill-bg: #f1f0ec;
+      --primary: #1c1917;
+      --primary-text: #faf9f6;
+      --code-bg: #f5f4f0;
+      --callout-bg: #f5f4f0;
+      --shadow: 0 1px 2px rgba(28, 25, 23, 0.04);
+      --score-high-bg: rgba(16, 185, 129, 0.12);
+      --score-high-fg: #0f766e;
+      --score-high-bd: rgba(16, 185, 129, 0.30);
+      --score-mid-bg: rgba(217, 119, 6, 0.11);
+      --score-mid-fg: #b45309;
+      --score-mid-bd: rgba(217, 119, 6, 0.30);
+    }
+    @media (prefers-color-scheme: dark) {
+      :root {
+        --bg: #0f1115;
+        --card: #161a22;
+        --text: #e7e5e4;
+        --muted: #a8a29e;
+        --border: #272d38;
+        --pill-bg: #202530;
+        --primary: #e7e5e4;
+        --primary-text: #0f1115;
+        --code-bg: #12151c;
+        --callout-bg: #1b2029;
+        --shadow: 0 1px 3px rgba(0, 0, 0, 0.30);
+        --score-high-bg: rgba(16, 185, 129, 0.16);
+        --score-high-fg: #6ee7b7;
+        --score-high-bd: rgba(110, 231, 183, 0.28);
+        --score-mid-bg: rgba(245, 158, 11, 0.15);
+        --score-mid-fg: #fcd34d;
+        --score-mid-bd: rgba(252, 211, 77, 0.28);
+      }
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      font-family: -apple-system, BlinkMacSystemFont, "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", "Noto Sans CJK SC", sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      line-height: 1.8;
+      -webkit-font-smoothing: antialiased;
+    }
+    a { color: inherit; }
+    .badge {
+      display: inline-block;
+      padding: 2px 8px;
+      border-radius: 5px;
+      font-size: 12px;
+      font-weight: 600;
+      line-height: 1.45;
+    }
+    .badge-col { background: var(--pill-bg); color: var(--text); border: 1px solid var(--border); }
+    .badge-tag { border: 1px solid var(--border); color: var(--muted); background: transparent; font-weight: 500; }
+    .badge-score { background: var(--pill-bg); color: var(--text); border: 1px solid var(--border); }
+    .badge-score.score-high { background: var(--score-high-bg); color: var(--score-high-fg); border-color: var(--score-high-bd); }
+    .badge-score.score-mid { background: var(--score-mid-bg); color: var(--score-mid-fg); border-color: var(--score-mid-bd); }
+    .meta-issue { font-size: 12.5px; color: var(--muted); }
+    .art-wrap {
+      max-width: 700px;
+      margin: 0 auto;
+      padding: 28px 20px 72px;
+    }
+    .top-nav {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      margin-bottom: 24px;
+      font-size: 13px;
+      color: var(--muted);
+    }
+    .top-nav a {
+      text-decoration: none;
+      font-weight: 500;
+    }
+    .top-nav a:hover { color: var(--text); text-decoration: underline; }
+    .article-card {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: clamp(22px, 4vw, 40px);
+      box-shadow: var(--shadow);
+    }
+    .meta-row {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 7px;
+      margin-bottom: 16px;
+    }
+    h1 {
+      margin: 0 0 10px 0;
+      font-size: clamp(22px, 3.6vw, 28px);
+      line-height: 1.36;
+      letter-spacing: -0.015em;
+      font-weight: 700;
+    }
+    .orig-title {
+      margin: 0 0 10px 0;
+      font-size: 13px;
+      color: var(--muted);
+      line-height: 1.5;
+    }
+    .byline {
+      margin: 0 0 22px 0;
+      font-size: 13px;
+      color: var(--muted);
+      padding-bottom: 16px;
+      border-bottom: 1px solid var(--border);
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 8px;
+    }
+    .cred-pill {
+      display: inline-block;
+      padding: 1px 8px;
+      border-radius: 4px;
+      background: var(--pill-bg);
+      color: var(--text);
+      font-size: 12px;
+      font-weight: 500;
+    }
+    .tldr {
+      background: var(--callout-bg);
+      border-left: 3px solid var(--muted);
+      border-radius: 0 8px 8px 0;
+      padding: 14px 16px;
+      margin: 0 0 26px 0;
+      font-size: 15px;
+      line-height: 1.72;
+    }
+    .tldr strong {
+      display: block;
+      font-size: 12px;
+      color: var(--muted);
+      margin-bottom: 4px;
+      letter-spacing: 0.04em;
+    }
+    .tldr p { margin: 0; }
+    .art-sec { margin: 26px 0; }
+    .art-sec h2 {
+      margin: 0 0 12px 0;
+      font-size: 16.5px;
+      font-weight: 700;
+      color: var(--text);
+      line-height: 1.4;
+      padding-bottom: 6px;
+      border-bottom: 1px solid var(--border);
+    }
+    .art-sec p {
+      margin: 0 0 13px 0;
+      font-size: 15.5px;
+      line-height: 1.8;
+    }
+    .art-sec ul {
+      margin: 6px 0 14px 0;
+      padding-left: 22px;
+      font-size: 15.5px;
+      line-height: 1.78;
+    }
+    .art-sec li { margin-bottom: 8px; }
+    .paper-fig {
+      margin: 14px 0 20px 0;
+      padding: 12px;
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      background: var(--callout-bg);
+    }
+    .paper-fig img {
+      max-width: 100%;
+      height: auto;
+      display: block;
+      margin: 0 auto;
+      border-radius: 6px;
+    }
+    .paper-fig figcaption {
+      margin: 10px 4px 0 4px;
+      font-size: 13px;
+      line-height: 1.6;
+      color: var(--text);
+    }
+    .orig-fig-cap {
+      display: block;
+      margin-top: 4px;
+      font-size: 12px;
+      color: var(--muted);
+      line-height: 1.5;
+    }
+    .flow-card {
+      margin: 14px 0 18px 0;
+      padding: 16px;
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      background: var(--callout-bg);
+    }
+    .flow-title {
+      font-size: 13px;
+      font-weight: 700;
+      color: var(--text);
+      margin-bottom: 12px;
+      letter-spacing: 0.01em;
+    }
+    .flow-steps {
+      display: flex;
+      flex-direction: column;
+      align-items: stretch;
+    }
+    .flow-step {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 11px 14px;
+    }
+    .flow-stage {
+      font-size: 11.5px;
+      color: var(--muted);
+      margin-bottom: 2px;
+    }
+    .flow-label {
+      font-size: 14.5px;
+      font-weight: 700;
+      line-height: 1.4;
+      color: var(--text);
+    }
+    .flow-detail {
+      font-size: 13.5px;
+      color: var(--muted);
+      line-height: 1.55;
+      margin-top: 2px;
+    }
+    .flow-conn {
+      display: flex;
+      justify-content: center;
+      padding: 4px 0;
+      color: var(--muted);
+      opacity: 0.75;
+    }
+    .art-takeaways {
+      background: var(--callout-bg);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 16px 20px 8px;
+    }
+    .art-takeaways h2 { border-bottom-color: var(--border); }
+    .art-foot {
+      margin-top: 30px;
+      padding-top: 18px;
+      border-top: 1px solid var(--border);
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      font-size: 13px;
+    }
+    .btn-link {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 8px 14px;
+      border-radius: 8px;
+      border: 1px solid var(--border);
+      background: var(--bg);
+      text-decoration: none;
+      font-weight: 600;
+      font-size: 13px;
+    }
+    .btn-link:hover { border-color: var(--muted); }
+    .btn-rss {
+      background: var(--primary);
+      color: var(--primary-text);
+      border-color: var(--primary);
+    }
+  </style>
+</head>
+<body>
+  <div class="art-wrap">
+    <nav class="top-nav">
+      <a href="../">← 返回首页</a>
+      <a href="../issues/2026-12-31.html">本期合集 #002（2026-12-31）</a>
+    </nav>
+    <article class="article-card">
+      <div class="meta-row">
+        <span class="badge badge-score score-high">90 分</span>
+        <span class="badge badge-col">RSI 实战专栏</span>
+        <span class="badge badge-tag">自进化机制</span>
+        <span class="meta-issue">#002</span>
+      </div>
+      <h1>FlowBalance：用完整任务结果做自进化</h1>
+      <p class="orig-title">原标题：Multi-Turn FlowBalance: Outcome-Grounded Self-Improvement for Interactive Agents</p>
+      <div class="byline"><span class="cred-pill">arXiv 预印本 · 作者自报 · 已开源代码</span><span>HF Daily Papers · Tencent Hunyuan (Kishan Panaganti, Zixun Huang, Haitao Mi, Leowei Liang) · 2026-12-30 03:00 CST</span></div>
+      <div class="tldr"><strong>核心结论</strong><p>只给策略动作打分、用完整 episode 构造目标，把任务结果直接变成训练信号。FlowRL 在 ALFWorld 比 GRPO 最高 +4.69pp、AppWorld +5.91pp。</p></div>
+      <section class="art-sec"><h2>30 秒大白话（一听就懂）</h2><p style="margin:0 0 12px 0;line-height:1.76;">多轮推理 Agent 要边查信息边执行动作，一个完整流程叫 episode。过去用 GRPO 这类方法时，长历史里策略动作和环境观察混在一起，单步该不该背锅很难说清。这篇把目标改成「只看策略动作、对照冻结参考、用完整 episode 的结果来打分」，让学习信号不再被中途观察稀释。</p></section><section class="art-sec"><h2>配图与机制拆解</h2><figure class="paper-fig"><a href="../assets/papers/2612.48151-fig1.png" target="_blank" rel="noopener noreferrer"><img src="../assets/papers/2612.48151-fig1.png" alt="图 1 用爬山比喻完整交互策略的最终任务结果，重点看策略如何从山脚走到山顶。" loading="lazy"/></a><figcaption><strong>图 1 图解：</strong>图 1 用爬山比喻完整交互策略的最终任务结果，重点看策略如何从山脚走到山顶。<span class="orig-fig-cap">原图注：Figure 1 : Learn strategies that finish the task. The mountain schematically illustrates the final task outcomes of complete interaction strategies. The low plateau represents valid actions that still leave the task goal unmet. FlowRL learns from terminal outcomes, while FlowBalance adds guidance during training. The energy expressions specify target compon…</span></figcaption></figure>
+<figure class="paper-fig"><a href="../assets/papers/2612.48151-fig2.png" target="_blank" rel="noopener noreferrer"><img src="../assets/papers/2612.48151-fig2.png" alt="ALFWorld 六类任务上 FlowRL 相对 GRPO 的成功率变化热力图（9 个匹配种子）。" loading="lazy"/></a><figcaption><strong>图 2 图解：</strong>ALFWorld 六类任务上 FlowRL 相对 GRPO 的成功率变化热力图（9 个匹配种子）。<span class="orig-fig-cap">原图注：Figure 11 : ALFWorld success changes within task families. Each entry gives the difference in success between FlowRL and configured GRPO, together with the number of task and seed combinations. The figure shows all six task families and all three reliability groups, which are defined using GRPO outcomes from other training seeds. The counts describe the eva…</span></figcaption></figure><div class="flow-card"><div class="flow-title">流程一图看懂 · 完整 episode 结果驱动自进化</div><div class="flow-steps"><div class="flow-step"><div class="flow-stage">1. 原来卡在哪</div><div class="flow-label">长历史反馈难保留</div><div class="flow-detail">策略动作与环境观察混在一起，单步难归因。</div></div><div class="flow-conn"><svg class="flow-arrow" viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 5v14"/><path d="m7 14 5 5 5-5"/></svg></div><div class="flow-step"><div class="flow-stage">2. 核心改动</div><div class="flow-label">只评策略动作</div><div class="flow-detail">对照冻结参考，用完整 episode 构造目标。</div></div><div class="flow-conn"><svg class="flow-arrow" viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 5v14"/><path d="m7 14 5 5 5-5"/></svg></div><div class="flow-step"><div class="flow-stage">3. 验证/闭环</div><div class="flow-label">固定偏移与权重</div><div class="flow-detail">固定 group offsets 与 action-token 权重带入训练。</div></div><div class="flow-conn"><svg class="flow-arrow" viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 5v14"/><path d="m7 14 5 5 5-5"/></svg></div><div class="flow-step"><div class="flow-stage">4. 实际收益</div><div class="flow-label">成功率显著提升</div><div class="flow-detail">ALFWorld +4.69pp，AppWorld +5.91pp。</div></div></div></div></section><section class="art-sec"><h2>核心机制与关键步骤</h2><ul style="margin:8px 0 14px 0;padding-left:20px;"><li style="margin:0 0 8px 0;line-height:1.72;"><strong>只评策略动作</strong>：FlowRL 与 FlowBalance 都对策略动作打分，环境观察不参与评分，避免把环境响应规律误当策略错误。</li><li style="margin:0 0 8px 0;line-height:1.72;"><strong>完整 episode 构造目标</strong>：目标来自同一任务的完整交互 episode，保留 episode 级反馈，而不是只依赖单步奖励。</li><li style="margin:0 0 8px 0;line-height:1.72;"><strong>固定 group offsets 与 action-token 权重</strong>：把目标带入训练 segment 时，用固定偏移和动作 token 权重做归一化，保证统计稳定。</li><li style="margin:0 0 8px 0;line-height:1.72;"><strong>FlowBalance 额外加引导</strong>：在 FlowRL 的终端结果基础上，加入每次更新时保持固定的 guidance，缓解纯终端信号稀疏的问题。</li></ul></section><section class="art-sec"><h2>可信度与实验核查</h2><p style="margin:0 0 12px 0;line-height:1.76;">这是 arXiv 预印本（arXiv:2612.48151），作者来自 Tencent Hunyuan 与 University of Pennsylvania，代码已开源在 github.com/Tencent-Hunyuan/Multi-Turn_FlowBalance。</p>
+<p style="margin:0 0 12px 0;line-height:1.76;">实验覆盖 ALFWorld 与 AppWorld 的八个 model-environment 设置，FlowRL 相对 GRPO 在 ALFWorld 最高 +4.69pp、AppWorld +5.91pp；FlowBalance 在 AppWorld 基线崩溃的设置里仍优于 GRPO。</p>
+<p style="margin:0 0 12px 0;line-height:1.76;">局限是作者自报、无独立复现，且 ALFWorld 只用了 64-task 子集、AppWorld 用 168-task。</p></section><section class="art-sec"><h2>对 RSI / Agent Harness 实战的直接启发</h2><ul style="margin:8px 0 14px 0;padding-left:20px;"><li style="margin:0 0 8px 0;line-height:1.72;"><strong>可借用</strong>：把 episode 级结果作为训练目标，比单步奖励更适合长交互 Agent。</li><li style="margin:0 0 8px 0;line-height:1.72;"><strong>可借用</strong>：对策略动作单独打分、环境观察不参与，能减少归因噪声。</li><li style="margin:0 0 8px 0;line-height:1.72;"><strong>可借用</strong>：用固定 group offsets 与 action-token 权重做目标归一化，提升训练稳定性。</li><li style="margin:0 0 8px 0;line-height:1.72;"><strong>别照搬</strong>：FlowBalance 的 guidance 是每次更新固定，若你的环境引导信号本身不稳定，直接套用可能引入偏差。</li><li style="margin:0 0 8px 0;line-height:1.72;"><strong>别照搬</strong>：当前数字来自作者自报与有限 benchmark，先在小规模交互任务上复现再扩展。</li></ul></section>
+      <section class="art-sec art-takeaways"><h2>可直接带走的要点</h2><ul><li>FlowRL/FlowBalance 用完整 episode 结果构造目标，只评策略动作，避免环境观察稀释学习信号。</li><li>FlowRL 相对 GRPO 在 ALFWorld 最高 +4.69pp、AppWorld +5.91pp，FlowBalance 在 AppWorld 基线崩溃处仍占优。</li><li>代码已开源，但属 arXiv 预印本、作者自报，建议先在小型交互任务复现再规模化。</li></ul></section>
+      <div class="art-foot">
+        <a class="btn-link" href="https://arxiv.org/abs/2612.48151" target="_blank" rel="noopener noreferrer">查看原始来源 ↗</a>
+        <a class="btn-link btn-rss" href="../feed-rsi.xml">订阅本栏 RSS</a>
+      </div>
+    </article>
+  </div>
+</body>
+</html>

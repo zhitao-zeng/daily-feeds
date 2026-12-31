@@ -9,12 +9,32 @@ import re
 import time
 from pathlib import Path
 from typing import Any
+from urllib.parse import urljoin
 
-from .config import KAGGLE_TOKEN_PATH
-from .http_client import fetch_bytes, fetch_json, kaggle_get_json
+from .config import KAGGLE_TOKEN_PATH, SITE_URL
+from .http_client import fetch_bytes, fetch_bytes_with_meta, fetch_json, kaggle_get_json
 from .rss_parser import RawEntry, strip_html
 
 logger = logging.getLogger(__name__)
+
+MAX_PAPER_FIGURES = 2
+MAX_FIGURE_BYTES = 2_500_000  # 2.5 MB hard cap
+_MIN_RASTER_BYTES = 1024
+_MIN_SVG_BYTES = 350
+_ALLOWED_IMG_TYPES = {
+    "image/png": ".png",
+    "image/jpeg": ".jpg",
+    "image/jpg": ".jpg",
+    "image/webp": ".webp",
+    "image/svg+xml": ".svg",
+}
+_EXT_ALLOWLIST = {".png", ".jpg", ".jpeg", ".webp", ".svg"}
+_SKIP_IMG_RE = re.compile(r"(icon|logo|badge|avatar|emoji|math|inline|spinner|pixel|button|\.gif(?:\?|$))", re.I)
+_SKIP_CAPTION_PREFIX_RE = re.compile(r"^\s*(?:table|algorithm|listing|equation)\s*\d*", re.I)
+_FIG_PRIORITY_KW_RE = re.compile(
+    r"\b(overview|architecture|framework|pipeline|method|workflow|diagram|system|paradigm|loop|harness|agent|flowchart|illustration)\b",
+    re.I,
+)
 
 
 def _clean_whitespace(text: str, max_chars: int) -> str:
@@ -168,22 +188,131 @@ def _fetch_hn_discussion_digest(object_id: str, orig_url: str = "", max_chars: i
     return _clean_whitespace("\n\n".join(parts), max_chars)
 
 
-def fetch_arxiv_html_digest(arxiv_url: str, max_chars: int = 5800) -> str:
-    """Fetch arXiv HTML paper text (Abstract + Intro + Method + Results numbers)."""
-    m = re.search(r"arxiv\.org/(?:abs|pdf|html)/([0-9]{4}\.[0-9]{4,5}(?:v\d+)?)", arxiv_url)
+def extract_arxiv_id(url: str, *, strip_version: bool = False) -> str:
+    """Extract canonical arXiv identifier (e.g. 2612.48731 or 2612.48731v1) from URL."""
+    m = re.search(r"arxiv\.org/(?:abs|pdf|html)/([0-9]{4}\.[0-9]{4,5}(?:v\d+)?)", url or "")
     if not m:
         return ""
     aid = m.group(1)
-    html_url = f"https://arxiv.org/html/{aid}"
-    try:
-        raw = fetch_bytes(html_url, timeout=22, retries=1)
-    except Exception as exc:
-        logger.debug("arXiv HTML unavailable for %s: %s", aid, exc)
+    if strip_version:
+        aid = re.sub(r"v\d+$", "", aid)
+    return aid
+
+
+def sanitize_asset_filename(arxiv_id: str, fig_index: int, ext: str) -> str:
+    """Build a traversal-free filename under docs/assets/papers/."""
+    safe_id = re.sub(r"[^0-9.]", "", arxiv_id or "") or "paper"
+    safe_id = safe_id.strip(".") or "paper"
+    idx = max(1, int(fig_index))
+    safe_ext = (ext or "").lower()
+    if safe_ext == ".jpeg":
+        safe_ext = ".jpg"
+    if safe_ext not in _EXT_ALLOWLIST:
+        safe_ext = ".png"
+    return f"{safe_id}-fig{idx}{safe_ext}"
+
+
+def _detect_image_ext(data: bytes, content_type: str, img_url: str) -> str:
+    """Validate image magic bytes and/or Content-Type so HTML error pages never slip in."""
+    if not data:
         return ""
-    text = raw.decode("utf-8", errors="replace")
+    ct = (content_type or "").split(";", 1)[0].strip().lower()
+    if data.startswith(b"\x89PNG\r\n\x1a\n"):
+        return ".png"
+    if data.startswith(b"\xff\xd8\xff"):
+        return ".jpg"
+    if len(data) >= 12 and data[:4] == b"RIFF" and data[8:12] == b"WEBP":
+        return ".webp"
+    head_txt = data[:1024].decode("utf-8", errors="ignore").lstrip().lower()
+    if ("<svg" in head_txt) and ("<html" not in head_txt) and ("<!doctype html" not in head_txt):
+        return ".svg"
+    if ct in _ALLOWED_IMG_TYPES and ("<html" not in head_txt):
+        return _ALLOWED_IMG_TYPES[ct]
+    # Reject unknown binary or HTML payload
+    return ""
+
+
+def parse_arxiv_figure_candidates(html_text: str, base_url: str, max_figures: int = MAX_PAPER_FIGURES) -> list[dict[str, str]]:
+    """Parse arXiv/ar5iv HTML <figure> blocks and pick 1-2 highest-signal figures."""
+    if not html_text:
+        return []
+    m_base = re.search(r'<base[^>]+href=["\']([^"\']+)["\']', html_text, re.I)
+    resolve_base = m_base.group(1).strip() if m_base else base_url
+    figs = re.findall(r"<figure[^>]*>.*?</figure>", html_text, re.S | re.I)
+    candidates: list[tuple[int, int, dict[str, str]]] = []
+    seen_urls: set[str] = set()
+
+    for orig_idx, fig_html in enumerate(figs):
+        # Extract caption text first to skip Table/Algorithm figures
+        m_cap = re.search(r"<figcaption[^>]*>(.*?)</figcaption>", fig_html, re.S | re.I)
+        cap_raw = m_cap.group(1) if m_cap else ""
+        cap_txt = re.sub(r"<[^>]+>", " ", cap_raw)
+        cap_txt = html.unescape(re.sub(r"\s+", " ", cap_txt)).strip()
+        if len(cap_txt) > 360:
+            cap_txt = cap_txt[:359].rstrip() + "…"
+        if cap_txt and _SKIP_CAPTION_PREFIX_RE.match(cap_txt):
+            continue
+
+        img_tags = re.findall(r"<img\b[^>]*>", fig_html, re.I)
+        obj_tags = re.findall(r"<object\b[^>]*>", fig_html, re.I)
+        media_tags = [(t, r'\b(?:src|data-src)=["\']([^"\']+)["\']') for t in img_tags] + [
+            (t, r'\bdata=["\']([^"\']+)["\']') for t in obj_tags
+        ]
+        if not media_tags:
+            continue
+        chosen_src = ""
+        for tag, attr_re in media_tags:
+            m_src = re.search(attr_re, tag, re.I)
+            if not m_src:
+                continue
+            src = html.unescape(m_src.group(1).strip())
+            if not src or src.startswith("data:"):
+                continue
+            if _SKIP_IMG_RE.search(src) or _SKIP_IMG_RE.search(tag):
+                continue
+            # Skip tiny explicit icon dimensions
+            m_w = re.search(r'\bwidth=["\']?(\d+)', tag, re.I)
+            m_h = re.search(r'\bheight=["\']?(\d+)', tag, re.I)
+            if (m_w and int(m_w.group(1)) < 80) or (m_h and int(m_h.group(1)) < 80):
+                continue
+            # Prefer raster/svg image formats over weird assets
+            clean_path = src.split("?", 1)[0].lower()
+            if "." in clean_path.rsplit("/", 1)[-1]:
+                ext = "." + clean_path.rsplit(".", 1)[-1]
+                if ext not in _EXT_ALLOWLIST:
+                    continue
+            chosen_src = src
+            break
+        if not chosen_src:
+            continue
+
+        full_url = urljoin(resolve_base, chosen_src)
+        if not full_url.startswith(("http://", "https://")) or full_url in seen_urls:
+            continue
+        seen_urls.add(full_url)
+
+        score = 0
+        if re.search(r"\bfig(?:ure)?\.?\s*1\b", cap_txt, re.I):
+            score += 50
+        elif re.search(r"\bfig(?:ure)?\.?\s*2\b", cap_txt, re.I):
+            score += 20
+        if _FIG_PRIORITY_KW_RE.search(cap_txt):
+            score += 30
+        if len(cap_txt) >= 30:
+            score += 10
+        if orig_idx == 0:
+            score += 5
+        candidates.append((score, -orig_idx, {"img_url": full_url, "orig_caption": cap_txt, "orig_idx": str(orig_idx)}))
+
+    candidates.sort(key=lambda t: (t[0], t[1]), reverse=True)
+    picked = [item for _, _, item in candidates[:max_figures]]
+    picked.sort(key=lambda d: int(d["orig_idx"]))
+    return [{"img_url": d["img_url"], "orig_caption": d["orig_caption"]} for d in picked]
+
+
+def _extract_article_text_from_arxiv_html(text: str, max_chars: int) -> str:
     if "<article" not in text:
         return ""
-    # Focus on <article> body and strip references/scripts/styles/svg
     m_art = re.search(r"<article[^>]*>(.*)</article>", text, re.S | re.I)
     body = m_art.group(1) if m_art else text
     body = re.sub(r"<(script|style|svg|math|figure|nav|footer)[^>]*>.*?</\1>", " ", body, flags=re.S | re.I)
@@ -197,7 +326,6 @@ def fetch_arxiv_html_digest(arxiv_url: str, max_chars: int = 5800) -> str:
     body = re.sub(r"\n{3,}", "\n\n", body).strip()
     if len(body) < 400:
         return ""
-    # Keep first chunk (Abstract/Intro/Method) + snippet of Experiments/Results if present
     if len(body) <= max_chars:
         return body
     head = body[: int(max_chars * 0.65)]
@@ -207,6 +335,85 @@ def fetch_arxiv_html_digest(arxiv_url: str, max_chars: int = 5800) -> str:
         tail = body[pos : pos + int(max_chars * 0.35)]
         return head.rstrip() + "\n\n...\n\n" + tail.strip()
     return head.rstrip() + "…"
+
+
+def fetch_arxiv_html_and_figures(
+    arxiv_url: str,
+    *,
+    assets_dir: Path | None = None,
+    max_chars: int = 5800,
+    max_figures: int = MAX_PAPER_FIGURES,
+) -> tuple[str, list[dict[str, str]]]:
+    """Fetch arXiv HTML (with ar5iv fallback), return (paper_digest, downloaded_figures)."""
+    raw_aid = extract_arxiv_id(arxiv_url, strip_version=False)
+    clean_aid = extract_arxiv_id(arxiv_url, strip_version=True)
+    if not raw_aid:
+        return "", []
+
+    html_text = ""
+    used_base_url = ""
+    for candidate_url in (
+        f"https://arxiv.org/html/{raw_aid}",
+        f"https://ar5iv.labs.arxiv.org/html/{clean_aid}",
+    ):
+        try:
+            raw = fetch_bytes(candidate_url, timeout=22, retries=1)
+            decoded = raw.decode("utf-8", errors="replace")
+            if "<article" in decoded or "<figure" in decoded:
+                html_text = decoded
+                used_base_url = candidate_url
+                break
+        except Exception as exc:
+            logger.debug("arXiv HTML unavailable at %s: %s", candidate_url, exc)
+            continue
+
+    if not html_text:
+        return "", []
+
+    digest = _extract_article_text_from_arxiv_html(html_text, max_chars=max_chars)
+    figures_out: list[dict[str, str]] = []
+    if assets_dir is not None and max_figures > 0:
+        fig_candidates = parse_arxiv_figure_candidates(html_text, used_base_url, max_figures=max_figures)
+        if fig_candidates:
+            assets_dir.mkdir(parents=True, exist_ok=True)
+            saved_idx = 0
+            for cand in fig_candidates:
+                if saved_idx >= max_figures:
+                    break
+                try:
+                    img_bytes, content_type = fetch_bytes_with_meta(cand["img_url"], timeout=18, retries=1)
+                except Exception as exc:
+                    logger.debug("Figure download failed for %s: %s", cand["img_url"], exc)
+                    continue
+                if len(img_bytes) > MAX_FIGURE_BYTES:
+                    logger.info("Skipping oversized figure (%d bytes): %s", len(img_bytes), cand["img_url"])
+                    continue
+                ext = _detect_image_ext(img_bytes, content_type, cand["img_url"])
+                if not ext:
+                    logger.debug("Skipping non-image figure payload (%s): %s", content_type, cand["img_url"])
+                    continue
+                min_size = _MIN_SVG_BYTES if ext == ".svg" else _MIN_RASTER_BYTES
+                if len(img_bytes) < min_size:
+                    continue
+                saved_idx += 1
+                fname = sanitize_asset_filename(clean_aid, saved_idx, ext)
+                out_path = assets_dir / fname
+                out_path.write_bytes(img_bytes)
+                figures_out.append(
+                    {
+                        "filename": fname,
+                        "url": f"{SITE_URL}/assets/papers/{fname}",
+                        "orig_caption": cand["orig_caption"],
+                        "caption_zh": "",
+                    }
+                )
+    return digest, figures_out
+
+
+def fetch_arxiv_html_digest(arxiv_url: str, max_chars: int = 5800) -> str:
+    """Fetch arXiv HTML paper text (Abstract + Intro + Method + Results numbers)."""
+    digest, _ = fetch_arxiv_html_and_figures(arxiv_url, assets_dir=None, max_chars=max_chars)
+    return digest
 
 
 def _parse_captions_xml_or_json(raw: bytes) -> str:
@@ -329,6 +536,8 @@ def enrich_entry_for_distill(
     entry: RawEntry,
     *,
     kaggle_token_path: Path = KAGGLE_TOKEN_PATH,
+    assets_dir: Path | None = None,
+    figures_out: list[dict[str, str]] | None = None,
 ) -> str:
     """Fetch deep source body right before Stage 2 distillation so only winners pay network cost."""
     extra = entry.extra or {}
@@ -386,16 +595,26 @@ def enrich_entry_for_distill(
 
     elif column_key == "rsi":
         if "arxiv.org/" in entry.url:
-            paper_text = fetch_arxiv_html_digest(entry.url, max_chars=5800)
+            paper_text, figs = fetch_arxiv_html_and_figures(
+                entry.url,
+                assets_dir=assets_dir,
+                max_chars=5800,
+                max_figures=MAX_PAPER_FIGURES,
+            )
+            if figs and figures_out is not None:
+                figures_out.extend(figs)
             if paper_text:
                 chunks.append("【arXiv 论文正文摘录】\n" + paper_text)
+            if figs:
+                cap_lines = [f"- 图 {i+1} 原图注：{f['orig_caption'] or '（无原图注）'}" for i, f in enumerate(figs)]
+                chunks.append("【已提取原论文关键配图】\n" + "\n".join(cap_lines))
         else:
             page_text = fetch_webpage_digest(entry.url, max_chars=5000)
             if page_text:
                 chunks.append("【原文正文摘录】\n" + page_text)
-        # Also keep the rich RSS description from egguo / aprilvkuo if available
+        # Also keep the rich RSS / HF Daily Papers metadata summary if available
         if extra.get("full_summary"):
-            chunks.append("【精选摘要全文】\n" + str(extra["full_summary"])[:2200])
+            chunks.append("【来源元数据与摘要】\n" + str(extra["full_summary"])[:2200])
 
     elif column_key == "sidehustle":
         full_summary = str(extra.get("full_summary") or "").strip()

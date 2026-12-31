@@ -7,31 +7,43 @@
   <meta name="description" content="社区在争 Kaggle 把 Generalist Gaming Agent 日提交上限从5降到1后，队伍合并校验是否应回溯按新上限31计算；官方确认已知晓，工程团队假期后1月初更新，2月22日前解决。"/>
   <style>
     :root {
-      --bg: #f6f7f9;
+      --bg: #faf9f6;
       --card: #ffffff;
-      --text: #111827;
-      --muted: #6b7280;
-      --border: #e5e7eb;
-      --pill-bg: #eef2f7;
-      --primary: #111827;
-      --primary-text: #ffffff;
-      --code-bg: #f3f4f6;
-      --callout-bg: #f1f5f9;
-      --shadow: 0 1px 3px rgba(15, 23, 42, 0.05);
+      --text: #1c1917;
+      --muted: #57534e;
+      --border: #e7e5e4;
+      --pill-bg: #f1f0ec;
+      --primary: #1c1917;
+      --primary-text: #faf9f6;
+      --code-bg: #f5f4f0;
+      --callout-bg: #f5f4f0;
+      --shadow: 0 1px 2px rgba(28, 25, 23, 0.04);
+      --score-high-bg: rgba(16, 185, 129, 0.12);
+      --score-high-fg: #0f766e;
+      --score-high-bd: rgba(16, 185, 129, 0.30);
+      --score-mid-bg: rgba(217, 119, 6, 0.11);
+      --score-mid-fg: #b45309;
+      --score-mid-bd: rgba(217, 119, 6, 0.30);
     }
     @media (prefers-color-scheme: dark) {
       :root {
-        --bg: #0b0e14;
-        --card: #131823;
-        --text: #e5e7eb;
-        --muted: #9ca3af;
-        --border: #252c3b;
-        --pill-bg: #1f2735;
-        --primary: #e5e7eb;
-        --primary-text: #0b0e14;
-        --code-bg: #0f141d;
-        --callout-bg: #1a2232;
-        --shadow: 0 1px 4px rgba(0, 0, 0, 0.35);
+        --bg: #0f1115;
+        --card: #161a22;
+        --text: #e7e5e4;
+        --muted: #a8a29e;
+        --border: #272d38;
+        --pill-bg: #202530;
+        --primary: #e7e5e4;
+        --primary-text: #0f1115;
+        --code-bg: #12151c;
+        --callout-bg: #1b2029;
+        --shadow: 0 1px 3px rgba(0, 0, 0, 0.30);
+        --score-high-bg: rgba(16, 185, 129, 0.16);
+        --score-high-fg: #6ee7b7;
+        --score-high-bd: rgba(110, 231, 183, 0.28);
+        --score-mid-bg: rgba(245, 158, 11, 0.15);
+        --score-mid-fg: #fcd34d;
+        --score-mid-bd: rgba(252, 211, 77, 0.28);
       }
     }
     * { box-sizing: border-box; }
@@ -40,26 +52,28 @@
       font-family: -apple-system, BlinkMacSystemFont, "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", "Noto Sans CJK SC", sans-serif;
       background: var(--bg);
       color: var(--text);
-      line-height: 1.75;
+      line-height: 1.8;
       -webkit-font-smoothing: antialiased;
     }
     a { color: inherit; }
     .badge {
       display: inline-block;
-      padding: 2px 9px;
+      padding: 2px 8px;
       border-radius: 5px;
       font-size: 12px;
       font-weight: 600;
       line-height: 1.45;
     }
-    .badge-col { color: #ffffff; }
-    .badge-tag { border: 1px solid currentColor; background: transparent; }
-    .badge-score { background: var(--pill-bg); color: var(--text); }
+    .badge-col { background: var(--pill-bg); color: var(--text); border: 1px solid var(--border); }
+    .badge-tag { border: 1px solid var(--border); color: var(--muted); background: transparent; font-weight: 500; }
+    .badge-score { background: var(--pill-bg); color: var(--text); border: 1px solid var(--border); }
+    .badge-score.score-high { background: var(--score-high-bg); color: var(--score-high-fg); border-color: var(--score-high-bd); }
+    .badge-score.score-mid { background: var(--score-mid-bg); color: var(--score-mid-fg); border-color: var(--score-mid-bd); }
     .meta-issue { font-size: 12.5px; color: var(--muted); }
     .art-wrap {
-      max-width: 740px;
+      max-width: 700px;
       margin: 0 auto;
-      padding: 28px 20px 64px;
+      padding: 28px 20px 72px;
     }
     .top-nav {
       display: flex;
@@ -68,39 +82,40 @@
       justify-content: space-between;
       gap: 10px;
       margin-bottom: 24px;
-      font-size: 13.5px;
+      font-size: 13px;
       color: var(--muted);
     }
     .top-nav a {
       text-decoration: none;
-      font-weight: 600;
+      font-weight: 500;
     }
     .top-nav a:hover { color: var(--text); text-decoration: underline; }
     .article-card {
       background: var(--card);
       border: 1px solid var(--border);
-      border-top: 4px solid #2563eb;
-      border-radius: 14px;
-      padding: clamp(22px, 4vw, 38px);
+      border-radius: 12px;
+      padding: clamp(22px, 4vw, 40px);
       box-shadow: var(--shadow);
     }
     .meta-row {
       display: flex;
       flex-wrap: wrap;
       align-items: center;
-      gap: 8px;
-      margin-bottom: 14px;
+      gap: 7px;
+      margin-bottom: 16px;
     }
     h1 {
       margin: 0 0 10px 0;
-      font-size: clamp(22px, 3.6vw, 29px);
-      line-height: 1.32;
+      font-size: clamp(22px, 3.6vw, 28px);
+      line-height: 1.36;
       letter-spacing: -0.015em;
+      font-weight: 700;
     }
     .orig-title {
       margin: 0 0 10px 0;
       font-size: 13px;
       color: var(--muted);
+      line-height: 1.5;
     }
     .byline {
       margin: 0 0 22px 0;
@@ -108,48 +123,144 @@
       color: var(--muted);
       padding-bottom: 16px;
       border-bottom: 1px solid var(--border);
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 8px;
+    }
+    .cred-pill {
+      display: inline-block;
+      padding: 1px 8px;
+      border-radius: 4px;
+      background: var(--pill-bg);
+      color: var(--text);
+      font-size: 12px;
+      font-weight: 500;
     }
     .tldr {
       background: var(--callout-bg);
-      border-left: 4px solid #2563eb;
+      border-left: 3px solid var(--muted);
       border-radius: 0 8px 8px 0;
       padding: 14px 16px;
-      margin: 0 0 24px 0;
+      margin: 0 0 26px 0;
       font-size: 15px;
+      line-height: 1.72;
     }
     .tldr strong {
       display: block;
-      font-size: 12.5px;
-      color: #2563eb;
+      font-size: 12px;
+      color: var(--muted);
       margin-bottom: 4px;
-      letter-spacing: 0.02em;
+      letter-spacing: 0.04em;
     }
     .tldr p { margin: 0; }
-    .art-sec { margin: 22px 0; }
+    .art-sec { margin: 26px 0; }
     .art-sec h2 {
-      margin: 0 0 10px 0;
-      font-size: 17px;
-      color: #2563eb;
-      line-height: 1.35;
+      margin: 0 0 12px 0;
+      font-size: 16.5px;
+      font-weight: 700;
+      color: var(--text);
+      line-height: 1.4;
+      padding-bottom: 6px;
+      border-bottom: 1px solid var(--border);
     }
     .art-sec p {
-      margin: 0 0 12px 0;
+      margin: 0 0 13px 0;
       font-size: 15.5px;
+      line-height: 1.8;
     }
     .art-sec ul {
-      margin: 6px 0 12px 0;
+      margin: 6px 0 14px 0;
       padding-left: 22px;
       font-size: 15.5px;
+      line-height: 1.78;
     }
-    .art-sec li { margin-bottom: 7px; }
+    .art-sec li { margin-bottom: 8px; }
+    .paper-fig {
+      margin: 14px 0 20px 0;
+      padding: 12px;
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      background: var(--callout-bg);
+    }
+    .paper-fig img {
+      max-width: 100%;
+      height: auto;
+      display: block;
+      margin: 0 auto;
+      border-radius: 6px;
+    }
+    .paper-fig figcaption {
+      margin: 10px 4px 0 4px;
+      font-size: 13px;
+      line-height: 1.6;
+      color: var(--text);
+    }
+    .orig-fig-cap {
+      display: block;
+      margin-top: 4px;
+      font-size: 12px;
+      color: var(--muted);
+      line-height: 1.5;
+    }
+    .flow-card {
+      margin: 14px 0 18px 0;
+      padding: 16px;
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      background: var(--callout-bg);
+    }
+    .flow-title {
+      font-size: 13px;
+      font-weight: 700;
+      color: var(--text);
+      margin-bottom: 12px;
+      letter-spacing: 0.01em;
+    }
+    .flow-steps {
+      display: flex;
+      flex-direction: column;
+      align-items: stretch;
+    }
+    .flow-step {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 11px 14px;
+    }
+    .flow-stage {
+      font-size: 11.5px;
+      color: var(--muted);
+      margin-bottom: 2px;
+    }
+    .flow-label {
+      font-size: 14.5px;
+      font-weight: 700;
+      line-height: 1.4;
+      color: var(--text);
+    }
+    .flow-detail {
+      font-size: 13.5px;
+      color: var(--muted);
+      line-height: 1.55;
+      margin-top: 2px;
+    }
+    .flow-conn {
+      display: flex;
+      justify-content: center;
+      padding: 4px 0;
+      color: var(--muted);
+      opacity: 0.75;
+    }
     .art-takeaways {
       background: var(--callout-bg);
       border: 1px solid var(--border);
       border-radius: 10px;
-      padding: 14px 18px 6px;
+      padding: 16px 20px 8px;
     }
+    .art-takeaways h2 { border-bottom-color: var(--border); }
     .art-foot {
-      margin-top: 28px;
+      margin-top: 30px;
       padding-top: 18px;
       border-top: 1px solid var(--border);
       display: flex;
@@ -157,7 +268,7 @@
       align-items: center;
       justify-content: space-between;
       gap: 12px;
-      font-size: 13.5px;
+      font-size: 13px;
     }
     .btn-link {
       display: inline-flex;
@@ -173,9 +284,9 @@
     }
     .btn-link:hover { border-color: var(--muted); }
     .btn-rss {
-      background: #2563eb;
-      color: #ffffff;
-      border-color: #2563eb;
+      background: var(--primary);
+      color: var(--primary-text);
+      border-color: var(--primary);
     }
   </style>
 </head>
@@ -187,16 +298,18 @@
     </nav>
     <article class="article-card">
       <div class="meta-row">
-        <span class="badge badge-col" style="background:#2563eb">Kaggle 观察</span>
-        <span class="badge badge-tag" style="border-color:#2563eb;color:#2563eb">主办方与规则</span>
-        <span class="badge badge-score">80/100</span>
+        <span class="badge badge-score score-mid">80 分</span>
+        <span class="badge badge-col">Kaggle 观察</span>
+        <span class="badge badge-tag">主办方与规则</span>
         <span class="meta-issue">#001</span>
       </div>
       <h1>日限骤降1后，合并上限被回溯砍到31</h1>
       <p class="orig-title">原标题：[Generalist Gaming Agent] [Bug Report] Team merge submission cap retroactively dropped to 31 after daily limit changed from 5 to 1 (8赞/11评)</p>
-      <p class="byline">Kaggle 讨论 · generalist-gaming-agent · yinma0902 · 2026-12-29 19:24 CST</p>
+      <div class="byline"><span>Kaggle 讨论 · generalist-gaming-agent · yinma0902 · 2026-12-29 19:24 CST</span></div>
       <div class="tldr"><strong>核心结论</strong><p>社区在争 Kaggle 把 Generalist Gaming Agent 日提交上限从5降到1后，队伍合并校验是否应回溯按新上限31计算；官方确认已知晓，工程团队假期后1月初更新，2月22日前解决。</p></div>
-      <section class="art-sec"><h2>讨论背景与发起人</h2><p style="margin:0 0 12px 0;">发起人 yinma0902（Yin Ma）于 2026-12-23 在 Generalist Gaming Agent 发帖，8赞/11评。主楼报告：第31天合并被拦，提示 combined submission total 137 exceeds max 31；前30天允许5次/天，单队合规可达 30×5+1=151，两队合计 119+18=137 仍低于151，但合并校验用 elapsed_days×新日限 31×1=31，等于回溯抹掉历史5次/天额度；合并截止约第92天（92×1=92），超过92次者即使0提交队友也永久锁合并。</p></section><section class="art-sec"><h2>各方观点与高赞评论拆解</h2><p style="margin:0 0 12px 0;">MartynaPlomecka 3赞（12-28）确认已知晓，工程团队假期，1月初更新；Yin Ma 12-29感谢。zwanski 2赞（12-23）称完全可预测、应通知。MY 12-24建议 max_before_oneaday+max_after_oneaday，Yao Yan 1赞（12-28）称工程团队将看。CPMP -1赞（12-24）认为早用超额度对后来者不公平，LuvDwivedi 1赞反驳不应让后期参与者为早期行为买单；willian oliveira 0赞归因缓存未加载。</p></section><section class="art-sec"><h2>赛场风向与避坑判断</h2><p style="margin:0 0 12px 0;">官方承认规则回溯问题且给明确修复窗口，说明主办方对合并阈值计算不严谨。对生态意味着日限骤降+合并锁死会放大“早提交者优势 vs 公平性”争议；2月22日前应关注1月初官方更新。选手应保留提交记录与合并拦截截图，避免把高提交队伍合并进低提交队伍时触发31硬上限。</p></section>
+      <section class="art-sec"><h2>讨论背景与发起人</h2><p style="margin:0 0 12px 0;line-height:1.76;">发起人 yinma0902（Yin Ma）于 2026-12-23 在 Generalist Gaming Agent 发帖，8赞/11评。主楼报告：第31天合并被拦，提示 combined submission total 137 exceeds max 31；</p>
+<p style="margin:0 0 12px 0;line-height:1.76;">前30天允许5次/天，单队合规可达 30×5+1=151，两队合计 119+18=137 仍低于151，但合并校验用 elapsed_days×新日限 31×1=31，等于回溯抹掉历史5次/天额度；合并截止约第92天（92×1=92），超过92次者即使0提交队友也永久锁合并。</p></section><section class="art-sec"><h2>各方观点与高赞评论拆解</h2><p style="margin:0 0 12px 0;line-height:1.76;">MartynaPlomecka 3赞（12-28）确认已知晓，工程团队假期，1月初更新；Yin Ma 12-29感谢。zwanski 2赞（12-23）称完全可预测、应通知。</p>
+<p style="margin:0 0 12px 0;line-height:1.76;">MY 12-24建议 max_before_oneaday+max_after_oneaday，Yao Yan 1赞（12-28）称工程团队将看。CPMP -1赞（12-24）认为早用超额度对后来者不公平，LuvDwivedi 1赞反驳不应让后期参与者为早期行为买单；willian oliveira 0赞归因缓存未加载。</p></section><section class="art-sec"><h2>赛场风向与避坑判断</h2><p style="margin:0 0 12px 0;line-height:1.76;">官方承认规则回溯问题且给明确修复窗口，说明主办方对合并阈值计算不严谨。对生态意味着日限骤降+合并锁死会放大“早提交者优势 vs 公平性”争议；2月22日前应关注1月初官方更新。选手应保留提交记录与合并拦截截图，避免把高提交队伍合并进低提交队伍时触发31硬上限。</p></section>
       <section class="art-sec art-takeaways"><h2>可直接带走的要点</h2><ul><li>合并校验用 elapsed_days×新日限 31×1=31，回溯抹掉前30天5次/天额度，137&gt;31 被拦。</li><li>MartynaPlomecka 确认已知晓，工程团队假期后1月初更新，2月22日合并截止前解决。</li><li>保留提交记录与合并拦截截图，避免高提交队伍合并进低提交队伍触发31硬上限。</li></ul></section>
       <div class="art-foot">
         <a class="btn-link" href="https://www.kaggle.com/competitions/generalist-gaming-agent/discussion/771653" target="_blank" rel="noopener noreferrer">查看原始来源 ↗</a>

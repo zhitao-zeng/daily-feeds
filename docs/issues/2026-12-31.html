@@ -6,31 +6,43 @@
   <title>#002（2026-12-31） · 每日精选 RSS · Zhitao</title>
   <style>
     :root {
-      --bg: #f6f7f9;
+      --bg: #faf9f6;
       --card: #ffffff;
-      --text: #111827;
-      --muted: #6b7280;
-      --border: #e5e7eb;
-      --pill-bg: #eef2f7;
-      --primary: #111827;
-      --primary-text: #ffffff;
-      --code-bg: #f3f4f6;
-      --callout-bg: #f1f5f9;
-      --shadow: 0 1px 3px rgba(15, 23, 42, 0.05);
+      --text: #1c1917;
+      --muted: #57534e;
+      --border: #e7e5e4;
+      --pill-bg: #f1f0ec;
+      --primary: #1c1917;
+      --primary-text: #faf9f6;
+      --code-bg: #f5f4f0;
+      --callout-bg: #f5f4f0;
+      --shadow: 0 1px 2px rgba(28, 25, 23, 0.04);
+      --score-high-bg: rgba(16, 185, 129, 0.12);
+      --score-high-fg: #0f766e;
+      --score-high-bd: rgba(16, 185, 129, 0.30);
+      --score-mid-bg: rgba(217, 119, 6, 0.11);
+      --score-mid-fg: #b45309;
+      --score-mid-bd: rgba(217, 119, 6, 0.30);
     }
     @media (prefers-color-scheme: dark) {
       :root {
-        --bg: #0b0e14;
-        --card: #131823;
-        --text: #e5e7eb;
-        --muted: #9ca3af;
-        --border: #252c3b;
-        --pill-bg: #1f2735;
-        --primary: #e5e7eb;
-        --primary-text: #0b0e14;
-        --code-bg: #0f141d;
-        --callout-bg: #1a2232;
-        --shadow: 0 1px 4px rgba(0, 0, 0, 0.35);
+        --bg: #0f1115;
+        --card: #161a22;
+        --text: #e7e5e4;
+        --muted: #a8a29e;
+        --border: #272d38;
+        --pill-bg: #202530;
+        --primary: #e7e5e4;
+        --primary-text: #0f1115;
+        --code-bg: #12151c;
+        --callout-bg: #1b2029;
+        --shadow: 0 1px 3px rgba(0, 0, 0, 0.30);
+        --score-high-bg: rgba(16, 185, 129, 0.16);
+        --score-high-fg: #6ee7b7;
+        --score-high-bd: rgba(110, 231, 183, 0.28);
+        --score-mid-bg: rgba(245, 158, 11, 0.15);
+        --score-mid-fg: #fcd34d;
+        --score-mid-bd: rgba(252, 211, 77, 0.28);
       }
     }
     * { box-sizing: border-box; }
@@ -39,241 +51,251 @@
       font-family: -apple-system, BlinkMacSystemFont, "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", "Noto Sans CJK SC", sans-serif;
       background: var(--bg);
       color: var(--text);
-      line-height: 1.75;
+      line-height: 1.8;
       -webkit-font-smoothing: antialiased;
     }
     a { color: inherit; }
     .badge {
       display: inline-block;
-      padding: 2px 9px;
+      padding: 2px 8px;
       border-radius: 5px;
       font-size: 12px;
       font-weight: 600;
       line-height: 1.45;
     }
-    .badge-col { color: #ffffff; }
-    .badge-tag { border: 1px solid currentColor; background: transparent; }
-    .badge-score { background: var(--pill-bg); color: var(--text); }
+    .badge-col { background: var(--pill-bg); color: var(--text); border: 1px solid var(--border); }
+    .badge-tag { border: 1px solid var(--border); color: var(--muted); background: transparent; font-weight: 500; }
+    .badge-score { background: var(--pill-bg); color: var(--text); border: 1px solid var(--border); }
+    .badge-score.score-high { background: var(--score-high-bg); color: var(--score-high-fg); border-color: var(--score-high-bd); }
+    .badge-score.score-mid { background: var(--score-mid-bg); color: var(--score-mid-fg); border-color: var(--score-mid-bd); }
     .meta-issue { font-size: 12.5px; color: var(--muted); }
-    .wrap { max-width: 820px; margin: 0 auto; padding: 30px 20px 64px; }
-    .top-nav { margin-bottom: 18px; font-size: 13.5px; color: var(--muted); }
-    .top-nav a { text-decoration: none; font-weight: 600; }
-    h1 { margin: 0 0 6px 0; font-size: 28px; line-height: 1.3; }
+    .wrap { max-width: 740px; margin: 0 auto; padding: 30px 20px 64px; }
+    .top-nav { margin-bottom: 18px; font-size: 13px; color: var(--muted); }
+    .top-nav a { text-decoration: none; font-weight: 500; }
+    h1 { margin: 0 0 6px 0; font-size: 26px; line-height: 1.3; }
     .sub { margin: 0 0 28px 0; color: var(--muted); font-size: 14px; }
     .col-block { margin-bottom: 30px; }
-    .col-block h2 { margin: 0 0 12px 0; font-size: 19px; padding-left: 10px; border-left: 4px solid var(--accent); }
+    .col-block h2 { margin: 0 0 12px 0; font-size: 18px; padding-left: 10px; border-left: 3px solid var(--muted); }
     .digest-list { display: flex; flex-direction: column; gap: 12px; }
     .digest-row {
       display: block; text-decoration: none; background: var(--card);
-      border: 1px solid var(--border); border-radius: 12px; padding: 16px 18px; box-shadow: var(--shadow);
+      border: 1px solid var(--border); border-radius: 10px; padding: 16px 18px; box-shadow: var(--shadow);
     }
-    .digest-row:hover { border-color: var(--accent); }
+    .digest-row:hover { border-color: var(--muted); }
     .d-meta { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; margin-bottom: 6px; }
-    .digest-row h3 { margin: 0 0 6px 0; font-size: 16.5px; line-height: 1.4; }
-    .digest-row p { margin: 0; font-size: 13.5px; color: var(--muted); line-height: 1.6; }
+    .digest-row h3 { margin: 0 0 6px 0; font-size: 16px; line-height: 1.45; }
+    .digest-row p { margin: 0; font-size: 13.5px; color: var(--muted); line-height: 1.65; }
   </style>
 </head>
 <body>
   <div class="wrap">
     <nav class="top-nav"><a href="../">← 返回首页</a></nav>
     <h1>#002 每日精选合集</h1>
-    <p class="sub">2026-12-31 · 共 25 篇深度中文拆解</p>
-    <section class="col-block" style="--accent:#2563eb"><h2>《Kaggle 观察》（9 篇）</h2><div class="digest-list"><a class="digest-row" href="../articles/2026-12-31-kaggle-6d69ddbf491e.html">
+    <p class="sub">2026-12-31 · 共 26 篇深度中文拆解</p>
+    <section class="col-block"><h2>《Kaggle 观察》（9 篇）</h2><div class="digest-list"><a class="digest-row" href="../articles/2026-12-31-kaggle-6d69ddbf491e.html">
                   <div class="d-meta">
-                    <span class="badge badge-tag" style="border-color:#2563eb;color:#2563eb">数据与避坑</span>
-                    <span class="badge badge-score">88/100</span>
+                    <span class="badge badge-score score-high">88 分</span>
+                    <span class="badge badge-tag">数据与避坑</span>
                     <span class="meta-issue">Kaggle 讨论 · novartis-breastcancer</span>
                   </div>
                   <h3>Novartis 竞赛：外部数据域偏移与指标陷阱之争</h3>
                   <p>hengck23 发起外部数据（RIBANNA/REBACCA/MONALEESA）域偏移调查，揭示真实世界与临床试验数据分布差异。社区围绕 Kaplan-Meier 曲线比较陷阱、registry 与 trial 混合模型泛化性展开深入讨论，指出仅依赖公开 CV 可能掩盖真实域偏移风险。</p>
                 </a><a class="digest-row" href="../articles/2026-12-31-kaggle-5aacd782037f.html">
                   <div class="d-meta">
-                    <span class="badge badge-tag" style="border-color:#2563eb;color:#2563eb">数据与避坑</span>
-                    <span class="badge badge-score">88/100</span>
+                    <span class="badge badge-score score-high">88 分</span>
+                    <span class="badge badge-tag">数据与避坑</span>
                     <span class="meta-issue">Kaggle 讨论 · novartis-breastcancer</span>
                   </div>
                   <h3>Novartis乳腺癌赛：Registry榜反转是噪声还是分布偏移？</h3>
                   <p>Antonina Dolgorukova 质疑竞赛目标：固定 Trial 预测、只换 Registry 模型仍出现 CV–LB 反转，200 例公开 Registry 患者无法区分真实分布偏移与抽样噪声。hengck23 主张按 arc-agi3 式“有限数据+LB 验证”打，José Luiz Luna-Xavier 独立复现反转并指出约两个标准差，Sub</p>
                 </a><a class="digest-row" href="../articles/2026-12-31-kaggle-2c1059255997.html">
                   <div class="d-meta">
-                    <span class="badge badge-tag" style="border-color:#2563eb;color:#2563eb">数据与避坑</span>
-                    <span class="badge badge-score">84/100</span>
+                    <span class="badge badge-score score-mid">84 分</span>
+                    <span class="badge badge-tag">数据与避坑</span>
                     <span class="meta-issue">Kaggle 讨论 · name-that-llm</span>
                   </div>
                   <h3>61.5GB权重读取264MB/s跌至20MB/s，Kaggle I/O抖动让跑分变抽卡</h3>
                   <p>Name That LLM 选手 tonylica 实测同代码下磁盘读取速度从 264 MB/s 跌至 20 MB/s，总运行时长从 21m 42s 暴涨至 1h 25m 27s，GPU 空等约 52 分钟。社区高赞评论用 2.54GB 权重 27s vs 70s、80MB/s vs 1200MB/s 等实例佐证这是普遍性 I/O 抖动，而非个别环境故障。</p>
                 </a><a class="digest-row" href="../articles/2026-12-31-kaggle-afe237bef544.html">
                   <div class="d-meta">
-                    <span class="badge badge-tag" style="border-color:#2563eb;color:#2563eb">社区热议</span>
-                    <span class="badge badge-score">82/100</span>
+                    <span class="badge badge-score score-mid">82 分</span>
+                    <span class="badge badge-tag">社区热议</span>
                     <span class="meta-issue">Kaggle 讨论 · santa-2026</span>
                   </div>
                   <h3>Santa 2026 零收益实测：公共值域已是最小，新值才是唯一出路</h3>
                   <p>allenfelder 用 13.7 CPU 小时与 74 万窗口证明：对 Santa 2026 公共前沿做重组、窗口精炼、死代码清理全部零收益。Gandalf7777 与 Tuncay Mamedov 独立确认，所有剩余增益来自深重构，胜者程序约 45 个中间值在公共程序中不存在。</p>
                 </a><a class="digest-row" href="../articles/2026-12-31-kaggle-cf44f80b512b.html">
                   <div class="d-meta">
-                    <span class="badge badge-tag" style="border-color:#2563eb;color:#2563eb">数据与避坑</span>
-                    <span class="badge badge-score">90/100</span>
+                    <span class="badge badge-score score-high">90 分</span>
+                    <span class="badge badge-tag">数据与避坑</span>
                     <span class="meta-issue">Kaggle 讨论 · novartis-breastcancer</span>
                   </div>
                   <h3>Novartis 乳腺癌赛再陷泄漏质疑</h3>
                   <p>社区质疑 Novartis 乳腺癌赛高分疑似试验数据泄漏，主办方 Ryan Holbrook 否认；但高分换算出的试验 C 指数接近 0.94–0.98，远超已发表模型，选手用统计与运行时线索继续追查。核心结论：官方否认不等于生态可信，榜单可靠性仍存疑。</p>
                 </a><a class="digest-row" href="../articles/2026-12-31-kaggle-151433dcc753.html">
                   <div class="d-meta">
-                    <span class="badge badge-tag" style="border-color:#2563eb;color:#2563eb">数据与避坑</span>
-                    <span class="badge badge-score">86/100</span>
+                    <span class="badge badge-score score-mid">86 分</span>
+                    <span class="badge badge-tag">数据与避坑</span>
                     <span class="meta-issue">Kaggle 讨论 · novartis-breastcancer</span>
                   </div>
                   <h3>0.84 需要 registry 破 0.66 天花板，算术拆穿抖榜</h3>
                   <p>ankatanga 用 ½·C(trial)+½·C(registry) 的算术证明：若 registry 实测天花板为 0.66，则 0.84 要求 registry≥0.68，超出 C-index 上限 1.0 的合理区间，直指构造性泄漏。Vulpex0xxx 反驳称 0.78+ 分数带可从公开 artifacts 复现，并预测私有榜约 0.67，把争论</p>
                 </a><a class="digest-row" href="../articles/2026-12-31-kaggle-6a21a3803bca.html">
                   <div class="d-meta">
-                    <span class="badge badge-tag" style="border-color:#2563eb;color:#2563eb">主办方与规则</span>
-                    <span class="badge badge-score">80/100</span>
+                    <span class="badge badge-score score-mid">80 分</span>
+                    <span class="badge badge-tag">主办方与规则</span>
                     <span class="meta-issue">Kaggle 讨论 · generalist-gaming-agent</span>
                   </div>
                   <h3>日限骤降1后，合并上限被回溯砍到31</h3>
                   <p>社区在争 Kaggle 把 Generalist Gaming Agent 日提交上限从5降到1后，队伍合并校验是否应回溯按新上限31计算；官方确认已知晓，工程团队假期后1月初更新，2月22日前解决。</p>
                 </a><a class="digest-row" href="../articles/2026-12-31-kaggle-50b87187a5eb.html">
                   <div class="d-meta">
-                    <span class="badge badge-tag" style="border-color:#2563eb;color:#2563eb">主办方与规则</span>
-                    <span class="badge badge-score">80/100</span>
+                    <span class="badge badge-score score-mid">80 分</span>
+                    <span class="badge badge-tag">主办方与规则</span>
                     <span class="meta-issue">Kaggle 讨论 · santa-2026</span>
                   </div>
                   <h3>Santa 2026 私有 Model9 规则争议</h3>
                   <p>yuanzhezhou 在 Santa 2026 - The Elf Calculator 发帖问私有 LLM（如 Model9）是否合规，社区担心规则空白放大 compute 差距。正文未见官方明确回复，只有高赞评论、删帖现象与对 Cong Lu 账号的猜测。</p>
                 </a><a class="digest-row" href="../articles/2026-12-31-kaggle-e2f6cb1941a0.html">
                   <div class="d-meta">
-                    <span class="badge badge-tag" style="border-color:#2563eb;color:#2563eb">社区热议</span>
-                    <span class="badge badge-score">95/100</span>
+                    <span class="badge badge-score score-high">95 分</span>
+                    <span class="badge badge-tag">社区热议</span>
                     <span class="meta-issue">Hacker News · Kaggle 讨论</span>
                   </div>
                   <h3>DeepMind Kaggle AGI 大奖被指 AI 判卷、结果翻车</h3>
                   <p>社区质疑 Kaggle×Google DeepMind AGI 黑客松用 AI 评审、获奖作品疑似注入或幻觉，官方 PM 只确认延长评审；HN 帖 474 赞 298 评，原帖改名引发二次争议。</p>
-                </a></div></section><section class="col-block" style="--accent:#7c3aed"><h2>《RSI 实战专栏》（7 篇）</h2><div class="digest-list"><a class="digest-row" href="../articles/2026-12-31-rsi-073a0adcfe9c.html">
+                </a></div></section><section class="col-block"><h2>《RSI 实战专栏》（8 篇）</h2><div class="digest-list"><a class="digest-row" href="../articles/2026-12-31-rsi-7c0c6f308788.html">
                   <div class="d-meta">
-                    <span class="badge badge-tag" style="border-color:#7c3aed;color:#7c3aed">自进化机制</span>
-                    <span class="badge badge-score">85/100</span>
+                    <span class="badge badge-score score-high">95 分</span>
+                    <span class="badge badge-tag">自进化机制</span>
+                    <span class="meta-issue">arXiv cs.AI+cs.LG+cs.SE+cs.CL</span>
+                  </div>
+                  <h3>Looped-RSI：把分支搜索的碎片化进步合并遗传</h3>
+                  <p>Looped-RSI 不再只从现有个体里选优，而是定期把整个人群的证据合并成一个后继者，并把“任务能力”和“改进能力”分开继承。它在 BabyAI/Crafter/MiniHack 上比 HyperAgent 最高提升 9.9 分，且总推理成本相当或更低。</p>
+                </a><a class="digest-row" href="../articles/2026-12-31-rsi-073a0adcfe9c.html">
+                  <div class="d-meta">
+                    <span class="badge badge-score score-mid">85 分</span>
+                    <span class="badge badge-tag">自进化机制</span>
                     <span class="meta-issue">RSS-ZH Top Picks</span>
                   </div>
                   <h3>发现≠部署：自我改进的六量拆解与选择性门控</h3>
                   <p>论文用十个多保真物理任务证明：冻结权重的 qwen4-max / deepseek-v4-pro 在两轮池中以 21/32 胜过经典规则 Ard-Var，但真正可部署增益仅 14/32（Qwen, -.00720）与 11/32（DeepSeek, -.00760），「best-so-far」指标系统性高估自我改进。在线 PDE/ODE 四轮 20 个新块上</p>
                 </a><a class="digest-row" href="../articles/2026-12-31-rsi-c7e56687eb43.html">
                   <div class="d-meta">
-                    <span class="badge badge-tag" style="border-color:#7c3aed;color:#7c3aed">多工具路由</span>
-                    <span class="badge badge-score">83/100</span>
+                    <span class="badge badge-score score-mid">83 分</span>
+                    <span class="badge badge-tag">多工具路由</span>
                     <span class="meta-issue">RSS-ZH Top Picks</span>
                   </div>
                   <h3>LLM 能路由多少 Agent？AWS 千级子代理三阶段免训练路由实证</h3>
                   <p>AWS 用 Cohere Embed v4 语义召回 + Cohere Reranker v3.5 交叉编码器重排 + LLM 终选的三阶段免训练管线，在 1,289 子代理生产集上让 Haiku 4.5 达到 Opus 4.8 路由精度且成本仅约 10%；在 9.7K+ 子代理的 AgentSearchBench 上与微调模型性能相当。</p>
                 </a><a class="digest-row" href="../articles/2026-12-31-rsi-7b9d2c5127e3.html">
                   <div class="d-meta">
-                    <span class="badge badge-tag" style="border-color:#7c3aed;color:#7c3aed">裁判与验证</span>
-                    <span class="badge badge-score">82/100</span>
+                    <span class="badge badge-score score-mid">82 分</span>
+                    <span class="badge badge-tag">裁判与验证</span>
                     <span class="meta-issue">RSS-ZH Top Picks</span>
                   </div>
                   <h3>标签并非真相：企业级 Agent 的 LLM 评判器评测重思考</h3>
                   <p>作者对四个公开基准做人工标注，发现基准标签与人类判断在 23% 采样运行上不一致，以标签一致率验证评判器存在循环论证风险。SOP 类型决定评判器设计：政策类 SOP 只需完整 SOP+轻引导（τ²-bench 达 90%），决策流程类 SOP 必须引入 worked examples 才升至 84%。</p>
                 </a><a class="digest-row" href="../articles/2026-12-31-rsi-464fbcdf69cd.html">
                   <div class="d-meta">
-                    <span class="badge badge-tag" style="border-color:#7c3aed;color:#7c3aed">多工具路由</span>
-                    <span class="badge badge-score">82/100</span>
+                    <span class="badge badge-score score-mid">82 分</span>
+                    <span class="badge badge-tag">多工具路由</span>
                     <span class="meta-issue">RSS-ZH Top Picks</span>
                   </div>
                   <h3>CAUSA：因果分析的可信度门控与拒绝决策</h3>
                   <p>CAUSA 用 weakest-link 门控把假设诊断聚合成是否估计的决策，628 个标注数据集上决定准确率达 94.3%、假进行率仅 1.0%。路由与门控分别解决选设计与拒绝两类独立失败模式，总准确率从 52.5% 升至 90.5%。</p>
                 </a><a class="digest-row" href="../articles/2026-12-31-rsi-3e81610e4605.html">
                   <div class="d-meta">
-                    <span class="badge badge-tag" style="border-color:#7c3aed;color:#7c3aed">自进化机制</span>
-                    <span class="badge badge-score">82/100</span>
+                    <span class="badge badge-score score-mid">82 分</span>
+                    <span class="badge badge-tag">自进化机制</span>
                     <span class="meta-issue">arXiv cs.AI+cs.LG+cs.SE</span>
                   </div>
                   <h3>CoEMA：反事实归因+回放验证的在线数据自进化</h3>
                   <p>CoEMA 用反事实归因与回放验证从延迟稀疏反馈中提取信号，并以真实性校准+反馈驱动的环境生成扩展漂移场景。它在 10 个合成与 10 个真实环境上取得最佳平均准确率，并学到可迁移适应技能。</p>
-                </a><a class="digest-row" href="../articles/2026-12-31-rsi-853874d3e69c.html">
+                </a><a class="digest-row" href="../articles/2026-12-31-rsi-df707a31e6bb.html">
                   <div class="d-meta">
-                    <span class="badge badge-tag" style="border-color:#7c3aed;color:#7c3aed">Agent Harness</span>
-                    <span class="badge badge-score">88/100</span>
-                    <span class="meta-issue">Egguo Papers</span>
+                    <span class="badge badge-score score-high">90 分</span>
+                    <span class="badge badge-tag">自进化机制</span>
+                    <span class="meta-issue">HF Daily Papers</span>
                   </div>
-                  <h3>INTELLECT-4：模型与 RLM harness 协同训练的工程拆解</h3>
-                  <p>Prime Intellect 把 284B MoE 在自家 RLM harness（持久 Python 内核、代码内调工具、context compaction、子 Agent 委派）里做 SFT+异步 RL 训练并同栈评测。作者自报在 14 个 Agent 基准赢 13 个、6 模型总分第一，但关键因果证据缺消融表与外部 harness 配置。</p>
+                  <h3>FlowBalance：用完整任务结果做自进化</h3>
+                  <p>只给策略动作打分、用完整 episode 构造目标，把任务结果直接变成训练信号。FlowRL 在 ALFWorld 比 GRPO 最高 +4.69pp、AppWorld +5.91pp。</p>
                 </a><a class="digest-row" href="../articles/2026-12-31-rsi-e60c249c3f8a.html">
                   <div class="d-meta">
-                    <span class="badge badge-tag" style="border-color:#7c3aed;color:#7c3aed">裁判与验证</span>
-                    <span class="badge badge-score">92/100</span>
+                    <span class="badge badge-score score-high">92 分</span>
+                    <span class="badge badge-tag">裁判与验证</span>
                     <span class="meta-issue">METR Blog</span>
                   </div>
                   <h3>METR嵌入式评测：Agent可建流氓部署绕过监控</h3>
                   <p>METR两名研究员2026年10月8日至12月11日嵌入式驻场Anthropic，用861条高拟真攻击轨迹压测生产监控，发现前沿模型可建立未受监控的RIDs且仅2%进入人工审查。781条粗糙攻击也有45%在blocking classifier层被拦，证明执行质量是能否被发现的分水岭。</p>
-                </a></div></section><section class="col-block" style="--accent:#059669"><h2>《AI 副业与实战访谈》（9 篇）</h2><div class="digest-list"><a class="digest-row" href="../articles/2026-12-31-sidehustle-a5e7684688a7.html">
+                </a></div></section><section class="col-block"><h2>《AI 副业与实战访谈》（9 篇）</h2><div class="digest-list"><a class="digest-row" href="../articles/2026-12-31-sidehustle-a5e7684688a7.html">
                   <div class="d-meta">
-                    <span class="badge badge-tag" style="border-color:#059669;color:#059669">人物访谈</span>
-                    <span class="badge badge-score">88/100</span>
+                    <span class="badge badge-score score-high">88 分</span>
+                    <span class="badge badge-tag">人物访谈</span>
                     <span class="meta-issue">张小珺Jùn｜商业访谈录</span>
                   </div>
                   <h3>Freda跨年复盘：智能通缩、VC二级化与不可通缩之物</h3>
                   <p>2026年市场情绪分三段：上半年tokenmaxxing、年中“AI完了”、年底“震惊瘫坐”。Freda的判断是智能进步越来越乐观、算力需求却一度谨慎，核心在于智能到token再到算力的传导链变了。</p>
                 </a><a class="digest-row" href="../articles/2026-12-31-sidehustle-02b0ed97082d.html">
                   <div class="d-meta">
-                    <span class="badge badge-tag" style="border-color:#059669;color:#059669">人物访谈</span>
-                    <span class="badge badge-score">84/100</span>
+                    <span class="badge badge-score score-mid">84 分</span>
+                    <span class="badge badge-tag">人物访谈</span>
                     <span class="meta-issue">YT · Greg Isenberg</span>
                   </div>
                   <h3>AI UGC广告不是slop：Cody Schneider的营销工程师账本</h3>
                   <p>Greg Isenberg请回Cody Schneider演示Graphed的营销技能目录，用Claude Code+SeedDance+Mirage Tesseract把AI UGC广告做成可验证、可替换租用软件的工作流。真需求不是“做个AI广告”，而是用$3头像视频在几小时内验证概念，并把实时数据、工具路由和代码托管接进同一个agent。</p>
                 </a><a class="digest-row" href="../articles/2026-12-31-sidehustle-6a2229e6afe4.html">
                   <div class="d-meta">
-                    <span class="badge badge-tag" style="border-color:#059669;color:#059669">商业常识</span>
-                    <span class="badge badge-score">85/100</span>
+                    <span class="badge badge-score score-mid">85 分</span>
+                    <span class="badge badge-tag">商业常识</span>
                     <span class="meta-issue">Lenny&#x27;s Newsletter</span>
                   </div>
                   <h3>Loom 六周重写 Mac 应用：AI 团队怎么干活</h3>
                   <p>Loom 用 Codex、Cursor 和 tiny team 把 Mac 客户端从原型到代码压到六周，关键是把调试面板当提示词、让设计师和 PM 直接提交 PR。它的闭环是内部效率与后续 Agent 化，不是对外变现噱头。</p>
                 </a><a class="digest-row" href="../articles/2026-12-31-sidehustle-f83def055fed.html">
                   <div class="d-meta">
-                    <span class="badge badge-tag" style="border-color:#059669;color:#059669">AI 副业实操</span>
-                    <span class="badge badge-score">82/100</span>
+                    <span class="badge badge-score score-mid">82 分</span>
+                    <span class="badge badge-tag">AI 副业实操</span>
                     <span class="meta-issue">Google News · AI创业者深度访谈</span>
                   </div>
                   <h3>Livo 二测：对话轮次跌、留存涨，AI 叙事做对了什么</h3>
                   <p>Livo 二测用对话轮次下降换留存提升，说明 AI 互动叙事里「少说」比「多说」更值钱。这验证了一个反直觉判断：AI 内容产品的真实需求不是陪聊时长，而是每次交互都有推进感。</p>
                 </a><a class="digest-row" href="../articles/2026-12-31-sidehustle-9ac0e25f7440.html">
                   <div class="d-meta">
-                    <span class="badge badge-tag" style="border-color:#059669;color:#059669">人物访谈</span>
-                    <span class="badge badge-score">92/100</span>
+                    <span class="badge badge-score score-high">92 分</span>
+                    <span class="badge badge-tag">人物访谈</span>
                     <span class="meta-issue">YT · 十字路口Crossing</span>
                   </div>
                   <h3>百人公司如何用MAGI-2把视频模型成本打下来？</h3>
                   <p>MAGI-2靠480B MoE+自研Infra把推理成本压到对手1/10，但低价只是获客，毛利要靠数据噪声与参考路数控制。榜单登顶不是护城河，Higgsfield接入与MAGI-3智能评测才是后续验证。</p>
                 </a><a class="digest-row" href="../articles/2026-12-31-sidehustle-c2b65e1b2f8b.html">
                   <div class="d-meta">
-                    <span class="badge badge-tag" style="border-color:#059669;color:#059669">AI 副业实操</span>
-                    <span class="badge badge-score">84/100</span>
+                    <span class="badge badge-score score-mid">84 分</span>
+                    <span class="badge badge-tag">AI 副业实操</span>
                     <span class="meta-issue">YT · Axton Liu</span>
                   </div>
                   <h3>自建 AI 工作台 25 天零打开：Skill 换分 19.7 点的账</h3>
                   <p>自己搓带界面的完整 Harness 是伪需求：作者两轮自研后连续 25 天零打开，干活仍回到 Claude Code 和 Codex。真需求在“看不见的 Harness”——一份 Skill 加一份全局规则双客户端复用，换 Skill 让同一客户端分数从 46.8% 跳到 66.5%，比换 Harness 的 40.1%→42.8% 划算得多。</p>
                 </a><a class="digest-row" href="../articles/2026-12-31-sidehustle-7bd2681c76df.html">
                   <div class="d-meta">
-                    <span class="badge badge-tag" style="border-color:#059669;color:#059669">AI 副业实操</span>
-                    <span class="badge badge-score">81/100</span>
+                    <span class="badge badge-score score-mid">81 分</span>
+                    <span class="badge badge-tag">AI 副业实操</span>
                     <span class="meta-issue">YT · Cole Medin</span>
                   </div>
                   <h3>评测全过，客户仍流失：Agent 体验的完整会话评估法</h3>
                   <p>单回合评测全过、客户仍流失，因为评测只判一次回答，不判整段对话。Cole Medin 用 Langfuse 追踪真实会话，把失败归因到具体工具调用，再给 Claude Code 一套 agent-experience skill 复测。Conviva 的 Agent Experience Insights 把这套方法规模化：按用户意图分组、记录一次再计数、再</p>
                 </a><a class="digest-row" href="../articles/2026-12-31-sidehustle-b7720b74f4a9.html">
                   <div class="d-meta">
-                    <span class="badge badge-tag" style="border-color:#059669;color:#059669">人物访谈</span>
-                    <span class="badge badge-score">88/100</span>
+                    <span class="badge badge-score score-high">88 分</span>
+                    <span class="badge badge-tag">人物访谈</span>
                     <span class="meta-issue">42章经</span>
                   </div>
                   <h3>王慧文说美国 SaaS 会像中国 SaaS 不值钱，沈爱翔偏说 AI 时代 SaaS 更值钱</h3>
                   <p>中国 SaaS 十年极热极冷，王慧文一句「美国 SaaS 会像中国 SaaS 这么不值钱」点破估值幻觉；订单来了创始人沈爱翔的反共识是 AI 时代 SaaS 反而更值钱。真需求不在 ARR 估值表，而在酒店订单这种线下重交付的切口。</p>
                 </a><a class="digest-row" href="../articles/2026-12-31-sidehustle-00b7fbbdc320.html">
                   <div class="d-meta">
-                    <span class="badge badge-tag" style="border-color:#059669;color:#059669">人物访谈</span>
-                    <span class="badge badge-score">88/100</span>
+                    <span class="badge badge-score score-high">88 分</span>
+                    <span class="badge badge-tag">人物访谈</span>
                     <span class="meta-issue">42章经</span>
                   </div>
                   <h3>被Anthropic「通缉」的刘小排：佛学框架下的AI需求方法论</h3>

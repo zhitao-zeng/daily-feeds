@@ -71,16 +71,52 @@ def article_url(item: dict[str, Any]) -> str:
     return f"{SITE_URL}/articles/{article_slug(item)}.html"
 
 
+def _inline_md_escape(text: str) -> str:
+    """HTML-escape text FIRST (zero XSS), then convert safe **bold** spans to <strong>."""
+    escaped = html.escape(text or "")
+    return re.sub(r"\*\*([^*\n]{1,80}?)\*\*", r"<strong>\1</strong>", escaped)
+
+
+def _split_long_paragraph(paragraph: str, *, threshold: int = 180, target_max: int = 145) -> list[str]:
+    """Gracefully break older archived wall-of-text paragraphs into airy 2-3 sentence blocks."""
+    p = (paragraph or "").strip()
+    if len(p) <= threshold:
+        return [p] if p else []
+    # Split after Chinese/English sentence-ending punctuation while keeping delimiters attached.
+    parts = [s.strip() for s in re.split(r"(?<=[。！？；!?])", p) if s.strip()]
+    if len(parts) <= 1:
+        return [p]
+    chunks: list[str] = []
+    cur = ""
+    for seg in parts:
+        if not cur:
+            cur = seg
+        elif len(cur) + len(seg) <= target_max:
+            cur += seg
+        else:
+            chunks.append(cur)
+            cur = seg
+    if cur:
+        # Avoid tiny orphan tail (< 36 chars)
+        if chunks and len(cur) < 36 and len(chunks[-1]) + len(cur) <= threshold + 40:
+            chunks[-1] += cur
+        else:
+            chunks.append(cur)
+    return chunks
+
+
 def _format_rich_text_html(text: str) -> str:
-    """Render paragraphs and '- ' / '• ' bullet lists cleanly as HTML."""
+    """Render paragraphs, bullets, and **bold** inline emphasis cleanly with XSS-safe escaping."""
     lines = [ln.rstrip() for ln in (text or "").splitlines()]
     blocks: list[str] = []
     bullets: list[str] = []
 
     def _flush_bullets() -> None:
         if bullets:
-            items_html = "".join(f'<li style="margin:0 0 6px 0;">{b}</li>' for b in bullets)
-            blocks.append(f'<ul style="margin:6px 0 12px 0;padding-left:20px;">{items_html}</ul>')
+            items_html = "".join(
+                f'<li style="margin:0 0 8px 0;line-height:1.72;">{b}</li>' for b in bullets
+            )
+            blocks.append(f'<ul style="margin:8px 0 14px 0;padding-left:20px;">{items_html}</ul>')
             bullets.clear()
 
     for raw in lines:
@@ -90,18 +126,199 @@ def _format_rich_text_html(text: str) -> str:
             continue
         m_bul = re.match(r"^(?:[-*•]|\d+[.)、])\s+(.*)$", s)
         if m_bul:
-            bullets.append(html.escape(m_bul.group(1).strip()))
+            bullets.append(_inline_md_escape(m_bul.group(1).strip()))
         else:
             _flush_bullets()
-            blocks.append(f'<p style="margin:0 0 12px 0;">{html.escape(s)}</p>')
+            for para in _split_long_paragraph(s):
+                blocks.append(f'<p style="margin:0 0 12px 0;line-height:1.76;">{_inline_md_escape(para)}</p>')
     _flush_bullets()
     return "\n".join(blocks)
 
 
+def _score_badge_style(score: int) -> str:
+    """Restrained, dark/light-adaptive score badge (soft emerald >=88, warm amber 80-87, neutral slate)."""
+    if score >= 88:
+        return (
+            "background:rgba(16,185,129,0.12);border:1px solid rgba(16,185,129,0.32);"
+            "color:#0f766e;"
+        )
+    if score >= 80:
+        return (
+            "background:rgba(217,119,6,0.11);border:1px solid rgba(217,119,6,0.30);"
+            "color:#b45309;"
+        )
+    return (
+        "background:rgba(127,127,127,0.12);border:1px solid rgba(127,127,127,0.24);"
+        "color:inherit;"
+    )
+
+
+def _score_tier_class(score: int) -> str:
+    if score >= 88:
+        return "score-high"
+    if score >= 80:
+        return "score-mid"
+    return "score-base"
+
+
+def _render_rss_figures_html(item: dict[str, Any]) -> str:
+    """Render self-hosted original paper figures using absolute GitHub Pages URLs for RSS readers."""
+    figs = item.get("figures") or []
+    if not figs:
+        return ""
+    blocks: list[str] = []
+    for i, fig in enumerate(figs[:2]):
+        if not isinstance(fig, dict):
+            continue
+        raw_url = str(fig.get("url") or "").strip()
+        if not raw_url.startswith("https://"):
+            continue
+        f_url = html.escape(raw_url, quote=True)
+        cap_zh = str(fig.get("caption_zh") or "").strip()
+        orig_cap = str(fig.get("orig_caption") or "").strip()
+        alt = html.escape(cap_zh or orig_cap or f"原论文配图 {i + 1}", quote=True)
+        cap_html = ""
+        if cap_zh:
+            cap_html = f"<strong>图 {i + 1} 图解：</strong>{html.escape(cap_zh)}"
+            if orig_cap:
+                short_orig = orig_cap if len(orig_cap) <= 180 else orig_cap[:179].rstrip() + "…"
+                cap_html += f'<br/><span style="opacity:0.72;font-size:12px;">原图注：{html.escape(short_orig)}</span>'
+        elif orig_cap:
+            short_orig = orig_cap if len(orig_cap) <= 220 else orig_cap[:219].rstrip() + "…"
+            cap_html = f"<strong>图 {i + 1} 原图注：</strong>{html.escape(short_orig)}"
+        blocks.append(
+            '<figure style="margin:14px 0 18px 0;padding:10px;border:1px solid rgba(127,127,127,0.20);'
+            'border-radius:8px;background:rgba(127,127,127,0.04);">'
+            f'<img src="{f_url}" alt="{alt}" style="max-width:100%;height:auto;display:block;margin:0 auto;border-radius:4px;"/>'
+            + (
+                f'<figcaption style="margin:8px 2px 0 2px;font-size:12.5px;line-height:1.55;opacity:0.86;">{cap_html}</figcaption>'
+                if cap_html
+                else ""
+            )
+            + "</figure>"
+        )
+    return "\n".join(blocks)
+
+
+def _render_rss_diagram_html(item: dict[str, Any]) -> str:
+    """Deterministic SVG-free visual flow card for RSS readers (Folo, NetNewsWire, Reeder)."""
+    diag = item.get("diagram")
+    if not isinstance(diag, dict):
+        return ""
+    steps = diag.get("steps") or []
+    if len(steps) < 2:
+        return ""
+    title = html.escape(str(diag.get("title") or "核心机制流程"))
+    rows: list[str] = []
+    for i, st in enumerate(steps[:5]):
+        if not isinstance(st, dict):
+            continue
+        stage = html.escape(str(st.get("stage") or f"{i + 1}."))
+        label = html.escape(str(st.get("label") or ""))
+        detail = html.escape(str(st.get("detail") or ""))
+        rows.append(
+            '<tr><td style="padding:9px 12px;border:1px solid rgba(127,127,127,0.22);'
+            'border-radius:6px;background:rgba(127,127,127,0.05);">'
+            f'<div style="font-size:11.5px;opacity:0.7;margin-bottom:2px;">{stage}</div>'
+            f'<div style="font-size:14px;font-weight:700;line-height:1.35;">{label}</div>'
+            + (
+                f'<div style="font-size:13px;opacity:0.86;line-height:1.5;margin-top:2px;">{detail}</div>'
+                if detail
+                else ""
+            )
+            + "</td></tr>"
+        )
+        if i < len(steps[:5]) - 1:
+            rows.append(
+                '<tr><td style="text-align:center;font-size:14px;line-height:1.2;padding:2px 0;opacity:0.55;">↓</td></tr>'
+            )
+    if not rows:
+        return ""
+    return (
+        '<div style="margin:14px 0 18px 0;padding:12px 14px;border:1px solid rgba(127,127,127,0.20);'
+        'border-radius:8px;background:rgba(127,127,127,0.04);">'
+        f'<div style="font-size:12.5px;font-weight:700;letter-spacing:0.02em;margin-bottom:10px;opacity:0.88;">流程一图看懂 · {title}</div>'
+        '<table role="presentation" style="width:100%;border-collapse:separate;border-spacing:0;">'
+        + "".join(rows)
+        + "</table></div>"
+    )
+
+
+def _render_web_figures_html(item: dict[str, Any]) -> str:
+    """Render self-hosted original paper figures on standalone article web pages."""
+    figs = item.get("figures") or []
+    if not figs:
+        return ""
+    blocks: list[str] = []
+    for i, fig in enumerate(figs[:2]):
+        if not isinstance(fig, dict):
+            continue
+        fname = str(fig.get("filename") or "").strip()
+        if not fname or not re.fullmatch(r"[a-zA-Z0-9._-]+", fname):
+            continue
+        href = f"../assets/papers/{html.escape(fname, quote=True)}"
+        cap_zh = str(fig.get("caption_zh") or "").strip()
+        orig_cap = str(fig.get("orig_caption") or "").strip()
+        alt = html.escape(cap_zh or orig_cap or f"原论文配图 {i + 1}", quote=True)
+        cap_html = ""
+        if cap_zh:
+            cap_html = f"<strong>图 {i + 1} 图解：</strong>{html.escape(cap_zh)}"
+            if orig_cap:
+                cap_html += f'<span class="orig-fig-cap">原图注：{html.escape(orig_cap)}</span>'
+        elif orig_cap:
+            cap_html = f"<strong>图 {i + 1} 原图注：</strong>{html.escape(orig_cap)}"
+        blocks.append(
+            f'<figure class="paper-fig">'
+            f'<a href="{href}" target="_blank" rel="noopener noreferrer">'
+            f'<img src="{href}" alt="{alt}" loading="lazy"/>'
+            f"</a>"
+            + (f"<figcaption>{cap_html}</figcaption>" if cap_html else "")
+            + "</figure>"
+        )
+    return "\n".join(blocks)
+
+
+def _render_web_diagram_html(item: dict[str, Any]) -> str:
+    """Render deterministic mechanism flow diagram with crisp inline SVG arrow connectors."""
+    diag = item.get("diagram")
+    if not isinstance(diag, dict):
+        return ""
+    steps = diag.get("steps") or []
+    if len(steps) < 2:
+        return ""
+    title = html.escape(str(diag.get("title") or "核心机制流程"))
+    arrow_svg = (
+        '<svg class="flow-arrow" viewBox="0 0 24 24" width="18" height="18" '
+        'fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" '
+        'aria-hidden="true"><path d="M12 5v14"/><path d="m7 14 5 5 5-5"/></svg>'
+    )
+    parts: list[str] = []
+    for i, st in enumerate(steps[:5]):
+        if not isinstance(st, dict):
+            continue
+        stage = html.escape(str(st.get("stage") or f"{i + 1}."))
+        label = html.escape(str(st.get("label") or ""))
+        detail = html.escape(str(st.get("detail") or ""))
+        parts.append(
+            '<div class="flow-step">'
+            f'<div class="flow-stage">{stage}</div>'
+            f'<div class="flow-label">{label}</div>'
+            + (f'<div class="flow-detail">{detail}</div>' if detail else "")
+            + "</div>"
+        )
+        if i < len(steps[:5]) - 1:
+            parts.append(f'<div class="flow-conn">{arrow_svg}</div>')
+    return (
+        '<div class="flow-card">'
+        f'<div class="flow-title">流程一图看懂 · {title}</div>'
+        f'<div class="flow-steps">{"".join(parts)}</div>'
+        "</div>"
+    )
+
+
 def render_card_html(item: dict[str, Any], *, show_column_badge: bool = False) -> str:
-    """Full rich Chinese deep-read HTML for NetNewsWire / RSS readers."""
+    """Restrained, dark/light-adaptive editorial RSS HTML for Folo / NetNewsWire / Reeder."""
     col = COLUMN_BY_KEY.get(item.get("column", ""), {})
-    accent = col.get("accent", "#2563eb")
     score = int(item.get("score", 0))
     tag = html.escape(str(item.get("tag", "")))
     source = html.escape(str(item.get("source_name", "")))
@@ -111,63 +328,102 @@ def render_card_html(item: dict[str, Any], *, show_column_badge: bool = False) -
     issue_label = html.escape(str(item.get("issue_label", "")))
     pub_text = html.escape(_display_date(item.get("published_at")))
     tldr = str(item.get("tldr") or "").strip()
+    cred_note = html.escape(str(item.get("credibility_note") or "").strip())
 
-    badges: list[str] = []
+    badges: list[str] = [
+        f'<span style="display:inline-block;padding:2px 8px;border-radius:4px;'
+        f'{_score_badge_style(score)}font-size:12px;font-weight:700;">{score} 分</span>'
+    ]
     if show_column_badge and col:
         badges.append(
             f'<span style="display:inline-block;padding:2px 8px;border-radius:4px;'
-            f'background:{accent};color:#ffffff;font-size:12px;font-weight:600;">'
+            f'background:rgba(127,127,127,0.14);font-size:12px;font-weight:600;">'
             f'{html.escape(col["title"])}</span>'
         )
     if tag:
         badges.append(
             f'<span style="display:inline-block;padding:2px 8px;border-radius:4px;'
-            f'border:1px solid {accent};color:{accent};font-size:12px;font-weight:600;">'
+            f'border:1px solid rgba(127,127,127,0.28);font-size:12px;font-weight:500;">'
             f"{tag}</span>"
         )
-    badges.append(
-        f'<span style="display:inline-block;padding:2px 8px;border-radius:4px;'
-        f'background:rgba(127,127,127,0.14);font-size:12px;font-weight:600;">'
-        f"{score}/100</span>"
-    )
     if issue_label:
-        badges.append(f'<span style="font-size:12px;opacity:0.75;">{issue_label}</span>')
-
-    parts = [
-        '<div style="font-family:-apple-system,BlinkMacSystemFont,\'PingFang SC\',sans-serif;line-height:1.72;">',
-        f'<p style="margin:0 0 14px 0;">{" ".join(badges)}</p>',
-    ]
-    if tldr:
-        parts.append(
-            f'<blockquote style="margin:0 0 16px 0;padding:10px 14px;'
-            f'border-left:3px solid {accent};background:rgba(127,127,127,0.08);border-radius:0 6px 6px 0;">'
-            f"<strong>核心结论：</strong>{html.escape(tldr)}</blockquote>"
-        )
-    for sec in item.get("sections", []):
-        label = html.escape(str(sec.get("label", "")))
-        body_html = _format_rich_text_html(str(sec.get("text", "")))
-        parts.append(
-            f'<h3 style="margin:16px 0 8px 0;font-size:15px;color:{accent};">{label}</h3>'
-            f"{body_html}"
-        )
-
-    takeaways = [str(x).strip() for x in (item.get("takeaways") or []) if str(x).strip()]
-    if takeaways:
-        li_html = "".join(f'<li style="margin:0 0 6px 0;">{html.escape(t)}</li>' for t in takeaways)
-        parts.append(
-            f'<h3 style="margin:16px 0 8px 0;font-size:15px;color:{accent};">可直接带走的要点</h3>'
-            f'<ul style="margin:0 0 12px 0;padding-left:20px;">{li_html}</ul>'
-        )
+        badges.append(f'<span style="font-size:12px;opacity:0.70;">{issue_label}</span>')
 
     meta_bits = [b for b in (source, author, pub_text) if b]
     meta_line = " · ".join(meta_bits)
+    header_sub = meta_line
+    if cred_note:
+        header_sub = f"{cred_note} · {meta_line}" if meta_line else cred_note
+
+    parts = [
+        '<div style="font-family:-apple-system,BlinkMacSystemFont,\'PingFang SC\',\'Hiragino Sans GB\',sans-serif;line-height:1.75;max-width:680px;">',
+        '<div style="background:rgba(127,127,127,0.07);border:1px solid rgba(127,127,127,0.18);'
+        'border-radius:8px;padding:12px 16px;margin:0 0 18px 0;">'
+        f'<div style="margin:0 0 6px 0;">{" ".join(badges)}</div>'
+        + (f'<div style="font-size:12.5px;opacity:0.76;line-height:1.5;">{header_sub}</div>' if header_sub else "")
+        + "</div>",
+    ]
+    if tldr:
+        parts.append(
+            '<blockquote style="margin:0 0 18px 0;padding:10px 14px;'
+            'border-left:3px solid rgba(127,127,127,0.35);background:rgba(127,127,127,0.05);'
+            'border-radius:0 6px 6px 0;line-height:1.7;">'
+            f"<strong>核心结论：</strong>{_inline_md_escape(tldr)}</blockquote>"
+        )
+
+    visual_figs = _render_rss_figures_html(item)
+    visual_diag = _render_rss_diagram_html(item)
+    visuals_inserted = False
+
+    sections = item.get("sections", [])
+    for idx, sec in enumerate(sections):
+        label = html.escape(str(sec.get("label", "")))
+        body_html = _format_rich_text_html(str(sec.get("text", "")))
+        parts.append(
+            f'<h3 style="margin:22px 0 10px 0;font-size:15.5px;font-weight:700;color:inherit;'
+            f'border-bottom:1px solid rgba(127,127,127,0.18);padding-bottom:5px;">{label}</h3>'
+            f"{body_html}"
+        )
+        # Place paper figures + mechanism diagram right after the plain-language intro (section 1).
+        if idx == 0 and (visual_figs or visual_diag):
+            parts.append(
+                '<h3 style="margin:22px 0 10px 0;font-size:15.5px;font-weight:700;color:inherit;'
+                'border-bottom:1px solid rgba(127,127,127,0.18);padding-bottom:5px;">配图与机制拆解</h3>'
+            )
+            if visual_figs:
+                parts.append(visual_figs)
+            if visual_diag:
+                parts.append(visual_diag)
+            visuals_inserted = True
+
+    if not visuals_inserted and (visual_figs or visual_diag):
+        parts.append(
+            '<h3 style="margin:22px 0 10px 0;font-size:15.5px;font-weight:700;color:inherit;'
+            'border-bottom:1px solid rgba(127,127,127,0.18);padding-bottom:5px;">配图与机制拆解</h3>'
+        )
+        if visual_figs:
+            parts.append(visual_figs)
+        if visual_diag:
+            parts.append(visual_diag)
+
+    takeaways = [str(x).strip() for x in (item.get("takeaways") or []) if str(x).strip()]
+    if takeaways:
+        li_html = "".join(
+            f'<li style="margin:0 0 7px 0;line-height:1.7;">{_inline_md_escape(t)}</li>' for t in takeaways
+        )
+        parts.append(
+            '<h3 style="margin:22px 0 10px 0;font-size:15.5px;font-weight:700;color:inherit;'
+            'border-bottom:1px solid rgba(127,127,127,0.18);padding-bottom:5px;">可直接带走的要点</h3>'
+            f'<ul style="margin:0 0 14px 0;padding-left:20px;">{li_html}</ul>'
+        )
+
     parts.append(
-        '<hr style="border:none;border-top:1px solid rgba(127,127,127,0.22);margin:18px 0 10px 0;"/>'
+        '<hr style="border:none;border-top:1px solid rgba(127,127,127,0.20);margin:20px 0 10px 0;"/>'
     )
-    links_html = f'<a href="{hosted_url}">网页排版阅读</a>'
+    links_html = f'<a href="{hosted_url}" style="color:inherit;font-weight:600;">网页排版阅读</a>'
     if src_url:
-        links_html += f' &nbsp;|&nbsp; <a href="{src_url}">原始来源 ↗</a>'
-    parts.append(f'<p style="margin:0;font-size:13px;opacity:0.82;">{meta_line}<br/>{links_html}</p>')
+        links_html += f' &nbsp;·&nbsp; <a href="{src_url}" style="color:inherit;">原始来源 ↗</a>'
+    parts.append(f'<p style="margin:0;font-size:12.5px;opacity:0.78;">{links_html}</p>')
     parts.append("</div>")
     return "\n".join(parts)
 
@@ -253,31 +509,43 @@ def render_opml() -> str:
 
 _SHARED_EDITORIAL_CSS = """
     :root {
-      --bg: #f6f7f9;
+      --bg: #faf9f6;
       --card: #ffffff;
-      --text: #111827;
-      --muted: #6b7280;
-      --border: #e5e7eb;
-      --pill-bg: #eef2f7;
-      --primary: #111827;
-      --primary-text: #ffffff;
-      --code-bg: #f3f4f6;
-      --callout-bg: #f1f5f9;
-      --shadow: 0 1px 3px rgba(15, 23, 42, 0.05);
+      --text: #1c1917;
+      --muted: #57534e;
+      --border: #e7e5e4;
+      --pill-bg: #f1f0ec;
+      --primary: #1c1917;
+      --primary-text: #faf9f6;
+      --code-bg: #f5f4f0;
+      --callout-bg: #f5f4f0;
+      --shadow: 0 1px 2px rgba(28, 25, 23, 0.04);
+      --score-high-bg: rgba(16, 185, 129, 0.12);
+      --score-high-fg: #0f766e;
+      --score-high-bd: rgba(16, 185, 129, 0.30);
+      --score-mid-bg: rgba(217, 119, 6, 0.11);
+      --score-mid-fg: #b45309;
+      --score-mid-bd: rgba(217, 119, 6, 0.30);
     }
     @media (prefers-color-scheme: dark) {
       :root {
-        --bg: #0b0e14;
-        --card: #131823;
-        --text: #e5e7eb;
-        --muted: #9ca3af;
-        --border: #252c3b;
-        --pill-bg: #1f2735;
-        --primary: #e5e7eb;
-        --primary-text: #0b0e14;
-        --code-bg: #0f141d;
-        --callout-bg: #1a2232;
-        --shadow: 0 1px 4px rgba(0, 0, 0, 0.35);
+        --bg: #0f1115;
+        --card: #161a22;
+        --text: #e7e5e4;
+        --muted: #a8a29e;
+        --border: #272d38;
+        --pill-bg: #202530;
+        --primary: #e7e5e4;
+        --primary-text: #0f1115;
+        --code-bg: #12151c;
+        --callout-bg: #1b2029;
+        --shadow: 0 1px 3px rgba(0, 0, 0, 0.30);
+        --score-high-bg: rgba(16, 185, 129, 0.16);
+        --score-high-fg: #6ee7b7;
+        --score-high-bd: rgba(110, 231, 183, 0.28);
+        --score-mid-bg: rgba(245, 158, 11, 0.15);
+        --score-mid-fg: #fcd34d;
+        --score-mid-bd: rgba(252, 211, 77, 0.28);
       }
     }
     * { box-sizing: border-box; }
@@ -286,33 +554,35 @@ _SHARED_EDITORIAL_CSS = """
       font-family: -apple-system, BlinkMacSystemFont, "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", "Noto Sans CJK SC", sans-serif;
       background: var(--bg);
       color: var(--text);
-      line-height: 1.75;
+      line-height: 1.8;
       -webkit-font-smoothing: antialiased;
     }
     a { color: inherit; }
     .badge {
       display: inline-block;
-      padding: 2px 9px;
+      padding: 2px 8px;
       border-radius: 5px;
       font-size: 12px;
       font-weight: 600;
       line-height: 1.45;
     }
-    .badge-col { color: #ffffff; }
-    .badge-tag { border: 1px solid currentColor; background: transparent; }
-    .badge-score { background: var(--pill-bg); color: var(--text); }
+    .badge-col { background: var(--pill-bg); color: var(--text); border: 1px solid var(--border); }
+    .badge-tag { border: 1px solid var(--border); color: var(--muted); background: transparent; font-weight: 500; }
+    .badge-score { background: var(--pill-bg); color: var(--text); border: 1px solid var(--border); }
+    .badge-score.score-high { background: var(--score-high-bg); color: var(--score-high-fg); border-color: var(--score-high-bd); }
+    .badge-score.score-mid { background: var(--score-mid-bg); color: var(--score-mid-fg); border-color: var(--score-mid-bd); }
     .meta-issue { font-size: 12.5px; color: var(--muted); }
 """.strip()
 
 
 def render_article_page_html(item: dict[str, Any]) -> str:
-    """Standalone editorial Chinese deep-read page at docs/articles/<slug>.html."""
+    """Standalone calm editorial Chinese deep-read page at docs/articles/<slug>.html."""
     col = COLUMN_BY_KEY.get(item.get("column", ""), {})
-    accent = col.get("accent", "#2563eb")
     col_title = html.escape(col.get("full_title", ""))
     col_short = html.escape(col.get("title", ""))
     tag = html.escape(str(item.get("tag", "")))
     score = int(item.get("score", 0))
+    score_cls = _score_tier_class(score)
     title = html.escape(str(item.get("title", "")))
     orig_title = html.escape(str(item.get("original_title", "")))
     src_url = html.escape(str(item.get("url", "")), quote=True)
@@ -322,25 +592,44 @@ def render_article_page_html(item: dict[str, Any]) -> str:
     issue_date = html.escape(str(item.get("issue_date", "")))
     pub = html.escape(_display_date(item.get("published_at")))
     tldr = str(item.get("tldr") or "").strip()
+    cred_note = html.escape(str(item.get("credibility_note") or "").strip())
+
+    web_figs = _render_web_figures_html(item)
+    web_diag = _render_web_diagram_html(item)
+    visuals_inserted = False
 
     sec_blocks: list[str] = []
-    for sec in item.get("sections", []):
+    for idx, sec in enumerate(item.get("sections", [])):
         label = html.escape(str(sec.get("label", "")))
         body_html = _format_rich_text_html(str(sec.get("text", "")))
         sec_blocks.append(f'<section class="art-sec"><h2>{label}</h2>{body_html}</section>')
+        if idx == 0 and (web_figs or web_diag):
+            sec_blocks.append(
+                f'<section class="art-sec"><h2>配图与机制拆解</h2>{web_figs}{web_diag}</section>'
+            )
+            visuals_inserted = True
+    if not visuals_inserted and (web_figs or web_diag):
+        sec_blocks.append(
+            f'<section class="art-sec"><h2>配图与机制拆解</h2>{web_figs}{web_diag}</section>'
+        )
 
     takeaways = [str(x).strip() for x in (item.get("takeaways") or []) if str(x).strip()]
     takeaways_html = ""
     if takeaways:
-        lis = "".join(f"<li>{html.escape(t)}</li>" for t in takeaways)
+        lis = "".join(f"<li>{_inline_md_escape(t)}</li>" for t in takeaways)
         takeaways_html = f'<section class="art-sec art-takeaways"><h2>可直接带走的要点</h2><ul>{lis}</ul></section>'
 
-    tldr_html = f'<div class="tldr"><strong>核心结论</strong><p>{html.escape(tldr)}</p></div>' if tldr else ""
+    tldr_html = (
+        f'<div class="tldr"><strong>核心结论</strong><p>{_inline_md_escape(tldr)}</p></div>'
+        if tldr
+        else ""
+    )
     orig_line = (
         f'<p class="orig-title">原标题：{orig_title}</p>'
         if orig_title and orig_title != title
         else ""
     )
+    cred_line = f'<span class="cred-pill">{cred_note}</span>' if cred_note else ""
     issue_href = f"../issues/{issue_date}.html" if issue_date else "../"
     meta_bits = [b for b in (source, author, pub) if b]
     meta_str = " · ".join(meta_bits)
@@ -355,9 +644,9 @@ def render_article_page_html(item: dict[str, Any]) -> str:
   <style>
     {_SHARED_EDITORIAL_CSS}
     .art-wrap {{
-      max-width: 740px;
+      max-width: 700px;
       margin: 0 auto;
-      padding: 28px 20px 64px;
+      padding: 28px 20px 72px;
     }}
     .top-nav {{
       display: flex;
@@ -366,39 +655,40 @@ def render_article_page_html(item: dict[str, Any]) -> str:
       justify-content: space-between;
       gap: 10px;
       margin-bottom: 24px;
-      font-size: 13.5px;
+      font-size: 13px;
       color: var(--muted);
     }}
     .top-nav a {{
       text-decoration: none;
-      font-weight: 600;
+      font-weight: 500;
     }}
     .top-nav a:hover {{ color: var(--text); text-decoration: underline; }}
     .article-card {{
       background: var(--card);
       border: 1px solid var(--border);
-      border-top: 4px solid {accent};
-      border-radius: 14px;
-      padding: clamp(22px, 4vw, 38px);
+      border-radius: 12px;
+      padding: clamp(22px, 4vw, 40px);
       box-shadow: var(--shadow);
     }}
     .meta-row {{
       display: flex;
       flex-wrap: wrap;
       align-items: center;
-      gap: 8px;
-      margin-bottom: 14px;
+      gap: 7px;
+      margin-bottom: 16px;
     }}
     h1 {{
       margin: 0 0 10px 0;
-      font-size: clamp(22px, 3.6vw, 29px);
-      line-height: 1.32;
+      font-size: clamp(22px, 3.6vw, 28px);
+      line-height: 1.36;
       letter-spacing: -0.015em;
+      font-weight: 700;
     }}
     .orig-title {{
       margin: 0 0 10px 0;
       font-size: 13px;
       color: var(--muted);
+      line-height: 1.5;
     }}
     .byline {{
       margin: 0 0 22px 0;
@@ -406,48 +696,144 @@ def render_article_page_html(item: dict[str, Any]) -> str:
       color: var(--muted);
       padding-bottom: 16px;
       border-bottom: 1px solid var(--border);
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 8px;
+    }}
+    .cred-pill {{
+      display: inline-block;
+      padding: 1px 8px;
+      border-radius: 4px;
+      background: var(--pill-bg);
+      color: var(--text);
+      font-size: 12px;
+      font-weight: 500;
     }}
     .tldr {{
       background: var(--callout-bg);
-      border-left: 4px solid {accent};
+      border-left: 3px solid var(--muted);
       border-radius: 0 8px 8px 0;
       padding: 14px 16px;
-      margin: 0 0 24px 0;
+      margin: 0 0 26px 0;
       font-size: 15px;
+      line-height: 1.72;
     }}
     .tldr strong {{
       display: block;
-      font-size: 12.5px;
-      color: {accent};
+      font-size: 12px;
+      color: var(--muted);
       margin-bottom: 4px;
-      letter-spacing: 0.02em;
+      letter-spacing: 0.04em;
     }}
     .tldr p {{ margin: 0; }}
-    .art-sec {{ margin: 22px 0; }}
+    .art-sec {{ margin: 26px 0; }}
     .art-sec h2 {{
-      margin: 0 0 10px 0;
-      font-size: 17px;
-      color: {accent};
-      line-height: 1.35;
+      margin: 0 0 12px 0;
+      font-size: 16.5px;
+      font-weight: 700;
+      color: var(--text);
+      line-height: 1.4;
+      padding-bottom: 6px;
+      border-bottom: 1px solid var(--border);
     }}
     .art-sec p {{
-      margin: 0 0 12px 0;
+      margin: 0 0 13px 0;
       font-size: 15.5px;
+      line-height: 1.8;
     }}
     .art-sec ul {{
-      margin: 6px 0 12px 0;
+      margin: 6px 0 14px 0;
       padding-left: 22px;
       font-size: 15.5px;
+      line-height: 1.78;
     }}
-    .art-sec li {{ margin-bottom: 7px; }}
+    .art-sec li {{ margin-bottom: 8px; }}
+    .paper-fig {{
+      margin: 14px 0 20px 0;
+      padding: 12px;
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      background: var(--callout-bg);
+    }}
+    .paper-fig img {{
+      max-width: 100%;
+      height: auto;
+      display: block;
+      margin: 0 auto;
+      border-radius: 6px;
+    }}
+    .paper-fig figcaption {{
+      margin: 10px 4px 0 4px;
+      font-size: 13px;
+      line-height: 1.6;
+      color: var(--text);
+    }}
+    .orig-fig-cap {{
+      display: block;
+      margin-top: 4px;
+      font-size: 12px;
+      color: var(--muted);
+      line-height: 1.5;
+    }}
+    .flow-card {{
+      margin: 14px 0 18px 0;
+      padding: 16px;
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      background: var(--callout-bg);
+    }}
+    .flow-title {{
+      font-size: 13px;
+      font-weight: 700;
+      color: var(--text);
+      margin-bottom: 12px;
+      letter-spacing: 0.01em;
+    }}
+    .flow-steps {{
+      display: flex;
+      flex-direction: column;
+      align-items: stretch;
+    }}
+    .flow-step {{
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 11px 14px;
+    }}
+    .flow-stage {{
+      font-size: 11.5px;
+      color: var(--muted);
+      margin-bottom: 2px;
+    }}
+    .flow-label {{
+      font-size: 14.5px;
+      font-weight: 700;
+      line-height: 1.4;
+      color: var(--text);
+    }}
+    .flow-detail {{
+      font-size: 13.5px;
+      color: var(--muted);
+      line-height: 1.55;
+      margin-top: 2px;
+    }}
+    .flow-conn {{
+      display: flex;
+      justify-content: center;
+      padding: 4px 0;
+      color: var(--muted);
+      opacity: 0.75;
+    }}
     .art-takeaways {{
       background: var(--callout-bg);
       border: 1px solid var(--border);
       border-radius: 10px;
-      padding: 14px 18px 6px;
+      padding: 16px 20px 8px;
     }}
+    .art-takeaways h2 {{ border-bottom-color: var(--border); }}
     .art-foot {{
-      margin-top: 28px;
+      margin-top: 30px;
       padding-top: 18px;
       border-top: 1px solid var(--border);
       display: flex;
@@ -455,7 +841,7 @@ def render_article_page_html(item: dict[str, Any]) -> str:
       align-items: center;
       justify-content: space-between;
       gap: 12px;
-      font-size: 13.5px;
+      font-size: 13px;
     }}
     .btn-link {{
       display: inline-flex;
@@ -471,9 +857,9 @@ def render_article_page_html(item: dict[str, Any]) -> str:
     }}
     .btn-link:hover {{ border-color: var(--muted); }}
     .btn-rss {{
-      background: {accent};
-      color: #ffffff;
-      border-color: {accent};
+      background: var(--primary);
+      color: var(--primary-text);
+      border-color: var(--primary);
     }}
   </style>
 </head>
@@ -485,14 +871,14 @@ def render_article_page_html(item: dict[str, Any]) -> str:
     </nav>
     <article class="article-card">
       <div class="meta-row">
-        <span class="badge badge-col" style="background:{accent}">{col_short}</span>
-        <span class="badge badge-tag" style="border-color:{accent};color:{accent}">{tag}</span>
-        <span class="badge badge-score">{score}/100</span>
+        <span class="badge badge-score {score_cls}">{score} 分</span>
+        <span class="badge badge-col">{col_short}</span>
+        <span class="badge badge-tag">{tag}</span>
         <span class="meta-issue">{issue_label}</span>
       </div>
       <h1>{title}</h1>
       {orig_line}
-      <p class="byline">{meta_str}</p>
+      <div class="byline">{cred_line}<span>{meta_str}</span></div>
       {tldr_html}
       {"".join(sec_blocks)}
       {takeaways_html}
@@ -523,12 +909,14 @@ def render_issue_page_html(
             slug = article_slug(it)
             href = f"../articles/{slug}.html"
             tldr = html.escape(str(it.get("tldr") or (it.get("sections") or [{}])[0].get("text", ""))[:180])
+            score_val = int(it.get("score", 0))
+            score_cls = _score_tier_class(score_val)
             rows.append(
                 f"""
                 <a class="digest-row" href="{href}">
                   <div class="d-meta">
-                    <span class="badge badge-tag" style="border-color:{col['accent']};color:{col['accent']}">{html.escape(str(it.get('tag','')))}</span>
-                    <span class="badge badge-score">{int(it.get('score',0))}/100</span>
+                    <span class="badge badge-score {score_cls}">{score_val} 分</span>
+                    <span class="badge badge-tag">{html.escape(str(it.get('tag','')))}</span>
                     <span class="meta-issue">{html.escape(str(it.get('source_name','')))}</span>
                   </div>
                   <h3>{html.escape(str(it.get('title','')))}</h3>
@@ -537,7 +925,7 @@ def render_issue_page_html(
                 """.strip()
             )
         sections.append(
-            f'<section class="col-block" style="--accent:{col["accent"]}">'
+            f'<section class="col-block">'
             f'<h2>{html.escape(col["full_title"])}（{len(col_items)} 篇）</h2>'
             f'<div class="digest-list">{"".join(rows)}</div></section>'
         )
@@ -550,22 +938,22 @@ def render_issue_page_html(
   <title>{html.escape(issue_label)}（{html.escape(issue_date)}） · {html.escape(SITE_TITLE)}</title>
   <style>
     {_SHARED_EDITORIAL_CSS}
-    .wrap {{ max-width: 820px; margin: 0 auto; padding: 30px 20px 64px; }}
-    .top-nav {{ margin-bottom: 18px; font-size: 13.5px; color: var(--muted); }}
-    .top-nav a {{ text-decoration: none; font-weight: 600; }}
-    h1 {{ margin: 0 0 6px 0; font-size: 28px; line-height: 1.3; }}
+    .wrap {{ max-width: 740px; margin: 0 auto; padding: 30px 20px 64px; }}
+    .top-nav {{ margin-bottom: 18px; font-size: 13px; color: var(--muted); }}
+    .top-nav a {{ text-decoration: none; font-weight: 500; }}
+    h1 {{ margin: 0 0 6px 0; font-size: 26px; line-height: 1.3; }}
     .sub {{ margin: 0 0 28px 0; color: var(--muted); font-size: 14px; }}
     .col-block {{ margin-bottom: 30px; }}
-    .col-block h2 {{ margin: 0 0 12px 0; font-size: 19px; padding-left: 10px; border-left: 4px solid var(--accent); }}
+    .col-block h2 {{ margin: 0 0 12px 0; font-size: 18px; padding-left: 10px; border-left: 3px solid var(--muted); }}
     .digest-list {{ display: flex; flex-direction: column; gap: 12px; }}
     .digest-row {{
       display: block; text-decoration: none; background: var(--card);
-      border: 1px solid var(--border); border-radius: 12px; padding: 16px 18px; box-shadow: var(--shadow);
+      border: 1px solid var(--border); border-radius: 10px; padding: 16px 18px; box-shadow: var(--shadow);
     }}
-    .digest-row:hover {{ border-color: var(--accent); }}
+    .digest-row:hover {{ border-color: var(--muted); }}
     .d-meta {{ display: flex; flex-wrap: wrap; align-items: center; gap: 6px; margin-bottom: 6px; }}
-    .digest-row h3 {{ margin: 0 0 6px 0; font-size: 16.5px; line-height: 1.4; }}
-    .digest-row p {{ margin: 0; font-size: 13.5px; color: var(--muted); line-height: 1.6; }}
+    .digest-row h3 {{ margin: 0 0 6px 0; font-size: 16px; line-height: 1.45; }}
+    .digest-row p {{ margin: 0; font-size: 13.5px; color: var(--muted); line-height: 1.65; }}
   </style>
 </head>
 <body>
@@ -582,8 +970,8 @@ def render_issue_page_html(
 
 def _render_preview_card(item: dict[str, Any]) -> str:
     col = COLUMN_BY_KEY.get(item.get("column", ""), {})
-    accent = col.get("accent", "#2563eb")
     score = int(item.get("score", 0))
+    score_cls = _score_tier_class(score)
     tag = html.escape(str(item.get("tag", "")))
     title = html.escape(str(item.get("title", "")))
     href_hosted = f"articles/{article_slug(item)}.html"
@@ -601,9 +989,9 @@ def _render_preview_card(item: dict[str, Any]) -> str:
     return f"""
         <article class="item-card" data-col="{col_key}">
           <div class="item-meta">
-            <span class="badge badge-col" style="background:{accent}">{html.escape(col.get("title", ""))}</span>
-            <span class="badge badge-tag" style="border-color:{accent};color:{accent}">{tag}</span>
-            <span class="badge badge-score">{score}/100</span>
+            <span class="badge badge-score {score_cls}">{score} 分</span>
+            <span class="badge badge-col">{html.escape(col.get("title", ""))}</span>
+            <span class="badge badge-tag">{tag}</span>
             <span class="meta-issue">{issue_label}</span>
           </div>
           <h3><a href="{href_hosted}">{title}</a></h3>
@@ -611,7 +999,7 @@ def _render_preview_card(item: dict[str, Any]) -> str:
           <div class="item-foot">
             <span>{source} · {pub}</span>
             <span class="foot-links">
-              <a class="read-more" style="color:{accent}" href="{href_hosted}">阅读深度拆解 →</a>
+              <a class="read-more" href="{href_hosted}">阅读深度拆解 →</a>
               <a class="src-link" href="{src_url}" target="_blank" rel="noopener noreferrer">来源 ↗</a>
             </span>
           </div>
@@ -754,7 +1142,7 @@ def render_index_html(
     <header>
       <div class="eyebrow">
         <span class="dot"></span>
-        <span>每日 08:00 CST 自动更新 · 最新期数：<a href="{issue_href}">{html.escape(issue_label)}（{html.escape(issue_date)}）</a> · 更新于 {html.escape(updated_str)}</span>
+        <span>每日 08:00 &amp; 14:00 CST 自动更新 · 最新期数：<a href="{issue_href}">{html.escape(issue_label)}（{html.escape(issue_date)}）</a> · 更新于 {html.escape(updated_str)}</span>
       </div>
       <h1>{html.escape(SITE_TITLE)}</h1>
       <p class="subtitle">{html.escape(SITE_DESCRIPTION)} 每篇都抓真实社区讨论与高赞回复 / 论文正文 / 视频简介拆解为独立中文深度阅读页（非链接搬运），点击标题直达本站文章；RSS 内文含完整拆解，适合 iOS / macOS NetNewsWire 直接读。</p>

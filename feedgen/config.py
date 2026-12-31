@@ -57,15 +57,15 @@ COLUMNS = [
         "full_title": "《Kaggle 观察》",
         "filename": "feed-kaggle.xml",
         "description": "社区讨论、规则变化、数据坑点与人物观点（不堆具体方案代码）。",
-        "accent": "#2563eb",
+        "accent": "#475569",
     },
     {
         "key": "rsi",
         "title": "RSI 实战专栏",
         "full_title": "《RSI 实战专栏》",
         "filename": "feed-rsi.xml",
-        "description": "聚焦递归自进化（RSI）、Agent Harness、自主研究与验证器机制。",
-        "accent": "#7c3aed",
+        "description": "一手论文与工程博客：递归自进化（RSI）、Agent Harness、自主研究与验证器机制。",
+        "accent": "#3f5368",
     },
     {
         "key": "sidehustle",
@@ -73,7 +73,7 @@ COLUMNS = [
         "full_title": "《AI 副业与实战访谈》",
         "filename": "feed-sidehustle.xml",
         "description": "拒绝花边暴富短讯与工具清单，聚焦反噱头的 AI 商业常识、真伪需求辨析、创业者访谈与实战复盘。",
-        "accent": "#059669",
+        "accent": "#3f6255",
     },
 ]
 

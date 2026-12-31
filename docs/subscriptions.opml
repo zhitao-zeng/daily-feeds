@@ -6,7 +6,7 @@
   <body>
     <outline text="每日精选 RSS · Zhitao" title="每日精选 RSS · Zhitao">
       <outline type="rss" text="《Kaggle 观察》" title="《Kaggle 观察》" description="社区讨论、规则变化、数据坑点与人物观点（不堆具体方案代码）。" xmlUrl="https://zhitao-zeng.github.io/daily-feeds/feed-kaggle.xml" htmlUrl="https://zhitao-zeng.github.io/daily-feeds/"/>
-      <outline type="rss" text="《RSI 实战专栏》" title="《RSI 实战专栏》" description="聚焦递归自进化（RSI）、Agent Harness、自主研究与验证器机制。" xmlUrl="https://zhitao-zeng.github.io/daily-feeds/feed-rsi.xml" htmlUrl="https://zhitao-zeng.github.io/daily-feeds/"/>
+      <outline type="rss" text="《RSI 实战专栏》" title="《RSI 实战专栏》" description="一手论文与工程博客：递归自进化（RSI）、Agent Harness、自主研究与验证器机制。" xmlUrl="https://zhitao-zeng.github.io/daily-feeds/feed-rsi.xml" htmlUrl="https://zhitao-zeng.github.io/daily-feeds/"/>
       <outline type="rss" text="《AI 副业与实战访谈》" title="《AI 副业与实战访谈》" description="拒绝花边暴富短讯与工具清单，聚焦反噱头的 AI 商业常识、真伪需求辨析、创业者访谈与实战复盘。" xmlUrl="https://zhitao-zeng.github.io/daily-feeds/feed-sidehustle.xml" htmlUrl="https://zhitao-zeng.github.io/daily-feeds/"/>
     </outline>
   </body>

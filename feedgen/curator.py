@@ -12,6 +12,7 @@ import logging
 import re
 from concurrent.futures import ThreadPoolExecutor
 from datetime import datetime, timezone
+from pathlib import Path
 from typing import Any
 
 from .config import MAX_NEW_PER_COLUMN, MIN_QUALITY_SCORE, TZ
@@ -27,6 +28,8 @@ _ANTI_FILLER_RULE = (
     "严格禁止套话与空话：禁止写“注意截止日期”“公开榜不代表私榜”“需要进一步观察”"
     "“原文未披露具体数据因此建议小步试错”“关注官方指标”等任何通用废话。"
     "每一条分析必须引用输入正文中的具体算法名、模型名、工具名、代码细节、作者/团队名、章节或量化数字。"
+    "排版要求（极其重要）：每个 section 必须写成短段落（每段 2–3 句话，段间用空行 \\n\\n 分隔）"
+    "或结构化要点列表（`- **小标题**：具体说明`），严禁把 300–500 字揉成一整块文字墙！"
     "如果输入正文信息单薄、无法支撑一篇 500 字以上的扎实中文拆解，请直接给出 score < 80（不要硬凑字数）。"
 )
 
@@ -61,7 +64,8 @@ _COLUMN_PROMPTS: dict[str, dict[str, Any]] = {
         "system": (
             "你是《RSI 实战专栏》主编，只关注递归自进化（RSI）、Agent Harness、自主研究、验证器/裁判与多工具路由。"
             "严格排除：泛 LLM 发布新闻、纯 AI 安全哲学/政策、宏观新闻、公司公关稿、与 Harness/自进化/验证器无关的论文。"
-            "每篇成品是发布在独立网页的中文技术精读稿（500–800字），必须基于抓到的论文/博客正文写透机制和实验数字。"
+            "读者偏好：先用 30 秒大白话和流程直觉瞬间听懂，再看真实可信度核查与可借用的工程招数。"
+            "每篇成品是发布在独立网页的中文技术精读稿（600–950字），必须基于抓到的论文/博客正文写透机制和实验数字。"
             + _ANTI_FILLER_RULE
             + "绝对禁止提及任何内部仓库名、内网地址、服务器名或私有信息。"
             "请极简思考，只输出合法 JSON。"
@@ -72,13 +76,22 @@ _COLUMN_PROMPTS: dict[str, dict[str, Any]] = {
             "- candidate_index (int)\n"
             "- score (int 0-100): 干货充足且高度相关 >= 80，否则 < 80\n"
             "- tag (string): 仅限 Agent Harness / 自进化机制 / 裁判与验证 / 多工具路由\n"
-            "- title_zh (string): 精准技术中文标题（≤40字）\n"
-            "- tldr (string): 2句话核心结论（直接点出方法名与关键实验量化结果）\n"
-            "- sections (array of {label, text}, 恰好 4 项，总计 500–800 中文字，可用换行与 '- ' 列表)：\n"
-            "  1. label='核心问题与反直觉发现'\n"
-            "  2. label='具体机制与关键步骤'（按输入正文写清流程、公式直觉、约束与组件）\n"
-            "  3. label='实验数据与基线对比'（保留原论文真实 benchmark 名与具体数字；正文没给数字请直说具体缺哪项）\n"
-            "  4. label='改了哪一环与工程局限性'（明确指向 规划/记忆/工具/裁判验证/路由，并写清复现/落地局限）\n"
+            "- title_zh (string): 精准好懂的技术中文标题（≤40字）\n"
+            "- tldr (string): 2句话核心结论（先说人话点出改动，再报出关键量化结果）\n"
+            "- credibility_note (string, 可选≤40字): 一行可信度标签，例如 'arXiv 预印本 · 作者自报 · 已开源代码' 或 '官方工程博客 · 含实测基准'\n"
+            "- diagram (object, 必填): 供程序确定性渲染为可视化流程卡片（严禁输出 HTML/SVG 标签）：\n"
+            "  {\"title\": \"一句话看懂核心流程（≤18字）\", \"steps\": [\n"
+            "    {\"stage\": \"1. 原来卡在哪\", \"label\": \"≤10字短标题\", \"detail\": \"一句大白话（≤26字）\"},\n"
+            "    {\"stage\": \"2. 核心改动\", \"label\": \"≤10字短标题\", \"detail\": \"一句大白话（≤26字）\"},\n"
+            "    {\"stage\": \"3. 验证/闭环\", \"label\": \"≤10字短标题\", \"detail\": \"一句大白话（≤26字）\"},\n"
+            "    {\"stage\": \"4. 实际收益\", \"label\": \"≤10字短标题\", \"detail\": \"一句大白话（≤26字）\"}\n"
+            "  ]}\n"
+            "- figure_captions (array of strings, 若正文含【已提取原论文关键配图】则按顺序为每张图写1句≤45字的中文图解，说明读者该看图里哪块；无配图则输出 [])\n"
+            "- sections (array of {label, text}, 恰好 4 项，每段 2–3 句或使用 '- **小标题**：说明' 列表)：\n"
+            "  1. label='30 秒大白话（一听就懂）'（用日常或工程类比讲清「原来卡在哪 → 这篇动了哪一刀 → 换来什么实际好处」，严禁堆砌未解释的缩写和公式）\n"
+            "  2. label='核心机制与关键步骤'（按输入正文拆清流程、关键组件与为什么有效，避免干抄公式）\n"
+            "  3. label='可信度与实验核查'（明确写出是 arXiv 预印本还是顶会录用、是否作者自报、有没有开源代码/HF 社区热度/独立复现、真实 benchmark 数字与局限）\n"
+            "  4. label='对 RSI / Agent Harness 实战的直接启发'（用列表分开写：能直接借用的具体招数 + 不值得照搬的坑）\n"
             "- takeaways (array of 3 concise concrete bullet strings)"
         ),
         "max_candidates": 24,
@@ -133,6 +146,28 @@ def _build_slug(issue_date: str, column_key: str, fp: str) -> str:
     return f"{d}-{c}-{fp[:12]}"
 
 
+def _sanitize_diagram(raw_diagram: Any) -> dict[str, Any] | None:
+    """Validate and clean structured LLM diagram JSON for deterministic rendering."""
+    if not isinstance(raw_diagram, dict):
+        return None
+    title = sanitize_item_text(str(raw_diagram.get("title") or ""))[:48]
+    raw_steps = raw_diagram.get("steps")
+    if not isinstance(raw_steps, list):
+        return None
+    steps: list[dict[str, str]] = []
+    for i, st in enumerate(raw_steps[:5]):
+        if not isinstance(st, dict):
+            continue
+        stage = sanitize_item_text(str(st.get("stage") or f"{i + 1}. 步骤"))[:24]
+        label = sanitize_item_text(str(st.get("label") or ""))[:32]
+        detail = sanitize_item_text(str(st.get("detail") or ""))[:90]
+        if label or detail:
+            steps.append({"stage": stage, "label": label or stage, "detail": detail})
+    if len(steps) < 2:
+        return None
+    return {"title": title or "核心机制流程", "steps": steps}
+
+
 def _parse_cards(
     raw_items: list[Any],
     pool: list[RawEntry],
@@ -145,6 +180,7 @@ def _parse_cards(
     min_score: int,
     used_indices: set[int],
     used_fps: set[str],
+    figures_by_idx: dict[int, list[dict[str, str]]] | None = None,
 ) -> list[dict[str, Any]]:
     cards: list[dict[str, Any]] = []
     for row in raw_items:
@@ -184,6 +220,21 @@ def _parse_cards(
             for t in (row.get("takeaways") or [])
             if sanitize_item_text(str(t))
         ][:5]
+        credibility_note = sanitize_item_text(str(row.get("credibility_note") or ""))[:80]
+        diagram = _sanitize_diagram(row.get("diagram"))
+        attached_figs: list[dict[str, str]] = []
+        raw_figs = (figures_by_idx or {}).get(idx) or []
+        raw_caps = row.get("figure_captions") if isinstance(row.get("figure_captions"), list) else []
+        for f_i, f_meta in enumerate(raw_figs[:2]):
+            cap_zh = sanitize_item_text(str(raw_caps[f_i] if f_i < len(raw_caps) else ""))[:140]
+            attached_figs.append(
+                {
+                    "filename": str(f_meta.get("filename") or ""),
+                    "url": str(f_meta.get("url") or ""),
+                    "orig_caption": sanitize_item_text(str(f_meta.get("orig_caption") or ""))[:360],
+                    "caption_zh": cap_zh,
+                }
+            )
         card = {
             "id": fp,
             "slug": _build_slug(issue_date, column_key, fp),
@@ -203,8 +254,18 @@ def _parse_cards(
             "sections": sections_clean,
             "takeaways": takeaways,
         }
+        if credibility_note:
+            card["credibility_note"] = credibility_note
+        if diagram:
+            card["diagram"] = diagram
+        if attached_figs:
+            card["figures"] = attached_figs
+        diag_blob = ""
+        if diagram:
+            diag_blob = diagram["title"] + " " + " ".join(s["stage"] + " " + s["label"] + " " + s["detail"] for s in diagram["steps"])
+        fig_blob = " ".join(f["caption_zh"] + " " + f["orig_caption"] for f in attached_figs)
         blob = " ".join(
-            [card["title"], card["tldr"], card["url"], card["source_name"], card["author"]]
+            [card["title"], card["tldr"], card["url"], card["source_name"], card["author"], credibility_note, diag_blob, fig_blob]
             + [s["label"] + " " + s["text"] for s in card["sections"]]
             + card["takeaways"]
         )
@@ -229,6 +290,7 @@ def curate_column(
     min_score: int = MIN_QUALITY_SCORE,
     max_items: int = MAX_NEW_PER_COLUMN,
     fetch_meta: dict[str, Any] | None = None,
+    assets_dir: Path | None = None,
 ) -> tuple[list[dict[str, Any]], str]:
     """Curate raw entries into deep Chinese articles. Returns (cards, model_used)."""
     if not entries:
@@ -298,11 +360,17 @@ def curate_column(
     used_indices: set[int] = set()
     used_fps: set[str] = set()
 
-    def _distill_one(pos_item: tuple[int, tuple[int, int, str]]) -> tuple[int, int, int, dict[str, Any] | None, str | None, Exception | None]:
+    def _distill_one(pos_item: tuple[int, tuple[int, int, str]]) -> tuple[int, int, int, dict[str, Any] | None, str | None, list[dict[str, str]], Exception | None]:
         pos, (idx, hint_score, hint_tag) = pos_item
         entry = pool[idx]
+        extracted_figs: list[dict[str, str]] = []
         try:
-            deep_body = enrich_entry_for_distill(column_key, entry)
+            deep_body = enrich_entry_for_distill(
+                column_key,
+                entry,
+                assets_dir=assets_dir if column_key == "rsi" else None,
+                figures_out=extracted_figs if column_key == "rsi" else None,
+            )
             body_len = len(deep_body)
             pub_s = entry.published.astimezone(TZ).strftime("%Y-%m-%d") if entry.published else "未知日期"
             distill_prompt = (
@@ -323,21 +391,24 @@ def curate_column(
             )
             if raw_obj is None and isinstance(distilled, dict) and distilled.get("items"):
                 raw_obj = distilled["items"][0]
-            return pos, idx, body_len, raw_obj, d_model, None
+            return pos, idx, body_len, raw_obj, d_model, extracted_figs, None
         except Exception as exc:
-            return pos, idx, 0, None, None, exc
+            return pos, idx, 0, None, None, extracted_figs, exc
 
     with ThreadPoolExecutor(max_workers=4) as executor:
         results = list(executor.map(_distill_one, enumerate(selected)))
 
     # Process results strictly in original screening order for deterministic dedup & model tracking.
     results.sort(key=lambda r: r[0])
-    for _pos, idx, body_len, raw_obj, d_model, err in results:
+    for _pos, idx, body_len, raw_obj, d_model, extracted_figs, err in results:
         entry = pool[idx]
         if err is not None:
             logger.warning("[%s] distill item [%d] failed: %s", column_key, idx, err)
             continue
-        logger.info("[%s] deep-fetched [%d] (%d chars): %s", column_key, idx, body_len, entry.title[:60])
+        logger.info(
+            "[%s] deep-fetched [%d] (%d chars, %d figs): %s",
+            column_key, idx, body_len, len(extracted_figs), entry.title[:60],
+        )
         if d_model:
             model_used = d_model
         if raw_obj is None:
@@ -355,6 +426,7 @@ def curate_column(
                 min_score=min_score,
                 used_indices=used_indices,
                 used_fps=used_fps,
+                figures_by_idx={idx: extracted_figs} if extracted_figs else None,
             )
         )
 

@@ -7,31 +7,43 @@
   <meta name="description" content="AWS 用 Cohere Embed v4 语义召回 + Cohere Reranker v3.5 交叉编码器重排 + LLM 终选的三阶段免训练管线，在 1,289 子代理生产集上让 Haiku 4.5 达到 Opus 4.8 路由精度且成本仅约 10%；在 9.7K+ 子代理的 AgentSearchBench 上"/>
   <style>
     :root {
-      --bg: #f6f7f9;
+      --bg: #faf9f6;
       --card: #ffffff;
-      --text: #111827;
-      --muted: #6b7280;
-      --border: #e5e7eb;
-      --pill-bg: #eef2f7;
-      --primary: #111827;
-      --primary-text: #ffffff;
-      --code-bg: #f3f4f6;
-      --callout-bg: #f1f5f9;
-      --shadow: 0 1px 3px rgba(15, 23, 42, 0.05);
+      --text: #1c1917;
+      --muted: #57534e;
+      --border: #e7e5e4;
+      --pill-bg: #f1f0ec;
+      --primary: #1c1917;
+      --primary-text: #faf9f6;
+      --code-bg: #f5f4f0;
+      --callout-bg: #f5f4f0;
+      --shadow: 0 1px 2px rgba(28, 25, 23, 0.04);
+      --score-high-bg: rgba(16, 185, 129, 0.12);
+      --score-high-fg: #0f766e;
+      --score-high-bd: rgba(16, 185, 129, 0.30);
+      --score-mid-bg: rgba(217, 119, 6, 0.11);
+      --score-mid-fg: #b45309;
+      --score-mid-bd: rgba(217, 119, 6, 0.30);
     }
     @media (prefers-color-scheme: dark) {
       :root {
-        --bg: #0b0e14;
-        --card: #131823;
-        --text: #e5e7eb;
-        --muted: #9ca3af;
-        --border: #252c3b;
-        --pill-bg: #1f2735;
-        --primary: #e5e7eb;
-        --primary-text: #0b0e14;
-        --code-bg: #0f141d;
-        --callout-bg: #1a2232;
-        --shadow: 0 1px 4px rgba(0, 0, 0, 0.35);
+        --bg: #0f1115;
+        --card: #161a22;
+        --text: #e7e5e4;
+        --muted: #a8a29e;
+        --border: #272d38;
+        --pill-bg: #202530;
+        --primary: #e7e5e4;
+        --primary-text: #0f1115;
+        --code-bg: #12151c;
+        --callout-bg: #1b2029;
+        --shadow: 0 1px 3px rgba(0, 0, 0, 0.30);
+        --score-high-bg: rgba(16, 185, 129, 0.16);
+        --score-high-fg: #6ee7b7;
+        --score-high-bd: rgba(110, 231, 183, 0.28);
+        --score-mid-bg: rgba(245, 158, 11, 0.15);
+        --score-mid-fg: #fcd34d;
+        --score-mid-bd: rgba(252, 211, 77, 0.28);
       }
     }
     * { box-sizing: border-box; }
@@ -40,26 +52,28 @@
       font-family: -apple-system, BlinkMacSystemFont, "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", "Noto Sans CJK SC", sans-serif;
       background: var(--bg);
       color: var(--text);
-      line-height: 1.75;
+      line-height: 1.8;
       -webkit-font-smoothing: antialiased;
     }
     a { color: inherit; }
     .badge {
       display: inline-block;
-      padding: 2px 9px;
+      padding: 2px 8px;
       border-radius: 5px;
       font-size: 12px;
       font-weight: 600;
       line-height: 1.45;
     }
-    .badge-col { color: #ffffff; }
-    .badge-tag { border: 1px solid currentColor; background: transparent; }
-    .badge-score { background: var(--pill-bg); color: var(--text); }
+    .badge-col { background: var(--pill-bg); color: var(--text); border: 1px solid var(--border); }
+    .badge-tag { border: 1px solid var(--border); color: var(--muted); background: transparent; font-weight: 500; }
+    .badge-score { background: var(--pill-bg); color: var(--text); border: 1px solid var(--border); }
+    .badge-score.score-high { background: var(--score-high-bg); color: var(--score-high-fg); border-color: var(--score-high-bd); }
+    .badge-score.score-mid { background: var(--score-mid-bg); color: var(--score-mid-fg); border-color: var(--score-mid-bd); }
     .meta-issue { font-size: 12.5px; color: var(--muted); }
     .art-wrap {
-      max-width: 740px;
+      max-width: 700px;
       margin: 0 auto;
-      padding: 28px 20px 64px;
+      padding: 28px 20px 72px;
     }
     .top-nav {
       display: flex;
@@ -68,39 +82,40 @@
       justify-content: space-between;
       gap: 10px;
       margin-bottom: 24px;
-      font-size: 13.5px;
+      font-size: 13px;
       color: var(--muted);
     }
     .top-nav a {
       text-decoration: none;
-      font-weight: 600;
+      font-weight: 500;
     }
     .top-nav a:hover { color: var(--text); text-decoration: underline; }
     .article-card {
       background: var(--card);
       border: 1px solid var(--border);
-      border-top: 4px solid #7c3aed;
-      border-radius: 14px;
-      padding: clamp(22px, 4vw, 38px);
+      border-radius: 12px;
+      padding: clamp(22px, 4vw, 40px);
       box-shadow: var(--shadow);
     }
     .meta-row {
       display: flex;
       flex-wrap: wrap;
       align-items: center;
-      gap: 8px;
-      margin-bottom: 14px;
+      gap: 7px;
+      margin-bottom: 16px;
     }
     h1 {
       margin: 0 0 10px 0;
-      font-size: clamp(22px, 3.6vw, 29px);
-      line-height: 1.32;
+      font-size: clamp(22px, 3.6vw, 28px);
+      line-height: 1.36;
       letter-spacing: -0.015em;
+      font-weight: 700;
     }
     .orig-title {
       margin: 0 0 10px 0;
       font-size: 13px;
       color: var(--muted);
+      line-height: 1.5;
     }
     .byline {
       margin: 0 0 22px 0;
@@ -108,48 +123,144 @@
       color: var(--muted);
       padding-bottom: 16px;
       border-bottom: 1px solid var(--border);
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 8px;
+    }
+    .cred-pill {
+      display: inline-block;
+      padding: 1px 8px;
+      border-radius: 4px;
+      background: var(--pill-bg);
+      color: var(--text);
+      font-size: 12px;
+      font-weight: 500;
     }
     .tldr {
       background: var(--callout-bg);
-      border-left: 4px solid #7c3aed;
+      border-left: 3px solid var(--muted);
       border-radius: 0 8px 8px 0;
       padding: 14px 16px;
-      margin: 0 0 24px 0;
+      margin: 0 0 26px 0;
       font-size: 15px;
+      line-height: 1.72;
     }
     .tldr strong {
       display: block;
-      font-size: 12.5px;
-      color: #7c3aed;
+      font-size: 12px;
+      color: var(--muted);
       margin-bottom: 4px;
-      letter-spacing: 0.02em;
+      letter-spacing: 0.04em;
     }
     .tldr p { margin: 0; }
-    .art-sec { margin: 22px 0; }
+    .art-sec { margin: 26px 0; }
     .art-sec h2 {
-      margin: 0 0 10px 0;
-      font-size: 17px;
-      color: #7c3aed;
-      line-height: 1.35;
+      margin: 0 0 12px 0;
+      font-size: 16.5px;
+      font-weight: 700;
+      color: var(--text);
+      line-height: 1.4;
+      padding-bottom: 6px;
+      border-bottom: 1px solid var(--border);
     }
     .art-sec p {
-      margin: 0 0 12px 0;
+      margin: 0 0 13px 0;
       font-size: 15.5px;
+      line-height: 1.8;
     }
     .art-sec ul {
-      margin: 6px 0 12px 0;
+      margin: 6px 0 14px 0;
       padding-left: 22px;
       font-size: 15.5px;
+      line-height: 1.78;
     }
-    .art-sec li { margin-bottom: 7px; }
+    .art-sec li { margin-bottom: 8px; }
+    .paper-fig {
+      margin: 14px 0 20px 0;
+      padding: 12px;
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      background: var(--callout-bg);
+    }
+    .paper-fig img {
+      max-width: 100%;
+      height: auto;
+      display: block;
+      margin: 0 auto;
+      border-radius: 6px;
+    }
+    .paper-fig figcaption {
+      margin: 10px 4px 0 4px;
+      font-size: 13px;
+      line-height: 1.6;
+      color: var(--text);
+    }
+    .orig-fig-cap {
+      display: block;
+      margin-top: 4px;
+      font-size: 12px;
+      color: var(--muted);
+      line-height: 1.5;
+    }
+    .flow-card {
+      margin: 14px 0 18px 0;
+      padding: 16px;
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      background: var(--callout-bg);
+    }
+    .flow-title {
+      font-size: 13px;
+      font-weight: 700;
+      color: var(--text);
+      margin-bottom: 12px;
+      letter-spacing: 0.01em;
+    }
+    .flow-steps {
+      display: flex;
+      flex-direction: column;
+      align-items: stretch;
+    }
+    .flow-step {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 11px 14px;
+    }
+    .flow-stage {
+      font-size: 11.5px;
+      color: var(--muted);
+      margin-bottom: 2px;
+    }
+    .flow-label {
+      font-size: 14.5px;
+      font-weight: 700;
+      line-height: 1.4;
+      color: var(--text);
+    }
+    .flow-detail {
+      font-size: 13.5px;
+      color: var(--muted);
+      line-height: 1.55;
+      margin-top: 2px;
+    }
+    .flow-conn {
+      display: flex;
+      justify-content: center;
+      padding: 4px 0;
+      color: var(--muted);
+      opacity: 0.75;
+    }
     .art-takeaways {
       background: var(--callout-bg);
       border: 1px solid var(--border);
       border-radius: 10px;
-      padding: 14px 18px 6px;
+      padding: 16px 20px 8px;
     }
+    .art-takeaways h2 { border-bottom-color: var(--border); }
     .art-foot {
-      margin-top: 28px;
+      margin-top: 30px;
       padding-top: 18px;
       border-top: 1px solid var(--border);
       display: flex;
@@ -157,7 +268,7 @@
       align-items: center;
       justify-content: space-between;
       gap: 12px;
-      font-size: 13.5px;
+      font-size: 13px;
     }
     .btn-link {
       display: inline-flex;
@@ -173,9 +284,9 @@
     }
     .btn-link:hover { border-color: var(--muted); }
     .btn-rss {
-      background: #7c3aed;
-      color: #ffffff;
-      border-color: #7c3aed;
+      background: var(--primary);
+      color: var(--primary-text);
+      border-color: var(--primary);
     }
   </style>
 </head>
@@ -187,16 +298,18 @@
     </nav>
     <article class="article-card">
       <div class="meta-row">
-        <span class="badge badge-col" style="background:#7c3aed">RSI 实战专栏</span>
-        <span class="badge badge-tag" style="border-color:#7c3aed;color:#7c3aed">多工具路由</span>
-        <span class="badge badge-score">83/100</span>
+        <span class="badge badge-score score-mid">83 分</span>
+        <span class="badge badge-col">RSI 实战专栏</span>
+        <span class="badge badge-tag">多工具路由</span>
         <span class="meta-issue">#001</span>
       </div>
       <h1>LLM 能路由多少 Agent？AWS 千级子代理三阶段免训练路由实证</h1>
       <p class="orig-title">原标题：[83分 · arXiv] LLM 到底能路由多少个 Agent？生产级多智能体路由系统中的准确率、延迟与成本</p>
-      <p class="byline">RSS-ZH Top Picks · 2026-12-30 13:00 CST</p>
+      <div class="byline"><span>RSS-ZH Top Picks · 2026-12-30 13:00 CST</span></div>
       <div class="tldr"><strong>核心结论</strong><p>AWS 用 Cohere Embed v4 语义召回 + Cohere Reranker v3.5 交叉编码器重排 + LLM 终选的三阶段免训练管线，在 1,289 子代理生产集上让 Haiku 4.5 达到 Opus 4.8 路由精度且成本仅约 10%；在 9.7K+ 子代理的 AgentSearchBench 上与微调模型性能相当。</p></div>
-      <section class="art-sec"><h2>核心问题与反直觉发现</h2><p style="margin:0 0 12px 0;">子代理（工具/技能）数量上千上万时，把全部候选塞进原生 function-calling 或 prompt 会因上下文长度、注意力退化和延迟成本直接崩盘。本文反直觉结论：瓶颈不在终选模型多强，而在候选集规模控制——小模型 Haiku 4.5 在三阶段管线下即可追平 Opus 4.8 的路由精度，成本仅约 10%。</p></section><section class="art-sec"><h2>具体机制与关键步骤</h2><p style="margin:0 0 12px 0;">三阶段免训练流水线：第一阶段 Cohere Embed v4 做 bi-encoder 语义检索召回候选；第二阶段 Cohere Reranker v3.5 做 cross-encoder 重排；第三阶段用 Anthropic 或 OpenAI 大模型做多标签终选。全部模型经 Amazon Bedrock API 现成调用，不微调检索器、不打执行轨迹标签，绕开训练与部署依赖。</p></section><section class="art-sec"><h2>实验数据与基线对比</h2><p style="margin:0 0 12px 0;">内部基准：AWS Support 生产流量 curated 的 1,289 个专用子代理、407 条真实查询，多标签设定平均每 query 2.2 个相关代理；标注两阶段，首轮两位 annotator 一致率 80.1%，剩余 19.9% 由第三 annotator 仲裁。公开基准 AgentSearchBench（9.7K+ 子代理）上免训练方案与微调模型性能相当。</p></section><section class="art-sec"><h2>改了哪一环与工程局限性</h2><p style="margin:0 0 12px 0;">改动点在路由候选集构建而非终选模型：用检索-重排把候选压到 LLM 可承载规模，并给出单次可路由候选数量的消融曲线指导容量规划。局限：数据集绑定 AWS Support 客服/工单场景，跨领域与跨模态泛化未验证；cross-encoder 重排引入不可忽略的毫秒级延迟与算力开销。</p></section>
+      <section class="art-sec"><h2>核心问题与反直觉发现</h2><p style="margin:0 0 12px 0;line-height:1.76;">子代理（工具/技能）数量上千上万时，把全部候选塞进原生 function-calling 或 prompt 会因上下文长度、注意力退化和延迟成本直接崩盘。本文反直觉结论：瓶颈不在终选模型多强，而在候选集规模控制——小模型 Haiku 4.5 在三阶段管线下即可追平 Opus 4.8 的路由精度，成本仅约 10%。</p></section><section class="art-sec"><h2>具体机制与关键步骤</h2><p style="margin:0 0 12px 0;line-height:1.76;">三阶段免训练流水线：第一阶段 Cohere Embed v4 做 bi-encoder 语义检索召回候选；第二阶段 Cohere Reranker v3.5 做 cross-encoder 重排；第三阶段用 Anthropic 或 OpenAI 大模型做多标签终选。</p>
+<p style="margin:0 0 12px 0;line-height:1.76;">全部模型经 Amazon Bedrock API 现成调用，不微调检索器、不打执行轨迹标签，绕开训练与部署依赖。</p></section><section class="art-sec"><h2>实验数据与基线对比</h2><p style="margin:0 0 12px 0;line-height:1.76;">内部基准：AWS Support 生产流量 curated 的 1,289 个专用子代理、407 条真实查询，多标签设定平均每 query 2.2 个相关代理；标注两阶段，首轮两位 annotator 一致率 80.1%，剩余 19.9% 由第三 annotator 仲裁。</p>
+<p style="margin:0 0 12px 0;line-height:1.76;">公开基准 AgentSearchBench（9.7K+ 子代理）上免训练方案与微调模型性能相当。</p></section><section class="art-sec"><h2>改了哪一环与工程局限性</h2><p style="margin:0 0 12px 0;line-height:1.76;">改动点在路由候选集构建而非终选模型：用检索-重排把候选压到 LLM 可承载规模，并给出单次可路由候选数量的消融曲线指导容量规划。局限：数据集绑定 AWS Support 客服/工单场景，跨领域与跨模态泛化未验证；cross-encoder 重排引入不可忽略的毫秒级延迟与算力开销。</p></section>
       <section class="art-sec art-takeaways"><h2>可直接带走的要点</h2><ul><li>三阶段免训练管线（Embed v4 召回 → Reranker v3.5 重排 → LLM 多标签终选）全部走 Amazon Bedrock 现成模型，零微调零轨迹标注。</li><li>Haiku 4.5 经该管线达到 Opus 4.8 路由精度，成本仅约 10%，证明瓶颈是候选集规模而非终选模型规模。</li><li>内部 1,289 子代理生产集平均每 query 2.2 个相关代理，公开 AgentSearchBench 9.7K+ 子代理上与微调模型相当，但跨领域泛化与重排延迟仍是落地约束。</li></ul></section>
       <div class="art-foot">
         <a class="btn-link" href="https://arxiv.org/abs/2612.45484" target="_blank" rel="noopener noreferrer">查看原始来源 ↗</a>

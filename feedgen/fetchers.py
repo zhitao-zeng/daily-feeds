@@ -18,12 +18,15 @@ from .sources import (
     ARXIV_EXCLUDE_KEYWORDS,
     ARXIV_RSI_FEED,
     ARXIV_STRONG_KEYWORDS,
+    HF_DAILY_PAPERS_URL,
     HN_KAGGLE_URL,
     HN_SHOW_HN_URL,
     KAGGLE_BASE_COMPETITIONS,
     KAGGLE_DISCUSSION_NOISE_RE,
     KAGGLE_PRODUCT_ANNOUNCEMENTS_FORUM,
     KAGGLE_YOUTUBE_FEED,
+    RSI_BLOG_PREFILTER_RE,
+    RSI_PREFILTER_SOURCES,
     RSI_RSS_FEEDS,
     SIDEHUSTLE_RSS_FEEDS,
     SIDEHUSTLE_YOUTUBE_FEEDS,
@@ -530,6 +533,9 @@ def fetch_kaggle_candidates(token_path: Path = KAGGLE_TOKEN_PATH, seen: set[str]
     return res
 
 
+_RSI_BLOG_PREFILTER_RE = re.compile(RSI_BLOG_PREFILTER_RE, re.I)
+
+
 def _is_arxiv_rsi_relevant(title: str, summary: str) -> bool:
     blob = f"{title} {summary}".lower()
     if any(ex in blob for ex in ARXIV_EXCLUDE_KEYWORDS):
@@ -548,20 +554,90 @@ def _is_arxiv_rsi_relevant(title: str, summary: str) -> bool:
             "alphaevolve",
             "rlvr",
             "agentic rl",
+            "llm-as-a-judge",
         )
     )
 
 
+def _parse_hf_daily_papers(raw_items: Any, seen_set: set[str], max_items: int = 12) -> list[RawEntry]:
+    """Select high-signal RSI/agent/verifier papers from Hugging Face Daily Papers JSON."""
+    if not isinstance(raw_items, list):
+        return []
+    scored: list[tuple[tuple[int, int], RawEntry]] = []
+    for row in raw_items:
+        if not isinstance(row, dict):
+            continue
+        paper = row.get("paper") if isinstance(row.get("paper"), dict) else {}
+        aid = str(paper.get("id") or "").strip()
+        if not aid or not re.match(r"^[0-9]{4}\.[0-9]{4,5}(?:v\d+)?$", aid):
+            continue
+        clean_aid = re.sub(r"v\d+$", "", aid)
+        url = f"https://arxiv.org/abs/{clean_aid}"
+        if item_fingerprint(url) in seen_set:
+            continue
+        title = str(row.get("title") or paper.get("title") or "").strip()
+        summary = str(row.get("summary") or paper.get("summary") or "").strip()
+        if not title:
+            continue
+        blob = f"{title} {summary}".lower()
+        if any(ex in blob for ex in ARXIV_EXCLUDE_KEYWORDS):
+            continue
+        upvotes = int(paper.get("upvotes") or 0)
+        num_comments = int(row.get("numComments") or 0)
+        kw_hits = sum(1 for kw in ARXIV_STRONG_KEYWORDS if kw in blob)
+        rsi_rel = _is_arxiv_rsi_relevant(title, summary)
+        has_agent_signal = any(w in blob for w in ("agent", "eval", "benchmark", "rl", "reinforcement", "tool", "reasoning", "coding"))
+        # Require strong RSI relevance OR at least 1 keyword / agent signal with community upvotes.
+        if not rsi_rel and not (kw_hits >= 1 and upvotes >= 2) and not (has_agent_signal and upvotes >= 10):
+            continue
+        org_obj = row.get("organization") if isinstance(row.get("organization"), dict) else {}
+        org = str(org_obj.get("fullname") or org_obj.get("name") or "").strip()
+        authors = [str(a.get("name") or "").strip() for a in (paper.get("authors") or [])[:4] if isinstance(a, dict)]
+        authors = [a for a in authors if a]
+        author_str = ", ".join(authors)
+        if org:
+            author_str = f"{org} ({author_str})" if author_str else org
+        gh_repo = str(paper.get("githubRepo") or "").strip()
+        gh_stars = int(paper.get("githubStars") or 0)
+        meta_bits = [f"arXiv:{clean_aid}", f"HF {upvotes}↑"]
+        if num_comments:
+            meta_bits.append(f"{num_comments}评")
+        if gh_repo:
+            meta_bits.append(f"开源代码:{gh_repo}" + (f" ({gh_stars}★)" if gh_stars else ""))
+        pub_dt = parse_datetime(str(row.get("publishedAt") or paper.get("publishedAt") or ""))
+        entry = RawEntry(
+            source_name="HF Daily Papers",
+            title=title,
+            url=url,
+            summary=f"[{' | '.join(meta_bits)}] {summary[:1400]}",
+            published=pub_dt,
+            author=author_str,
+            extra={
+                "arxiv_id": clean_aid,
+                "upvotes": upvotes,
+                "hf_comments": num_comments,
+                "github_repo": gh_repo,
+                "github_stars": gh_stars,
+                "full_summary": f"[{' | '.join(meta_bits)}]\n{summary}",
+            },
+        )
+        priority = (2 if rsi_rel else 1, upvotes + kw_hits * 5 + (3 if gh_repo else 0))
+        scored.append((priority, entry))
+    scored.sort(key=lambda pair: pair[0], reverse=True)
+    return [e for _, e in scored[:max_items]]
+
+
 def fetch_rsi_candidates(seen: set[str] | None = None, max_age_days: int = 30) -> FetchResult:
-    """Fetch curated RSI RSS feeds + keyword-filtered arXiv cs.AI/cs.LG/cs.SE RSS."""
+    """Fetch first-hand RSI RSS/Atom feeds + HF Daily Papers + keyword-filtered arXiv RSS."""
     res = FetchResult()
     seen_set = seen or set()
     cutoff = datetime.now(timezone.utc) - timedelta(days=max_age_days)
 
     def _load_rsi_feed(name: str, url: str) -> tuple[str, list[RawEntry], str | None]:
+        timeout = 32 if "metr.org" in url else 20
         try:
-            raw = fetch_bytes(url, timeout=18, retries=1)
-            entries = parse_feed(raw, name, max_items=15)
+            raw = fetch_bytes(url, timeout=timeout, retries=1)
+            entries = parse_feed(raw, name, max_items=18)
             return name, entries, None
         except Exception as exc:
             return name, [], str(exc)
@@ -569,15 +645,44 @@ def fetch_rsi_candidates(seen: set[str] | None = None, max_age_days: int = 30) -
     def _load_arxiv_feed() -> tuple[str, list[RawEntry], str | None]:
         name, url = ARXIV_RSI_FEED
         try:
-            raw = fetch_bytes(url, timeout=25, retries=2)
-            return name, parse_feed(raw, name, max_items=150), None
+            raw = fetch_bytes(url, timeout=28, retries=2)
+            return name, parse_feed(raw, name, max_items=220), None
         except Exception as exc:
             return name, [], str(exc)
 
-    with ThreadPoolExecutor(max_workers=6) as pool:
+    def _load_hf_papers() -> tuple[list[RawEntry], str | None]:
+        try:
+            data = fetch_json(HF_DAILY_PAPERS_URL, timeout=20, retries=1)
+            return _parse_hf_daily_papers(data, seen_set, max_items=12), None
+        except Exception as exc:
+            return [], str(exc)
+
+    collected: list[RawEntry] = []
+    seen_fp_local: set[str] = set()
+
+    def _add_unique(entry: RawEntry) -> None:
+        fp = item_fingerprint(entry.url)
+        if fp in seen_set or fp in seen_fp_local:
+            return
+        seen_fp_local.add(fp)
+        collected.append(entry)
+
+    with ThreadPoolExecutor(max_workers=8) as pool:
+        hf_fut = pool.submit(_load_hf_papers)
         rsi_futs = [pool.submit(_load_rsi_feed, n, u) for n, u in RSI_RSS_FEEDS]
         arxiv_fut = pool.submit(_load_arxiv_feed)
-        # Collect in deterministic order on main thread
+
+        # Collect HF Daily Papers first so duplicate arXiv URLs retain HF upvotes/GitHub metadata.
+        hf_entries, hf_err = hf_fut.result()
+        if hf_err:
+            res.errors.append(f"rsi HF Daily Papers: {hf_err}")
+            res.sources_failed += 1
+        else:
+            for e in hf_entries:
+                _add_unique(e)
+            res.sources_ok += 1
+
+        # Direct official lab & release Atom/RSS feeds
         for fut in rsi_futs:
             name, entries, err = fut.result()
             if err:
@@ -585,11 +690,13 @@ def fetch_rsi_candidates(seen: set[str] | None = None, max_age_days: int = 30) -
                 res.sources_failed += 1
                 continue
             for e in entries:
-                if item_fingerprint(e.url) in seen_set:
-                    continue
                 if e.published and e.published < cutoff:
                     continue
-                res.entries.append(e)
+                if name in RSI_PREFILTER_SOURCES:
+                    blob = f"{e.title} {e.summary}"
+                    if not _RSI_BLOG_PREFILTER_RE.search(blob):
+                        continue
+                _add_unique(e)
             res.sources_ok += 1
 
         # arXiv RSI RSS with tight keyword filter
@@ -600,10 +707,10 @@ def fetch_rsi_candidates(seen: set[str] | None = None, max_age_days: int = 30) -
         else:
             matched = 0
             for e in arxiv_entries:
-                if item_fingerprint(e.url) in seen_set:
+                if item_fingerprint(e.url) in seen_set or item_fingerprint(e.url) in seen_fp_local:
                     continue
                 if _is_arxiv_rsi_relevant(e.title, e.summary):
-                    res.entries.append(e)
+                    _add_unique(e)
                     matched += 1
                     if matched >= 12:
                         break
@@ -618,10 +725,13 @@ def fetch_rsi_candidates(seen: set[str] | None = None, max_age_days: int = 30) -
             lst.sort(key=lambda e: e.published or datetime.min.replace(tzinfo=timezone.utc), reverse=True)
         out: list[RawEntry] = []
         round_idx = 0
-        # Sort sources by their newest item date
+        # Prioritize HF Daily Papers and sources with freshest items.
         ordered_srcs = sorted(
             by_src.values(),
-            key=lambda lst: lst[0].published or datetime.min.replace(tzinfo=timezone.utc),
+            key=lambda lst: (
+                1 if lst[0].source_name == "HF Daily Papers" else 0,
+                lst[0].published or datetime.min.replace(tzinfo=timezone.utc),
+            ),
             reverse=True,
         )
         while True:
@@ -635,7 +745,7 @@ def fetch_rsi_candidates(seen: set[str] | None = None, max_age_days: int = 30) -
             round_idx += 1
         return out
 
-    res.entries = _diversify(res.entries)
+    res.entries = _diversify(collected)
     return res
 
 

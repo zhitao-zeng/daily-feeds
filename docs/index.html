@@ -11,31 +11,43 @@
   <link rel="alternate" type="application/rss+xml" title="《AI 副业与实战访谈》" href="https://zhitao-zeng.github.io/daily-feeds/feed-sidehustle.xml"/>
   <style>
     :root {
-      --bg: #f6f7f9;
+      --bg: #faf9f6;
       --card: #ffffff;
-      --text: #111827;
-      --muted: #6b7280;
-      --border: #e5e7eb;
-      --pill-bg: #eef2f7;
-      --primary: #111827;
-      --primary-text: #ffffff;
-      --code-bg: #f3f4f6;
-      --callout-bg: #f1f5f9;
-      --shadow: 0 1px 3px rgba(15, 23, 42, 0.05);
+      --text: #1c1917;
+      --muted: #57534e;
+      --border: #e7e5e4;
+      --pill-bg: #f1f0ec;
+      --primary: #1c1917;
+      --primary-text: #faf9f6;
+      --code-bg: #f5f4f0;
+      --callout-bg: #f5f4f0;
+      --shadow: 0 1px 2px rgba(28, 25, 23, 0.04);
+      --score-high-bg: rgba(16, 185, 129, 0.12);
+      --score-high-fg: #0f766e;
+      --score-high-bd: rgba(16, 185, 129, 0.30);
+      --score-mid-bg: rgba(217, 119, 6, 0.11);
+      --score-mid-fg: #b45309;
+      --score-mid-bd: rgba(217, 119, 6, 0.30);
     }
     @media (prefers-color-scheme: dark) {
       :root {
-        --bg: #0b0e14;
-        --card: #131823;
-        --text: #e5e7eb;
-        --muted: #9ca3af;
-        --border: #252c3b;
-        --pill-bg: #1f2735;
-        --primary: #e5e7eb;
-        --primary-text: #0b0e14;
-        --code-bg: #0f141d;
-        --callout-bg: #1a2232;
-        --shadow: 0 1px 4px rgba(0, 0, 0, 0.35);
+        --bg: #0f1115;
+        --card: #161a22;
+        --text: #e7e5e4;
+        --muted: #a8a29e;
+        --border: #272d38;
+        --pill-bg: #202530;
+        --primary: #e7e5e4;
+        --primary-text: #0f1115;
+        --code-bg: #12151c;
+        --callout-bg: #1b2029;
+        --shadow: 0 1px 3px rgba(0, 0, 0, 0.30);
+        --score-high-bg: rgba(16, 185, 129, 0.16);
+        --score-high-fg: #6ee7b7;
+        --score-high-bd: rgba(110, 231, 183, 0.28);
+        --score-mid-bg: rgba(245, 158, 11, 0.15);
+        --score-mid-fg: #fcd34d;
+        --score-mid-bd: rgba(252, 211, 77, 0.28);
       }
     }
     * { box-sizing: border-box; }
@@ -44,21 +56,23 @@
       font-family: -apple-system, BlinkMacSystemFont, "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", "Noto Sans CJK SC", sans-serif;
       background: var(--bg);
       color: var(--text);
-      line-height: 1.75;
+      line-height: 1.8;
       -webkit-font-smoothing: antialiased;
     }
     a { color: inherit; }
     .badge {
       display: inline-block;
-      padding: 2px 9px;
+      padding: 2px 8px;
       border-radius: 5px;
       font-size: 12px;
       font-weight: 600;
       line-height: 1.45;
     }
-    .badge-col { color: #ffffff; }
-    .badge-tag { border: 1px solid currentColor; background: transparent; }
-    .badge-score { background: var(--pill-bg); color: var(--text); }
+    .badge-col { background: var(--pill-bg); color: var(--text); border: 1px solid var(--border); }
+    .badge-tag { border: 1px solid var(--border); color: var(--muted); background: transparent; font-weight: 500; }
+    .badge-score { background: var(--pill-bg); color: var(--text); border: 1px solid var(--border); }
+    .badge-score.score-high { background: var(--score-high-bg); color: var(--score-high-fg); border-color: var(--score-high-bd); }
+    .badge-score.score-mid { background: var(--score-mid-bg); color: var(--score-mid-fg); border-color: var(--score-mid-bd); }
     .meta-issue { font-size: 12.5px; color: var(--muted); }
     .wrap { max-width: 980px; margin: 0 auto; padding: 36px 20px 64px; }
     header { display: flex; flex-direction: column; gap: 12px; margin-bottom: 28px; }
@@ -140,7 +154,7 @@
     <header>
       <div class="eyebrow">
         <span class="dot"></span>
-        <span>每日 08:00 CST 自动更新 · 最新期数：<a href="issues/2026-12-31.html">#002（2026-12-31）</a> · 更新于 2026-12-31 10:01 CST</span>
+        <span>每日 08:00 &amp; 14:00 CST 自动更新 · 最新期数：<a href="issues/2026-12-31.html">#002（2026-12-31）</a> · 更新于 2026-12-31 14:19 CST</span>
       </div>
       <h1>每日精选 RSS · Zhitao</h1>
       <p class="subtitle">零噪音、高信噪比的个人三栏每日精选：Kaggle 观察、RSI 实战专栏、AI 副业与实战访谈。 每篇都抓真实社区讨论与高赞回复 / 论文正文 / 视频简介拆解为独立中文深度阅读页（非链接搬运），点击标题直达本站文章；RSS 内文含完整拆解，适合 iOS / macOS NetNewsWire 直接读。</p>
@@ -152,7 +166,7 @@
     </header>
 
     <section class="sub-grid" aria-label="分栏订阅">
-      <div class="sub-card" style="--accent:#2563eb">
+      <div class="sub-card" style="--accent:#475569">
           <div class="sub-head">
             <h2>《Kaggle 观察》</h2>
             <span class="count-pill">9 篇深度拆解</span>
@@ -162,17 +176,17 @@
             <code class="feed-url">https://zhitao-zeng.github.io/daily-feeds/feed-kaggle.xml</code>
             <button type="button" class="btn btn-copy" data-copy="https://zhitao-zeng.github.io/daily-feeds/feed-kaggle.xml">复制 RSS</button>
           </div>
-        </div><div class="sub-card" style="--accent:#7c3aed">
+        </div><div class="sub-card" style="--accent:#3f5368">
           <div class="sub-head">
             <h2>《RSI 实战专栏》</h2>
-            <span class="count-pill">7 篇深度拆解</span>
+            <span class="count-pill">8 篇深度拆解</span>
           </div>
-          <p class="sub-desc">聚焦递归自进化（RSI）、Agent Harness、自主研究与验证器机制。</p>
+          <p class="sub-desc">一手论文与工程博客：递归自进化（RSI）、Agent Harness、自主研究与验证器机制。</p>
           <div class="sub-actions">
             <code class="feed-url">https://zhitao-zeng.github.io/daily-feeds/feed-rsi.xml</code>
             <button type="button" class="btn btn-copy" data-copy="https://zhitao-zeng.github.io/daily-feeds/feed-rsi.xml">复制 RSS</button>
           </div>
-        </div><div class="sub-card" style="--accent:#059669">
+        </div><div class="sub-card" style="--accent:#3f6255">
           <div class="sub-head">
             <h2>《AI 副业与实战访谈》</h2>
             <span class="count-pill">9 篇深度拆解</span>
@@ -187,7 +201,7 @@
 
     <section aria-label="最新深度拆解">
       <div class="section-bar">
-        <h2>最新深度拆解（存档 25 篇）</h2>
+        <h2>最新深度拆解（存档 26 篇）</h2>
         <div class="filters" role="tablist">
           <button type="button" class="filter-btn active" data-filter="all">全部</button>
           <button type="button" class="filter-btn" data-filter="kaggle">Kaggle 观察</button>
@@ -196,11 +210,28 @@
         </div>
       </div>
       <div class="items-list" id="items-list">
-        <article class="item-card" data-col="kaggle">
+        <article class="item-card" data-col="rsi">
           <div class="item-meta">
-            <span class="badge badge-col" style="background:#2563eb">Kaggle 观察</span>
-            <span class="badge badge-tag" style="border-color:#2563eb;color:#2563eb">数据与避坑</span>
-            <span class="badge badge-score">88/100</span>
+            <span class="badge badge-score score-high">95 分</span>
+            <span class="badge badge-col">RSI 实战专栏</span>
+            <span class="badge badge-tag">自进化机制</span>
+            <span class="meta-issue">#002</span>
+          </div>
+          <h3><a href="articles/2026-12-31-rsi-7c0c6f308788.html">Looped-RSI：把分支搜索的碎片化进步合并遗传</a></h3>
+          <p class="item-preview">Looped-RSI 不再只从现有个体里选优，而是定期把整个人群的证据合并成一个后继者，并把“任务能力”和“改进能力”分开继承。它在 BabyAI/Crafter/MiniHack 上比 HyperAgent 最高提升 9.9 分，且总推理成本相当或更低。</p>
+          <div class="item-foot">
+            <span>arXiv cs.AI+cs.LG+cs.SE+cs.CL · 2026-12-31 13:00 CST</span>
+            <span class="foot-links">
+              <a class="read-more" href="articles/2026-12-31-rsi-7c0c6f308788.html">阅读深度拆解 →</a>
+              <a class="src-link" href="https://arxiv.org/abs/2612.47265" target="_blank" rel="noopener noreferrer">来源 ↗</a>
+            </span>
+          </div>
+        </article>
+<article class="item-card" data-col="kaggle">
+          <div class="item-meta">
+            <span class="badge badge-score score-high">88 分</span>
+            <span class="badge badge-col">Kaggle 观察</span>
+            <span class="badge badge-tag">数据与避坑</span>
             <span class="meta-issue">#002</span>
           </div>
           <h3><a href="articles/2026-12-31-kaggle-6d69ddbf491e.html">Novartis 竞赛：外部数据域偏移与指标陷阱之争</a></h3>
@@ -208,16 +239,16 @@
           <div class="item-foot">
             <span>Kaggle 讨论 · novartis-breastcancer · 2026-12-31 10:01 CST</span>
             <span class="foot-links">
-              <a class="read-more" style="color:#2563eb" href="articles/2026-12-31-kaggle-6d69ddbf491e.html">阅读深度拆解 →</a>
+              <a class="read-more" href="articles/2026-12-31-kaggle-6d69ddbf491e.html">阅读深度拆解 →</a>
               <a class="src-link" href="https://www.kaggle.com/competitions/novartis-breastcancer/discussion/770784" target="_blank" rel="noopener noreferrer">来源 ↗</a>
             </span>
           </div>
         </article>
 <article class="item-card" data-col="kaggle">
           <div class="item-meta">
-            <span class="badge badge-col" style="background:#2563eb">Kaggle 观察</span>
-            <span class="badge badge-tag" style="border-color:#2563eb;color:#2563eb">数据与避坑</span>
-            <span class="badge badge-score">88/100</span>
+            <span class="badge badge-score score-high">88 分</span>
+            <span class="badge badge-col">Kaggle 观察</span>
+            <span class="badge badge-tag">数据与避坑</span>
             <span class="meta-issue">#002</span>
           </div>
           <h3><a href="articles/2026-12-31-kaggle-5aacd782037f.html">Novartis乳腺癌赛：Registry榜反转是噪声还是分布偏移？</a></h3>
@@ -225,16 +256,16 @@
           <div class="item-foot">
             <span>Kaggle 讨论 · novartis-breastcancer · 2026-12-31 10:01 CST</span>
             <span class="foot-links">
-              <a class="read-more" style="color:#2563eb" href="articles/2026-12-31-kaggle-5aacd782037f.html">阅读深度拆解 →</a>
+              <a class="read-more" href="articles/2026-12-31-kaggle-5aacd782037f.html">阅读深度拆解 →</a>
               <a class="src-link" href="https://www.kaggle.com/competitions/novartis-breastcancer/discussion/772141" target="_blank" rel="noopener noreferrer">来源 ↗</a>
             </span>
           </div>
         </article>
 <article class="item-card" data-col="kaggle">
           <div class="item-meta">
-            <span class="badge badge-col" style="background:#2563eb">Kaggle 观察</span>
-            <span class="badge badge-tag" style="border-color:#2563eb;color:#2563eb">数据与避坑</span>
-            <span class="badge badge-score">84/100</span>
+            <span class="badge badge-score score-mid">84 分</span>
+            <span class="badge badge-col">Kaggle 观察</span>
+            <span class="badge badge-tag">数据与避坑</span>
             <span class="meta-issue">#002</span>
           </div>
           <h3><a href="articles/2026-12-31-kaggle-2c1059255997.html">61.5GB权重读取264MB/s跌至20MB/s，Kaggle I/O抖动让跑分变抽卡</a></h3>
@@ -242,16 +273,16 @@
           <div class="item-foot">
             <span>Kaggle 讨论 · name-that-llm · 2026-12-31 10:01 CST</span>
             <span class="foot-links">
-              <a class="read-more" style="color:#2563eb" href="articles/2026-12-31-kaggle-2c1059255997.html">阅读深度拆解 →</a>
+              <a class="read-more" href="articles/2026-12-31-kaggle-2c1059255997.html">阅读深度拆解 →</a>
               <a class="src-link" href="https://www.kaggle.com/competitions/name-that-llm/discussion/771189" target="_blank" rel="noopener noreferrer">来源 ↗</a>
             </span>
           </div>
         </article>
 <article class="item-card" data-col="kaggle">
           <div class="item-meta">
-            <span class="badge badge-col" style="background:#2563eb">Kaggle 观察</span>
-            <span class="badge badge-tag" style="border-color:#2563eb;color:#2563eb">社区热议</span>
-            <span class="badge badge-score">82/100</span>
+            <span class="badge badge-score score-mid">82 分</span>
+            <span class="badge badge-col">Kaggle 观察</span>
+            <span class="badge badge-tag">社区热议</span>
             <span class="meta-issue">#002</span>
           </div>
           <h3><a href="articles/2026-12-31-kaggle-afe237bef544.html">Santa 2026 零收益实测：公共值域已是最小，新值才是唯一出路</a></h3>
@@ -259,16 +290,16 @@
           <div class="item-foot">
             <span>Kaggle 讨论 · santa-2026 · 2026-12-31 10:01 CST</span>
             <span class="foot-links">
-              <a class="read-more" style="color:#2563eb" href="articles/2026-12-31-kaggle-afe237bef544.html">阅读深度拆解 →</a>
+              <a class="read-more" href="articles/2026-12-31-kaggle-afe237bef544.html">阅读深度拆解 →</a>
               <a class="src-link" href="https://www.kaggle.com/competitions/santa-2026/discussion/770774" target="_blank" rel="noopener noreferrer">来源 ↗</a>
             </span>
           </div>
         </article>
 <article class="item-card" data-col="sidehustle">
           <div class="item-meta">
-            <span class="badge badge-col" style="background:#059669">AI 副业与实战访谈</span>
-            <span class="badge badge-tag" style="border-color:#059669;color:#059669">人物访谈</span>
-            <span class="badge badge-score">88/100</span>
+            <span class="badge badge-score score-high">88 分</span>
+            <span class="badge badge-col">AI 副业与实战访谈</span>
+            <span class="badge badge-tag">人物访谈</span>
             <span class="meta-issue">#002</span>
           </div>
           <h3><a href="articles/2026-12-31-sidehustle-a5e7684688a7.html">Freda跨年复盘：智能通缩、VC二级化与不可通缩之物</a></h3>
@@ -276,16 +307,16 @@
           <div class="item-foot">
             <span>张小珺Jùn｜商业访谈录 · 2026-12-31 08:00 CST</span>
             <span class="foot-links">
-              <a class="read-more" style="color:#059669" href="articles/2026-12-31-sidehustle-a5e7684688a7.html">阅读深度拆解 →</a>
+              <a class="read-more" href="articles/2026-12-31-sidehustle-a5e7684688a7.html">阅读深度拆解 →</a>
               <a class="src-link" href="https://www.xiaoyuzhoufm.com/episode/6b34bf2b73f16d796037cf3c" target="_blank" rel="noopener noreferrer">来源 ↗</a>
             </span>
           </div>
         </article>
 <article class="item-card" data-col="kaggle">
           <div class="item-meta">
-            <span class="badge badge-col" style="background:#2563eb">Kaggle 观察</span>
-            <span class="badge badge-tag" style="border-color:#2563eb;color:#2563eb">数据与避坑</span>
-            <span class="badge badge-score">90/100</span>
+            <span class="badge badge-score score-high">90 分</span>
+            <span class="badge badge-col">Kaggle 观察</span>
+            <span class="badge badge-tag">数据与避坑</span>
             <span class="meta-issue">#001</span>
           </div>
           <h3><a href="articles/2026-12-31-kaggle-cf44f80b512b.html">Novartis 乳腺癌赛再陷泄漏质疑</a></h3>
@@ -293,16 +324,16 @@
           <div class="item-foot">
             <span>Kaggle 讨论 · novartis-breastcancer · 2026-12-30 18:30 CST</span>
             <span class="foot-links">
-              <a class="read-more" style="color:#2563eb" href="articles/2026-12-31-kaggle-cf44f80b512b.html">阅读深度拆解 →</a>
+              <a class="read-more" href="articles/2026-12-31-kaggle-cf44f80b512b.html">阅读深度拆解 →</a>
               <a class="src-link" href="https://www.kaggle.com/competitions/novartis-breastcancer/discussion/773131" target="_blank" rel="noopener noreferrer">来源 ↗</a>
             </span>
           </div>
         </article>
 <article class="item-card" data-col="kaggle">
           <div class="item-meta">
-            <span class="badge badge-col" style="background:#2563eb">Kaggle 观察</span>
-            <span class="badge badge-tag" style="border-color:#2563eb;color:#2563eb">数据与避坑</span>
-            <span class="badge badge-score">86/100</span>
+            <span class="badge badge-score score-mid">86 分</span>
+            <span class="badge badge-col">Kaggle 观察</span>
+            <span class="badge badge-tag">数据与避坑</span>
             <span class="meta-issue">#002</span>
           </div>
           <h3><a href="articles/2026-12-31-kaggle-151433dcc753.html">0.84 需要 registry 破 0.66 天花板，算术拆穿抖榜</a></h3>
@@ -310,16 +341,16 @@
           <div class="item-foot">
             <span>Kaggle 讨论 · novartis-breastcancer · 2026-12-30 16:34 CST</span>
             <span class="foot-links">
-              <a class="read-more" style="color:#2563eb" href="articles/2026-12-31-kaggle-151433dcc753.html">阅读深度拆解 →</a>
+              <a class="read-more" href="articles/2026-12-31-kaggle-151433dcc753.html">阅读深度拆解 →</a>
               <a class="src-link" href="https://www.kaggle.com/competitions/novartis-breastcancer/discussion/773925" target="_blank" rel="noopener noreferrer">来源 ↗</a>
             </span>
           </div>
         </article>
 <article class="item-card" data-col="rsi">
           <div class="item-meta">
-            <span class="badge badge-col" style="background:#7c3aed">RSI 实战专栏</span>
-            <span class="badge badge-tag" style="border-color:#7c3aed;color:#7c3aed">自进化机制</span>
-            <span class="badge badge-score">85/100</span>
+            <span class="badge badge-score score-mid">85 分</span>
+            <span class="badge badge-col">RSI 实战专栏</span>
+            <span class="badge badge-tag">自进化机制</span>
             <span class="meta-issue">#001</span>
           </div>
           <h3><a href="articles/2026-12-31-rsi-073a0adcfe9c.html">发现≠部署：自我改进的六量拆解与选择性门控</a></h3>
@@ -327,16 +358,16 @@
           <div class="item-foot">
             <span>RSS-ZH Top Picks · 2026-12-30 13:00 CST</span>
             <span class="foot-links">
-              <a class="read-more" style="color:#7c3aed" href="articles/2026-12-31-rsi-073a0adcfe9c.html">阅读深度拆解 →</a>
+              <a class="read-more" href="articles/2026-12-31-rsi-073a0adcfe9c.html">阅读深度拆解 →</a>
               <a class="src-link" href="https://arxiv.org/abs/2612.45398" target="_blank" rel="noopener noreferrer">来源 ↗</a>
             </span>
           </div>
         </article>
 <article class="item-card" data-col="rsi">
           <div class="item-meta">
-            <span class="badge badge-col" style="background:#7c3aed">RSI 实战专栏</span>
-            <span class="badge badge-tag" style="border-color:#7c3aed;color:#7c3aed">多工具路由</span>
-            <span class="badge badge-score">83/100</span>
+            <span class="badge badge-score score-mid">83 分</span>
+            <span class="badge badge-col">RSI 实战专栏</span>
+            <span class="badge badge-tag">多工具路由</span>
             <span class="meta-issue">#001</span>
           </div>
           <h3><a href="articles/2026-12-31-rsi-c7e56687eb43.html">LLM 能路由多少 Agent？AWS 千级子代理三阶段免训练路由实证</a></h3>
@@ -344,16 +375,16 @@
           <div class="item-foot">
             <span>RSS-ZH Top Picks · 2026-12-30 13:00 CST</span>
             <span class="foot-links">
-              <a class="read-more" style="color:#7c3aed" href="articles/2026-12-31-rsi-c7e56687eb43.html">阅读深度拆解 →</a>
+              <a class="read-more" href="articles/2026-12-31-rsi-c7e56687eb43.html">阅读深度拆解 →</a>
               <a class="src-link" href="https://arxiv.org/abs/2612.45484" target="_blank" rel="noopener noreferrer">来源 ↗</a>
             </span>
           </div>
         </article>
 <article class="item-card" data-col="rsi">
           <div class="item-meta">
-            <span class="badge badge-col" style="background:#7c3aed">RSI 实战专栏</span>
-            <span class="badge badge-tag" style="border-color:#7c3aed;color:#7c3aed">裁判与验证</span>
-            <span class="badge badge-score">82/100</span>
+            <span class="badge badge-score score-mid">82 分</span>
+            <span class="badge badge-col">RSI 实战专栏</span>
+            <span class="badge badge-tag">裁判与验证</span>
             <span class="meta-issue">#001</span>
           </div>
           <h3><a href="articles/2026-12-31-rsi-7b9d2c5127e3.html">标签并非真相：企业级 Agent 的 LLM 评判器评测重思考</a></h3>
@@ -361,16 +392,16 @@
           <div class="item-foot">
             <span>RSS-ZH Top Picks · 2026-12-30 13:00 CST</span>
             <span class="foot-links">
-              <a class="read-more" style="color:#7c3aed" href="articles/2026-12-31-rsi-7b9d2c5127e3.html">阅读深度拆解 →</a>
+              <a class="read-more" href="articles/2026-12-31-rsi-7b9d2c5127e3.html">阅读深度拆解 →</a>
               <a class="src-link" href="https://arxiv.org/abs/2612.45506" target="_blank" rel="noopener noreferrer">来源 ↗</a>
             </span>
           </div>
         </article>
 <article class="item-card" data-col="rsi">
           <div class="item-meta">
-            <span class="badge badge-col" style="background:#7c3aed">RSI 实战专栏</span>
-            <span class="badge badge-tag" style="border-color:#7c3aed;color:#7c3aed">多工具路由</span>
-            <span class="badge badge-score">82/100</span>
+            <span class="badge badge-score score-mid">82 分</span>
+            <span class="badge badge-col">RSI 实战专栏</span>
+            <span class="badge badge-tag">多工具路由</span>
             <span class="meta-issue">#002</span>
           </div>
           <h3><a href="articles/2026-12-31-rsi-464fbcdf69cd.html">CAUSA：因果分析的可信度门控与拒绝决策</a></h3>
@@ -378,16 +409,16 @@
           <div class="item-foot">
             <span>RSS-ZH Top Picks · 2026-12-30 13:00 CST</span>
             <span class="foot-links">
-              <a class="read-more" style="color:#7c3aed" href="articles/2026-12-31-rsi-464fbcdf69cd.html">阅读深度拆解 →</a>
+              <a class="read-more" href="articles/2026-12-31-rsi-464fbcdf69cd.html">阅读深度拆解 →</a>
               <a class="src-link" href="https://arxiv.org/abs/2612.45560" target="_blank" rel="noopener noreferrer">来源 ↗</a>
             </span>
           </div>
         </article>
 <article class="item-card" data-col="rsi">
           <div class="item-meta">
-            <span class="badge badge-col" style="background:#7c3aed">RSI 实战专栏</span>
-            <span class="badge badge-tag" style="border-color:#7c3aed;color:#7c3aed">自进化机制</span>
-            <span class="badge badge-score">82/100</span>
+            <span class="badge badge-score score-mid">82 分</span>
+            <span class="badge badge-col">RSI 实战专栏</span>
+            <span class="badge badge-tag">自进化机制</span>
             <span class="meta-issue">#002</span>
           </div>
           <h3><a href="articles/2026-12-31-rsi-3e81610e4605.html">CoEMA：反事实归因+回放验证的在线数据自进化</a></h3>
@@ -395,33 +426,33 @@
           <div class="item-foot">
             <span>arXiv cs.AI+cs.LG+cs.SE · 2026-12-30 13:00 CST</span>
             <span class="foot-links">
-              <a class="read-more" style="color:#7c3aed" href="articles/2026-12-31-rsi-3e81610e4605.html">阅读深度拆解 →</a>
+              <a class="read-more" href="articles/2026-12-31-rsi-3e81610e4605.html">阅读深度拆解 →</a>
               <a class="src-link" href="https://arxiv.org/abs/2612.45872" target="_blank" rel="noopener noreferrer">来源 ↗</a>
             </span>
           </div>
         </article>
 <article class="item-card" data-col="rsi">
           <div class="item-meta">
-            <span class="badge badge-col" style="background:#7c3aed">RSI 实战专栏</span>
-            <span class="badge badge-tag" style="border-color:#7c3aed;color:#7c3aed">Agent Harness</span>
-            <span class="badge badge-score">88/100</span>
+            <span class="badge badge-score score-high">90 分</span>
+            <span class="badge badge-col">RSI 实战专栏</span>
+            <span class="badge badge-tag">自进化机制</span>
             <span class="meta-issue">#002</span>
           </div>
-          <h3><a href="articles/2026-12-31-rsi-853874d3e69c.html">INTELLECT-4：模型与 RLM harness 协同训练的工程拆解</a></h3>
-          <p class="item-preview">Prime Intellect 把 284B MoE 在自家 RLM harness（持久 Python 内核、代码内调工具、context compaction、子 Agent 委派）里做 SFT+异步 RL 训练并同栈评测。作者自报在 14 个 Agent 基准赢 13 个、6 模型总分第一，但关键因果证据缺消融表与外部 harness 配置。</p>
+          <h3><a href="articles/2026-12-31-rsi-df707a31e6bb.html">FlowBalance：用完整任务结果做自进化</a></h3>
+          <p class="item-preview">只给策略动作打分、用完整 episode 构造目标，把任务结果直接变成训练信号。FlowRL 在 ALFWorld 比 GRPO 最高 +4.69pp、AppWorld +5.91pp。</p>
           <div class="item-foot">
-            <span>Egguo Papers · 2026-12-30 08:42 CST</span>
+            <span>HF Daily Papers · 2026-12-30 03:00 CST</span>
             <span class="foot-links">
-              <a class="read-more" style="color:#7c3aed" href="articles/2026-12-31-rsi-853874d3e69c.html">阅读深度拆解 →</a>
-              <a class="src-link" href="https://daily.egguo.com/articles/rsi-2612-35428.html" target="_blank" rel="noopener noreferrer">来源 ↗</a>
+              <a class="read-more" href="articles/2026-12-31-rsi-df707a31e6bb.html">阅读深度拆解 →</a>
+              <a class="src-link" href="https://arxiv.org/abs/2612.48151" target="_blank" rel="noopener noreferrer">来源 ↗</a>
             </span>
           </div>
         </article>
 <article class="item-card" data-col="kaggle">
           <div class="item-meta">
-            <span class="badge badge-col" style="background:#2563eb">Kaggle 观察</span>
-            <span class="badge badge-tag" style="border-color:#2563eb;color:#2563eb">主办方与规则</span>
-            <span class="badge badge-score">80/100</span>
+            <span class="badge badge-score score-mid">80 分</span>
+            <span class="badge badge-col">Kaggle 观察</span>
+            <span class="badge badge-tag">主办方与规则</span>
             <span class="meta-issue">#001</span>
           </div>
           <h3><a href="articles/2026-12-31-kaggle-6a21a3803bca.html">日限骤降1后，合并上限被回溯砍到31</a></h3>
@@ -429,16 +460,16 @@
           <div class="item-foot">
             <span>Kaggle 讨论 · generalist-gaming-agent · 2026-12-29 19:24 CST</span>
             <span class="foot-links">
-              <a class="read-more" style="color:#2563eb" href="articles/2026-12-31-kaggle-6a21a3803bca.html">阅读深度拆解 →</a>
+              <a class="read-more" href="articles/2026-12-31-kaggle-6a21a3803bca.html">阅读深度拆解 →</a>
               <a class="src-link" href="https://www.kaggle.com/competitions/generalist-gaming-agent/discussion/771653" target="_blank" rel="noopener noreferrer">来源 ↗</a>
             </span>
           </div>
         </article>
 <article class="item-card" data-col="sidehustle">
           <div class="item-meta">
-            <span class="badge badge-col" style="background:#059669">AI 副业与实战访谈</span>
-            <span class="badge badge-tag" style="border-color:#059669;color:#059669">人物访谈</span>
-            <span class="badge badge-score">84/100</span>
+            <span class="badge badge-score score-mid">84 分</span>
+            <span class="badge badge-col">AI 副业与实战访谈</span>
+            <span class="badge badge-tag">人物访谈</span>
             <span class="meta-issue">#001</span>
           </div>
           <h3><a href="articles/2026-12-31-sidehustle-02b0ed97082d.html">AI UGC广告不是slop：Cody Schneider的营销工程师账本</a></h3>
@@ -446,16 +477,16 @@
           <div class="item-foot">
             <span>YT · Greg Isenberg · 2026-12-29 07:00 CST</span>
             <span class="foot-links">
-              <a class="read-more" style="color:#059669" href="articles/2026-12-31-sidehustle-02b0ed97082d.html">阅读深度拆解 →</a>
+              <a class="read-more" href="articles/2026-12-31-sidehustle-02b0ed97082d.html">阅读深度拆解 →</a>
               <a class="src-link" href="https://www.youtube.com/watch?v=ITJs0RaRNEc" target="_blank" rel="noopener noreferrer">来源 ↗</a>
             </span>
           </div>
         </article>
 <article class="item-card" data-col="sidehustle">
           <div class="item-meta">
-            <span class="badge badge-col" style="background:#059669">AI 副业与实战访谈</span>
-            <span class="badge badge-tag" style="border-color:#059669;color:#059669">商业常识</span>
-            <span class="badge badge-score">85/100</span>
+            <span class="badge badge-score score-mid">85 分</span>
+            <span class="badge badge-col">AI 副业与实战访谈</span>
+            <span class="badge badge-tag">商业常识</span>
             <span class="meta-issue">#001</span>
           </div>
           <h3><a href="articles/2026-12-31-sidehustle-6a2229e6afe4.html">Loom 六周重写 Mac 应用：AI 团队怎么干活</a></h3>
@@ -463,16 +494,16 @@
           <div class="item-foot">
             <span>Lenny&#x27;s Newsletter · 2026-12-28 21:02 CST</span>
             <span class="foot-links">
-              <a class="read-more" style="color:#059669" href="articles/2026-12-31-sidehustle-6a2229e6afe4.html">阅读深度拆解 →</a>
+              <a class="read-more" href="articles/2026-12-31-sidehustle-6a2229e6afe4.html">阅读深度拆解 →</a>
               <a class="src-link" href="https://www.lennysnewsletter.com/p/inside-looms-ai-playbook-codex-cursor" target="_blank" rel="noopener noreferrer">来源 ↗</a>
             </span>
           </div>
         </article>
 <article class="item-card" data-col="kaggle">
           <div class="item-meta">
-            <span class="badge badge-col" style="background:#2563eb">Kaggle 观察</span>
-            <span class="badge badge-tag" style="border-color:#2563eb;color:#2563eb">主办方与规则</span>
-            <span class="badge badge-score">80/100</span>
+            <span class="badge badge-score score-mid">80 分</span>
+            <span class="badge badge-col">Kaggle 观察</span>
+            <span class="badge badge-tag">主办方与规则</span>
             <span class="meta-issue">#001</span>
           </div>
           <h3><a href="articles/2026-12-31-kaggle-50b87187a5eb.html">Santa 2026 私有 Model9 规则争议</a></h3>
@@ -480,25 +511,8 @@
           <div class="item-foot">
             <span>Kaggle 讨论 · santa-2026 · 2026-12-28 14:44 CST</span>
             <span class="foot-links">
-              <a class="read-more" style="color:#2563eb" href="articles/2026-12-31-kaggle-50b87187a5eb.html">阅读深度拆解 →</a>
+              <a class="read-more" href="articles/2026-12-31-kaggle-50b87187a5eb.html">阅读深度拆解 →</a>
               <a class="src-link" href="https://www.kaggle.com/competitions/santa-2026/discussion/772708" target="_blank" rel="noopener noreferrer">来源 ↗</a>
-            </span>
-          </div>
-        </article>
-<article class="item-card" data-col="sidehustle">
-          <div class="item-meta">
-            <span class="badge badge-col" style="background:#059669">AI 副业与实战访谈</span>
-            <span class="badge badge-tag" style="border-color:#059669;color:#059669">AI 副业实操</span>
-            <span class="badge badge-score">82/100</span>
-            <span class="meta-issue">#002</span>
-          </div>
-          <h3><a href="articles/2026-12-31-sidehustle-f83def055fed.html">Livo 二测：对话轮次跌、留存涨，AI 叙事做对了什么</a></h3>
-          <p class="item-preview">Livo 二测用对话轮次下降换留存提升，说明 AI 互动叙事里「少说」比「多说」更值钱。这验证了一个反直觉判断：AI 内容产品的真实需求不是陪聊时长，而是每次交互都有推进感。</p>
-          <div class="item-foot">
-            <span>Google News · AI创业者深度访谈 · 2026-12-28 09:12 CST</span>
-            <span class="foot-links">
-              <a class="read-more" style="color:#059669" href="articles/2026-12-31-sidehustle-f83def055fed.html">阅读深度拆解 →</a>
-              <a class="src-link" href="https://news.google.com/rss/articles/CBMiVEFVX3lxTE5FNDJadk5waXRfTkFJa1lkUTM1VEFPWGhsQ19lQ0hkSXJxS2Fvc1pDbGdOVTVtVlhCSlZSV05LWVJJamx3SFFTZG9fenJ1aHJPcWJ3dA?oc=5" target="_blank" rel="noopener noreferrer">来源 ↗</a>
             </span>
           </div>
         </article>

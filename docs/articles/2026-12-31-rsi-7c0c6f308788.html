@@ -1,0 +1,321 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8"/>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>Looped-RSI：把分支搜索的碎片化进步合并遗传 · 《RSI 实战专栏》</title>
+  <meta name="description" content="Looped-RSI 不再只从现有个体里选优，而是定期把整个人群的证据合并成一个后继者，并把“任务能力”和“改进能力”分开继承。它在 BabyAI/Crafter/MiniHack 上比 HyperAgent 最高提升 9.9 分，且总推理成本相当或更低。"/>
+  <style>
+    :root {
+      --bg: #faf9f6;
+      --card: #ffffff;
+      --text: #1c1917;
+      --muted: #57534e;
+      --border: #e7e5e4;
+      --pill-bg: #f1f0ec;
+      --primary: #1c1917;
+      --primary-text: #faf9f6;
+      --code-bg: #f5f4f0;
+      --callout-bg: #f5f4f0;
+      --shadow: 0 1px 2px rgba(28, 25, 23, 0.04);
+      --score-high-bg: rgba(16, 185, 129, 0.12);
+      --score-high-fg: #0f766e;
+      --score-high-bd: rgba(16, 185, 129, 0.30);
+      --score-mid-bg: rgba(217, 119, 6, 0.11);
+      --score-mid-fg: #b45309;
+      --score-mid-bd: rgba(217, 119, 6, 0.30);
+    }
+    @media (prefers-color-scheme: dark) {
+      :root {
+        --bg: #0f1115;
+        --card: #161a22;
+        --text: #e7e5e4;
+        --muted: #a8a29e;
+        --border: #272d38;
+        --pill-bg: #202530;
+        --primary: #e7e5e4;
+        --primary-text: #0f1115;
+        --code-bg: #12151c;
+        --callout-bg: #1b2029;
+        --shadow: 0 1px 3px rgba(0, 0, 0, 0.30);
+        --score-high-bg: rgba(16, 185, 129, 0.16);
+        --score-high-fg: #6ee7b7;
+        --score-high-bd: rgba(110, 231, 183, 0.28);
+        --score-mid-bg: rgba(245, 158, 11, 0.15);
+        --score-mid-fg: #fcd34d;
+        --score-mid-bd: rgba(252, 211, 77, 0.28);
+      }
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      font-family: -apple-system, BlinkMacSystemFont, "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", "Noto Sans CJK SC", sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      line-height: 1.8;
+      -webkit-font-smoothing: antialiased;
+    }
+    a { color: inherit; }
+    .badge {
+      display: inline-block;
+      padding: 2px 8px;
+      border-radius: 5px;
+      font-size: 12px;
+      font-weight: 600;
+      line-height: 1.45;
+    }
+    .badge-col { background: var(--pill-bg); color: var(--text); border: 1px solid var(--border); }
+    .badge-tag { border: 1px solid var(--border); color: var(--muted); background: transparent; font-weight: 500; }
+    .badge-score { background: var(--pill-bg); color: var(--text); border: 1px solid var(--border); }
+    .badge-score.score-high { background: var(--score-high-bg); color: var(--score-high-fg); border-color: var(--score-high-bd); }
+    .badge-score.score-mid { background: var(--score-mid-bg); color: var(--score-mid-fg); border-color: var(--score-mid-bd); }
+    .meta-issue { font-size: 12.5px; color: var(--muted); }
+    .art-wrap {
+      max-width: 700px;
+      margin: 0 auto;
+      padding: 28px 20px 72px;
+    }
+    .top-nav {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      margin-bottom: 24px;
+      font-size: 13px;
+      color: var(--muted);
+    }
+    .top-nav a {
+      text-decoration: none;
+      font-weight: 500;
+    }
+    .top-nav a:hover { color: var(--text); text-decoration: underline; }
+    .article-card {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: clamp(22px, 4vw, 40px);
+      box-shadow: var(--shadow);
+    }
+    .meta-row {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 7px;
+      margin-bottom: 16px;
+    }
+    h1 {
+      margin: 0 0 10px 0;
+      font-size: clamp(22px, 3.6vw, 28px);
+      line-height: 1.36;
+      letter-spacing: -0.015em;
+      font-weight: 700;
+    }
+    .orig-title {
+      margin: 0 0 10px 0;
+      font-size: 13px;
+      color: var(--muted);
+      line-height: 1.5;
+    }
+    .byline {
+      margin: 0 0 22px 0;
+      font-size: 13px;
+      color: var(--muted);
+      padding-bottom: 16px;
+      border-bottom: 1px solid var(--border);
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 8px;
+    }
+    .cred-pill {
+      display: inline-block;
+      padding: 1px 8px;
+      border-radius: 4px;
+      background: var(--pill-bg);
+      color: var(--text);
+      font-size: 12px;
+      font-weight: 500;
+    }
+    .tldr {
+      background: var(--callout-bg);
+      border-left: 3px solid var(--muted);
+      border-radius: 0 8px 8px 0;
+      padding: 14px 16px;
+      margin: 0 0 26px 0;
+      font-size: 15px;
+      line-height: 1.72;
+    }
+    .tldr strong {
+      display: block;
+      font-size: 12px;
+      color: var(--muted);
+      margin-bottom: 4px;
+      letter-spacing: 0.04em;
+    }
+    .tldr p { margin: 0; }
+    .art-sec { margin: 26px 0; }
+    .art-sec h2 {
+      margin: 0 0 12px 0;
+      font-size: 16.5px;
+      font-weight: 700;
+      color: var(--text);
+      line-height: 1.4;
+      padding-bottom: 6px;
+      border-bottom: 1px solid var(--border);
+    }
+    .art-sec p {
+      margin: 0 0 13px 0;
+      font-size: 15.5px;
+      line-height: 1.8;
+    }
+    .art-sec ul {
+      margin: 6px 0 14px 0;
+      padding-left: 22px;
+      font-size: 15.5px;
+      line-height: 1.78;
+    }
+    .art-sec li { margin-bottom: 8px; }
+    .paper-fig {
+      margin: 14px 0 20px 0;
+      padding: 12px;
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      background: var(--callout-bg);
+    }
+    .paper-fig img {
+      max-width: 100%;
+      height: auto;
+      display: block;
+      margin: 0 auto;
+      border-radius: 6px;
+    }
+    .paper-fig figcaption {
+      margin: 10px 4px 0 4px;
+      font-size: 13px;
+      line-height: 1.6;
+      color: var(--text);
+    }
+    .orig-fig-cap {
+      display: block;
+      margin-top: 4px;
+      font-size: 12px;
+      color: var(--muted);
+      line-height: 1.5;
+    }
+    .flow-card {
+      margin: 14px 0 18px 0;
+      padding: 16px;
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      background: var(--callout-bg);
+    }
+    .flow-title {
+      font-size: 13px;
+      font-weight: 700;
+      color: var(--text);
+      margin-bottom: 12px;
+      letter-spacing: 0.01em;
+    }
+    .flow-steps {
+      display: flex;
+      flex-direction: column;
+      align-items: stretch;
+    }
+    .flow-step {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 11px 14px;
+    }
+    .flow-stage {
+      font-size: 11.5px;
+      color: var(--muted);
+      margin-bottom: 2px;
+    }
+    .flow-label {
+      font-size: 14.5px;
+      font-weight: 700;
+      line-height: 1.4;
+      color: var(--text);
+    }
+    .flow-detail {
+      font-size: 13.5px;
+      color: var(--muted);
+      line-height: 1.55;
+      margin-top: 2px;
+    }
+    .flow-conn {
+      display: flex;
+      justify-content: center;
+      padding: 4px 0;
+      color: var(--muted);
+      opacity: 0.75;
+    }
+    .art-takeaways {
+      background: var(--callout-bg);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 16px 20px 8px;
+    }
+    .art-takeaways h2 { border-bottom-color: var(--border); }
+    .art-foot {
+      margin-top: 30px;
+      padding-top: 18px;
+      border-top: 1px solid var(--border);
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      font-size: 13px;
+    }
+    .btn-link {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 8px 14px;
+      border-radius: 8px;
+      border: 1px solid var(--border);
+      background: var(--bg);
+      text-decoration: none;
+      font-weight: 600;
+      font-size: 13px;
+    }
+    .btn-link:hover { border-color: var(--muted); }
+    .btn-rss {
+      background: var(--primary);
+      color: var(--primary-text);
+      border-color: var(--primary);
+    }
+  </style>
+</head>
+<body>
+  <div class="art-wrap">
+    <nav class="top-nav">
+      <a href="../">← 返回首页</a>
+      <a href="../issues/2026-12-31.html">本期合集 #002（2026-12-31）</a>
+    </nav>
+    <article class="article-card">
+      <div class="meta-row">
+        <span class="badge badge-score score-high">95 分</span>
+        <span class="badge badge-col">RSI 实战专栏</span>
+        <span class="badge badge-tag">自进化机制</span>
+        <span class="meta-issue">#002</span>
+      </div>
+      <h1>Looped-RSI：把分支搜索的碎片化进步合并遗传</h1>
+      <p class="orig-title">原标题：Looped-RSI: When the Consolidated Whole is Greater Than The Sum of Its parts</p>
+      <div class="byline"><span class="cred-pill">arXiv 预印本 · 作者自报 · 含开源代码与多环境实测</span><span>arXiv cs.AI+cs.LG+cs.SE+cs.CL · Firas Laakom, Li Nanbo, Piotr Pi\k{e}kos, Yimeng Chen, Yifan Xu, Mateusz Ostaszewski, Wenyi Wang, J… · 2026-12-31 13:00 CST</span></div>
+      <div class="tldr"><strong>核心结论</strong><p>Looped-RSI 不再只从现有个体里选优，而是定期把整个人群的证据合并成一个后继者，并把“任务能力”和“改进能力”分开继承。它在 BabyAI/Crafter/MiniHack 上比 HyperAgent 最高提升 9.9 分，且总推理成本相当或更低。</p></div>
+      <section class="art-sec"><h2>30 秒大白话（一听就懂）</h2><p style="margin:0 0 12px 0;line-height:1.76;">传统 RSI 像一棵不断分叉的进化树：某条枝上发现了好策略，另一条枝上发现了互补机制，但每个个体只继承自己那一枝，好想法永远拼不起来。Looped-RSI 的改动是在固定轮次后把整棵树的证据“汇总成一份清单”，再据此合成一个新节点，让互补发现首次被装进同一个个体。</p>
+<p style="margin:0 0 12px 0;line-height:1.76;">同时它把“会完成任务”和“会自我改进”分开评估：任务能力看后代表现，改进能力看它产出的后代质量，避免两者互相拖累。</p></section><section class="art-sec"><h2>配图与机制拆解</h2><figure class="paper-fig"><a href="../assets/papers/2612.47265-fig1.svg" target="_blank" rel="noopener noreferrer"><img src="../assets/papers/2612.47265-fig1.svg" alt="对比图：(a) 仅分支扩展时好想法分散在不同分支；(b) Looped-RSI 周期性合并整群发现并合成更强后继者。" loading="lazy"/></a><figcaption><strong>图 1 图解：</strong>对比图：(a) 仅分支扩展时好想法分散在不同分支；(b) Looped-RSI 周期性合并整群发现并合成更强后继者。<span class="orig-fig-cap">原图注：Figure 1: The consolidated whole is greater than the sum of its parts. Color marks useful population findings. (a) Expansion-only RSI scatters useful progress across separate lineages; the first non-zero agent appears only after further expansions. (b) Looped-RSI can consolidate progress distributed across agents that each receive zero reward into a success…</span></figcaption></figure>
+<figure class="paper-fig"><a href="../assets/papers/2612.47265-fig2.svg" target="_blank" rel="noopener noreferrer"><img src="../assets/papers/2612.47265-fig2.svg" alt="Looped-RSI 在多环境与基线方法上的自进化曲线或性能对比。" loading="lazy"/></a><figcaption><strong>图 2 图解：</strong>Looped-RSI 在多环境与基线方法上的自进化曲线或性能对比。<span class="orig-fig-cap">原图注：Figure 2: Best agent found during self-improvement with Qwen on (a) BabyAI and (b) Crafter, shown against self-improvement expansions, and Gemini on (c) Crafter and (d) MiniHack, shown against cumulative API cost. Shaded regions in (c,d) indicate consolidation cost.</span></figcaption></figure><div class="flow-card"><div class="flow-title">流程一图看懂 · Looped-RSI 合并遗传流程</div><div class="flow-steps"><div class="flow-step"><div class="flow-stage">1. 原来卡在哪</div><div class="flow-label">碎片化进步</div><div class="flow-detail">不同分支各发现一点，但没有任何个体全部拥有。</div></div><div class="flow-conn"><svg class="flow-arrow" viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 5v14"/><path d="m7 14 5 5 5-5"/></svg></div><div class="flow-step"><div class="flow-stage">2. 核心改动</div><div class="flow-label">定期合并</div><div class="flow-detail">把整群证据汇总，合成一个继承全部优点的新节点。</div></div><div class="flow-conn"><svg class="flow-arrow" viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 5v14"/><path d="m7 14 5 5 5-5"/></svg></div><div class="flow-step"><div class="flow-stage">3. 验证/闭环</div><div class="flow-label">分开继承</div><div class="flow-detail">任务能力看后代质量，改进能力单独评估再遗传。</div></div><div class="flow-conn"><svg class="flow-arrow" viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 5v14"/><path d="m7 14 5 5 5-5"/></svg></div><div class="flow-step"><div class="flow-stage">4. 实际收益</div><div class="flow-label">最高+9.9分</div><div class="flow-detail">比 HyperAgent 最高多 9.9 分，成本相当或更低。</div></div></div></div></section><section class="art-sec"><h2>核心机制与关键步骤</h2><ul style="margin:8px 0 14px 0;padding-left:20px;"><li style="margin:0 0 8px 0;line-height:1.72;"><strong>两个结构性瓶颈</strong>：一是 useful progress 分散在不同 lineage，互补发现从未被任何个体共同实现；二是 task capability 与 self-improvement capability 被一起继承，但需要不同类型的反馈。</li><li style="margin:0 0 8px 0;line-height:1.72;"><strong>周期性人群级合并</strong>：Looped-RSI 把普通自改进扩展（一次 improver 会话 + 子代评估）组成一轮，在 consolidation boundary 处执行两次额外的 agentic synthesis 步骤，从整群证据构造 successor，而不是只在现有个体里挑选。</li><li style="margin:0 0 8px 0;line-height:1.72;"><strong>分开继承机制</strong>：后继者的任务能力由合并证据构造，而 improver 的继承则依据它产生的后代质量，使两类能力各自获得匹配的反馈信号。</li><li style="margin:0 0 8px 0;line-height:1.72;"><strong>公平对比设置</strong>：Looped-RSI 与 HyperAgent 共享完全相同的前 15 个节点种群，仅在首个 consolidation boundary 分叉，保证差异来自合并而非额外搜索信息。</li></ul></section><section class="art-sec"><h2>可信度与实验核查</h2><ul style="margin:8px 0 14px 0;padding-left:20px;"><li style="margin:0 0 8px 0;line-height:1.72;">来源为 arXiv:2612.47265v1，作者来自 King Abdullah University of Science and Technology（KAUST），属预印本、作者自报。</li><li style="margin:0 0 8px 0;line-height:1.72;">实验覆盖 BALROG 系列三个交互环境：BabyAI、Crafter、MiniHack，采用 sparse discovery 设置（只给任务目标，不给动作词表、演示或环境机制）。</li><li style="margin:0 0 8px 0;line-height:1.72;">模型组合为 Qwen3.6-35B-A3B（BabyAI/Crafter）与 Gemini-3.8-Flash 任务代理 + Gemini-3.1-Pro-Preview 改进器（Crafter/MiniHack），基线为 HyperAgent。</li><li style="margin:0 0 8px 0;line-height:1.72;">量化结果：相比 HyperAgent 最高提升 9.9 分，总推理成本相当或更低；还能从“每个个体都得零奖励”的人群中恢复大量进步，且改进器能迁移到未见环境。</li></ul></section><section class="art-sec"><h2>对 RSI / Agent Harness 实战的直接启发</h2><ul style="margin:8px 0 14px 0;padding-left:20px;"><li style="margin:0 0 8px 0;line-height:1.72;"><strong>可借用的招数</strong>：在固定轮次后引入 population-level consolidation，把分散在不同分支的证据汇总成 successor，避免互补发现因 lineage 隔离而浪费。</li><li style="margin:0 0 8px 0;line-height:1.72;"><strong>可借用的招数</strong>：把任务能力与改进能力分开评估与继承，分别用后代质量和改进器产出质量作为反馈，避免单一奖励信号混淆两类能力。</li><li style="margin:0 0 8px 0;line-height:1.72;"><strong>可借用的招数</strong>：用共享前 K 节点（如前 15 个）的对照设置隔离合并策略的真实增益，减少早期随机性干扰。</li><li style="margin:0 0 8px 0;line-height:1.72;"><strong>不值得照搬的坑</strong>：合并步骤本身是 agentic synthesis，可能引入额外成本与实现复杂度，需评估是否值得在每轮都执行。</li><li style="margin:0 0 8px 0;line-height:1.72;"><strong>不值得照搬的坑</strong>：当前验证集中在 BALROG 交互环境，迁移到更复杂多工具或长 horizon 场景仍需更多证据。</li></ul></section>
+      <section class="art-sec art-takeaways"><h2>可直接带走的要点</h2><ul><li>Looped-RSI 用周期性人群合并把分散在不同分支的互补发现合成到一个后继者，解决碎片化进步无法遗传的问题。</li><li>任务能力与改进能力分开继承，分别由后代质量和改进器产出质量提供反馈，避免单一奖励信号混淆两类能力。</li><li>在 BabyAI/Crafter/MiniHack 上比 HyperAgent 最高提升 9.9 分且成本相当或更低，还能从零奖励人群中恢复进步并迁移到未见环境。</li></ul></section>
+      <div class="art-foot">
+        <a class="btn-link" href="https://arxiv.org/abs/2612.47265" target="_blank" rel="noopener noreferrer">查看原始来源 ↗</a>
+        <a class="btn-link btn-rss" href="../feed-rsi.xml">订阅本栏 RSS</a>
+      </div>
+    </article>
+  </div>
+</body>
+</html>

@@ -7,31 +7,43 @@
   <meta name="description" content="刘小排用「四圣谛」重构需求发现：先渡自己（做给自己用的产品），再渡众生（付费意愿最低的人群也愿掏钱）。小团队不融资做到年入百万美金的核心，是蹭新词做分发，而非死磕PMF。"/>
   <style>
     :root {
-      --bg: #f6f7f9;
+      --bg: #faf9f6;
       --card: #ffffff;
-      --text: #111827;
-      --muted: #6b7280;
-      --border: #e5e7eb;
-      --pill-bg: #eef2f7;
-      --primary: #111827;
-      --primary-text: #ffffff;
-      --code-bg: #f3f4f6;
-      --callout-bg: #f1f5f9;
-      --shadow: 0 1px 3px rgba(15, 23, 42, 0.05);
+      --text: #1c1917;
+      --muted: #57534e;
+      --border: #e7e5e4;
+      --pill-bg: #f1f0ec;
+      --primary: #1c1917;
+      --primary-text: #faf9f6;
+      --code-bg: #f5f4f0;
+      --callout-bg: #f5f4f0;
+      --shadow: 0 1px 2px rgba(28, 25, 23, 0.04);
+      --score-high-bg: rgba(16, 185, 129, 0.12);
+      --score-high-fg: #0f766e;
+      --score-high-bd: rgba(16, 185, 129, 0.30);
+      --score-mid-bg: rgba(217, 119, 6, 0.11);
+      --score-mid-fg: #b45309;
+      --score-mid-bd: rgba(217, 119, 6, 0.30);
     }
     @media (prefers-color-scheme: dark) {
       :root {
-        --bg: #0b0e14;
-        --card: #131823;
-        --text: #e5e7eb;
-        --muted: #9ca3af;
-        --border: #252c3b;
-        --pill-bg: #1f2735;
-        --primary: #e5e7eb;
-        --primary-text: #0b0e14;
-        --code-bg: #0f141d;
-        --callout-bg: #1a2232;
-        --shadow: 0 1px 4px rgba(0, 0, 0, 0.35);
+        --bg: #0f1115;
+        --card: #161a22;
+        --text: #e7e5e4;
+        --muted: #a8a29e;
+        --border: #272d38;
+        --pill-bg: #202530;
+        --primary: #e7e5e4;
+        --primary-text: #0f1115;
+        --code-bg: #12151c;
+        --callout-bg: #1b2029;
+        --shadow: 0 1px 3px rgba(0, 0, 0, 0.30);
+        --score-high-bg: rgba(16, 185, 129, 0.16);
+        --score-high-fg: #6ee7b7;
+        --score-high-bd: rgba(110, 231, 183, 0.28);
+        --score-mid-bg: rgba(245, 158, 11, 0.15);
+        --score-mid-fg: #fcd34d;
+        --score-mid-bd: rgba(252, 211, 77, 0.28);
       }
     }
     * { box-sizing: border-box; }
@@ -40,26 +52,28 @@
       font-family: -apple-system, BlinkMacSystemFont, "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", "Noto Sans CJK SC", sans-serif;
       background: var(--bg);
       color: var(--text);
-      line-height: 1.75;
+      line-height: 1.8;
       -webkit-font-smoothing: antialiased;
     }
     a { color: inherit; }
     .badge {
       display: inline-block;
-      padding: 2px 9px;
+      padding: 2px 8px;
       border-radius: 5px;
       font-size: 12px;
       font-weight: 600;
       line-height: 1.45;
     }
-    .badge-col { color: #ffffff; }
-    .badge-tag { border: 1px solid currentColor; background: transparent; }
-    .badge-score { background: var(--pill-bg); color: var(--text); }
+    .badge-col { background: var(--pill-bg); color: var(--text); border: 1px solid var(--border); }
+    .badge-tag { border: 1px solid var(--border); color: var(--muted); background: transparent; font-weight: 500; }
+    .badge-score { background: var(--pill-bg); color: var(--text); border: 1px solid var(--border); }
+    .badge-score.score-high { background: var(--score-high-bg); color: var(--score-high-fg); border-color: var(--score-high-bd); }
+    .badge-score.score-mid { background: var(--score-mid-bg); color: var(--score-mid-fg); border-color: var(--score-mid-bd); }
     .meta-issue { font-size: 12.5px; color: var(--muted); }
     .art-wrap {
-      max-width: 740px;
+      max-width: 700px;
       margin: 0 auto;
-      padding: 28px 20px 64px;
+      padding: 28px 20px 72px;
     }
     .top-nav {
       display: flex;
@@ -68,39 +82,40 @@
       justify-content: space-between;
       gap: 10px;
       margin-bottom: 24px;
-      font-size: 13.5px;
+      font-size: 13px;
       color: var(--muted);
     }
     .top-nav a {
       text-decoration: none;
-      font-weight: 600;
+      font-weight: 500;
     }
     .top-nav a:hover { color: var(--text); text-decoration: underline; }
     .article-card {
       background: var(--card);
       border: 1px solid var(--border);
-      border-top: 4px solid #059669;
-      border-radius: 14px;
-      padding: clamp(22px, 4vw, 38px);
+      border-radius: 12px;
+      padding: clamp(22px, 4vw, 40px);
       box-shadow: var(--shadow);
     }
     .meta-row {
       display: flex;
       flex-wrap: wrap;
       align-items: center;
-      gap: 8px;
-      margin-bottom: 14px;
+      gap: 7px;
+      margin-bottom: 16px;
     }
     h1 {
       margin: 0 0 10px 0;
-      font-size: clamp(22px, 3.6vw, 29px);
-      line-height: 1.32;
+      font-size: clamp(22px, 3.6vw, 28px);
+      line-height: 1.36;
       letter-spacing: -0.015em;
+      font-weight: 700;
     }
     .orig-title {
       margin: 0 0 10px 0;
       font-size: 13px;
       color: var(--muted);
+      line-height: 1.5;
     }
     .byline {
       margin: 0 0 22px 0;
@@ -108,48 +123,144 @@
       color: var(--muted);
       padding-bottom: 16px;
       border-bottom: 1px solid var(--border);
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 8px;
+    }
+    .cred-pill {
+      display: inline-block;
+      padding: 1px 8px;
+      border-radius: 4px;
+      background: var(--pill-bg);
+      color: var(--text);
+      font-size: 12px;
+      font-weight: 500;
     }
     .tldr {
       background: var(--callout-bg);
-      border-left: 4px solid #059669;
+      border-left: 3px solid var(--muted);
       border-radius: 0 8px 8px 0;
       padding: 14px 16px;
-      margin: 0 0 24px 0;
+      margin: 0 0 26px 0;
       font-size: 15px;
+      line-height: 1.72;
     }
     .tldr strong {
       display: block;
-      font-size: 12.5px;
-      color: #059669;
+      font-size: 12px;
+      color: var(--muted);
       margin-bottom: 4px;
-      letter-spacing: 0.02em;
+      letter-spacing: 0.04em;
     }
     .tldr p { margin: 0; }
-    .art-sec { margin: 22px 0; }
+    .art-sec { margin: 26px 0; }
     .art-sec h2 {
-      margin: 0 0 10px 0;
-      font-size: 17px;
-      color: #059669;
-      line-height: 1.35;
+      margin: 0 0 12px 0;
+      font-size: 16.5px;
+      font-weight: 700;
+      color: var(--text);
+      line-height: 1.4;
+      padding-bottom: 6px;
+      border-bottom: 1px solid var(--border);
     }
     .art-sec p {
-      margin: 0 0 12px 0;
+      margin: 0 0 13px 0;
       font-size: 15.5px;
+      line-height: 1.8;
     }
     .art-sec ul {
-      margin: 6px 0 12px 0;
+      margin: 6px 0 14px 0;
       padding-left: 22px;
       font-size: 15.5px;
+      line-height: 1.78;
     }
-    .art-sec li { margin-bottom: 7px; }
+    .art-sec li { margin-bottom: 8px; }
+    .paper-fig {
+      margin: 14px 0 20px 0;
+      padding: 12px;
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      background: var(--callout-bg);
+    }
+    .paper-fig img {
+      max-width: 100%;
+      height: auto;
+      display: block;
+      margin: 0 auto;
+      border-radius: 6px;
+    }
+    .paper-fig figcaption {
+      margin: 10px 4px 0 4px;
+      font-size: 13px;
+      line-height: 1.6;
+      color: var(--text);
+    }
+    .orig-fig-cap {
+      display: block;
+      margin-top: 4px;
+      font-size: 12px;
+      color: var(--muted);
+      line-height: 1.5;
+    }
+    .flow-card {
+      margin: 14px 0 18px 0;
+      padding: 16px;
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      background: var(--callout-bg);
+    }
+    .flow-title {
+      font-size: 13px;
+      font-weight: 700;
+      color: var(--text);
+      margin-bottom: 12px;
+      letter-spacing: 0.01em;
+    }
+    .flow-steps {
+      display: flex;
+      flex-direction: column;
+      align-items: stretch;
+    }
+    .flow-step {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 11px 14px;
+    }
+    .flow-stage {
+      font-size: 11.5px;
+      color: var(--muted);
+      margin-bottom: 2px;
+    }
+    .flow-label {
+      font-size: 14.5px;
+      font-weight: 700;
+      line-height: 1.4;
+      color: var(--text);
+    }
+    .flow-detail {
+      font-size: 13.5px;
+      color: var(--muted);
+      line-height: 1.55;
+      margin-top: 2px;
+    }
+    .flow-conn {
+      display: flex;
+      justify-content: center;
+      padding: 4px 0;
+      color: var(--muted);
+      opacity: 0.75;
+    }
     .art-takeaways {
       background: var(--callout-bg);
       border: 1px solid var(--border);
       border-radius: 10px;
-      padding: 14px 18px 6px;
+      padding: 16px 20px 8px;
     }
+    .art-takeaways h2 { border-bottom-color: var(--border); }
     .art-foot {
-      margin-top: 28px;
+      margin-top: 30px;
       padding-top: 18px;
       border-top: 1px solid var(--border);
       display: flex;
@@ -157,7 +268,7 @@
       align-items: center;
       justify-content: space-between;
       gap: 12px;
-      font-size: 13.5px;
+      font-size: 13px;
     }
     .btn-link {
       display: inline-flex;
@@ -173,9 +284,9 @@
     }
     .btn-link:hover { border-color: var(--muted); }
     .btn-rss {
-      background: #059669;
-      color: #ffffff;
-      border-color: #059669;
+      background: var(--primary);
+      color: var(--primary-text);
+      border-color: var(--primary);
     }
   </style>
 </head>
@@ -187,16 +298,16 @@
     </nav>
     <article class="article-card">
       <div class="meta-row">
-        <span class="badge badge-col" style="background:#059669">AI 副业与实战访谈</span>
-        <span class="badge badge-tag" style="border-color:#059669;color:#059669">人物访谈</span>
-        <span class="badge badge-score">88/100</span>
+        <span class="badge badge-score score-high">88 分</span>
+        <span class="badge badge-col">AI 副业与实战访谈</span>
+        <span class="badge badge-tag">人物访谈</span>
         <span class="meta-issue">#002</span>
       </div>
       <h1>被Anthropic「通缉」的刘小排：佛学框架下的AI需求方法论</h1>
       <p class="orig-title">原标题：佛经倒着读，遍地是需求｜对谈 Raphael AI 创始人刘小排</p>
-      <p class="byline">42章经 · 2026-11-28 21:00 CST</p>
+      <div class="byline"><span>42章经 · 2026-11-28 21:00 CST</span></div>
       <div class="tldr"><strong>核心结论</strong><p>刘小排用「四圣谛」重构需求发现：先渡自己（做给自己用的产品），再渡众生（付费意愿最低的人群也愿掏钱）。小团队不融资做到年入百万美金的核心，是蹭新词做分发，而非死磕PMF。</p></div>
-      <section class="art-sec"><h2>真问题还是伪需求</h2><p style="margin:0 0 12px 0;">本期访谈直指2026年应用创业者的集体焦虑：融资市场冻结、产品找不到PMF。刘小排的反直觉判断是「遍地是需求」——伪需求往往源于创业者把「被模型吃掉」的恐惧投射到产品上，而真需求藏在「付费意愿最低的一群人」里。他本人曾因一个人消耗过多Anthropic token被官方「通缉」，这个标签反而成了他理解模型成本与用户付费边界的活样本。</p></section><section class="art-sec"><h2>商业逻辑、实操流程与 AI 工具链</h2><p style="margin:0 0 12px 0;">找需求的五个层次：第一层是从自己痛点出发（先渡自己），第二层是快速拿到正反馈的验证方式，第三层是突破圈层连接用户（两个正面案例未具名），第四层是研究马斯克、哈萨比斯满足的底层需求，第五层是逆向拆解赚钱产品。工具链上，他依赖Anthropic生态做原型，用「佛经倒着读」的框架筛选需求——把「四圣谛」对应到需求发现、验证、放大、变现的完整闭环。</p></section><section class="art-sec"><h2>起量渠道与变现账本</h2><p style="margin:0 0 12px 0;">商业化核心是「蹭新词」：大多数赚钱产品靠新词获得免费流量，而非硬推。他建议研究一家公司的推广方式而非只看产品，并提到与Manus创始人肖弘的聊天启发。账本上，他声称小团队不融资做到年入百万美金「还挺容易」，身边有多个案例，但未披露任何具体收入数字、转化率或获客成本，这部分属于未验证的主张。</p></section><section class="art-sec"><h2>反常识教训与可复制动作</h2><p style="margin:0 0 12px 0;">反常识点：1）需求不是找出来的，是逆向拆解出来的；2）付费意愿低的人群才是真市场，因为他们的痛点最痛；3）赛道卷的时候，拼的不是产品功能而是新词分发能力。可复制动作：用「四圣谛」框架每周拆解一个赚钱产品，先做给自己用的工具，再找付费意愿最低的用户验证，最后用新词蹭流量而非买流量。</p></section>
+      <section class="art-sec"><h2>真问题还是伪需求</h2><p style="margin:0 0 12px 0;line-height:1.76;">本期访谈直指2026年应用创业者的集体焦虑：融资市场冻结、产品找不到PMF。刘小排的反直觉判断是「遍地是需求」——伪需求往往源于创业者把「被模型吃掉」的恐惧投射到产品上，而真需求藏在「付费意愿最低的一群人」里。他本人曾因一个人消耗过多Anthropic token被官方「通缉」，这个标签反而成了他理解模型成本与用户付费边界的活样本。</p></section><section class="art-sec"><h2>商业逻辑、实操流程与 AI 工具链</h2><p style="margin:0 0 12px 0;line-height:1.76;">找需求的五个层次：第一层是从自己痛点出发（先渡自己），第二层是快速拿到正反馈的验证方式，第三层是突破圈层连接用户（两个正面案例未具名），第四层是研究马斯克、哈萨比斯满足的底层需求，第五层是逆向拆解赚钱产品。工具链上，他依赖Anthropic生态做原型，用「佛经倒着读」的框架筛选需求——把「四圣谛」对应到需求发现、验证、放大、变现的完整闭环。</p></section><section class="art-sec"><h2>起量渠道与变现账本</h2><p style="margin:0 0 12px 0;line-height:1.76;">商业化核心是「蹭新词」：大多数赚钱产品靠新词获得免费流量，而非硬推。他建议研究一家公司的推广方式而非只看产品，并提到与Manus创始人肖弘的聊天启发。账本上，他声称小团队不融资做到年入百万美金「还挺容易」，身边有多个案例，但未披露任何具体收入数字、转化率或获客成本，这部分属于未验证的主张。</p></section><section class="art-sec"><h2>反常识教训与可复制动作</h2><p style="margin:0 0 12px 0;line-height:1.76;">反常识点：1）需求不是找出来的，是逆向拆解出来的；2）付费意愿低的人群才是真市场，因为他们的痛点最痛；3）赛道卷的时候，拼的不是产品功能而是新词分发能力。可复制动作：用「四圣谛」框架每周拆解一个赚钱产品，先做给自己用的工具，再找付费意愿最低的用户验证，最后用新词蹭流量而非买流量。</p></section>
       <section class="art-sec art-takeaways"><h2>可直接带走的要点</h2><ul><li>用「四圣谛」框架替代传统用户调研：需求发现、验证、放大、变现四步对应四圣谛，可每周拆解一个赚钱产品套用。</li><li>付费意愿最低的人群才是真市场——先做给自己用的工具，再找最不愿意花钱的人验证，痛点最痛。</li><li>小团队年入百万美金的关键是蹭新词做分发，而非死磕PMF；与Manus肖弘的聊天是未被展开的隐藏启发点。</li></ul></section>
       <div class="art-foot">
         <a class="btn-link" href="https://www.xiaoyuzhoufm.com/episode/6b07e403d234c4df1007d91e" target="_blank" rel="noopener noreferrer">查看原始来源 ↗</a>

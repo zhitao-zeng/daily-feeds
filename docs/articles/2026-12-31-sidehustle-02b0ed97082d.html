@@ -7,31 +7,43 @@
   <meta name="description" content="Greg Isenberg请回Cody Schneider演示Graphed的营销技能目录，用Claude Code+SeedDance+Mirage Tesseract把AI UGC广告做成可验证、可替换租用软件的工作流。真需求不是“做个AI广告”，而是用$3头像视频在几小时内验证概念，并把实时数据、工具路由和代码托"/>
   <style>
     :root {
-      --bg: #f6f7f9;
+      --bg: #faf9f6;
       --card: #ffffff;
-      --text: #111827;
-      --muted: #6b7280;
-      --border: #e5e7eb;
-      --pill-bg: #eef2f7;
-      --primary: #111827;
-      --primary-text: #ffffff;
-      --code-bg: #f3f4f6;
-      --callout-bg: #f1f5f9;
-      --shadow: 0 1px 3px rgba(15, 23, 42, 0.05);
+      --text: #1c1917;
+      --muted: #57534e;
+      --border: #e7e5e4;
+      --pill-bg: #f1f0ec;
+      --primary: #1c1917;
+      --primary-text: #faf9f6;
+      --code-bg: #f5f4f0;
+      --callout-bg: #f5f4f0;
+      --shadow: 0 1px 2px rgba(28, 25, 23, 0.04);
+      --score-high-bg: rgba(16, 185, 129, 0.12);
+      --score-high-fg: #0f766e;
+      --score-high-bd: rgba(16, 185, 129, 0.30);
+      --score-mid-bg: rgba(217, 119, 6, 0.11);
+      --score-mid-fg: #b45309;
+      --score-mid-bd: rgba(217, 119, 6, 0.30);
     }
     @media (prefers-color-scheme: dark) {
       :root {
-        --bg: #0b0e14;
-        --card: #131823;
-        --text: #e5e7eb;
-        --muted: #9ca3af;
-        --border: #252c3b;
-        --pill-bg: #1f2735;
-        --primary: #e5e7eb;
-        --primary-text: #0b0e14;
-        --code-bg: #0f141d;
-        --callout-bg: #1a2232;
-        --shadow: 0 1px 4px rgba(0, 0, 0, 0.35);
+        --bg: #0f1115;
+        --card: #161a22;
+        --text: #e7e5e4;
+        --muted: #a8a29e;
+        --border: #272d38;
+        --pill-bg: #202530;
+        --primary: #e7e5e4;
+        --primary-text: #0f1115;
+        --code-bg: #12151c;
+        --callout-bg: #1b2029;
+        --shadow: 0 1px 3px rgba(0, 0, 0, 0.30);
+        --score-high-bg: rgba(16, 185, 129, 0.16);
+        --score-high-fg: #6ee7b7;
+        --score-high-bd: rgba(110, 231, 183, 0.28);
+        --score-mid-bg: rgba(245, 158, 11, 0.15);
+        --score-mid-fg: #fcd34d;
+        --score-mid-bd: rgba(252, 211, 77, 0.28);
       }
     }
     * { box-sizing: border-box; }
@@ -40,26 +52,28 @@
       font-family: -apple-system, BlinkMacSystemFont, "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", "Noto Sans CJK SC", sans-serif;
       background: var(--bg);
       color: var(--text);
-      line-height: 1.75;
+      line-height: 1.8;
       -webkit-font-smoothing: antialiased;
     }
     a { color: inherit; }
     .badge {
       display: inline-block;
-      padding: 2px 9px;
+      padding: 2px 8px;
       border-radius: 5px;
       font-size: 12px;
       font-weight: 600;
       line-height: 1.45;
     }
-    .badge-col { color: #ffffff; }
-    .badge-tag { border: 1px solid currentColor; background: transparent; }
-    .badge-score { background: var(--pill-bg); color: var(--text); }
+    .badge-col { background: var(--pill-bg); color: var(--text); border: 1px solid var(--border); }
+    .badge-tag { border: 1px solid var(--border); color: var(--muted); background: transparent; font-weight: 500; }
+    .badge-score { background: var(--pill-bg); color: var(--text); border: 1px solid var(--border); }
+    .badge-score.score-high { background: var(--score-high-bg); color: var(--score-high-fg); border-color: var(--score-high-bd); }
+    .badge-score.score-mid { background: var(--score-mid-bg); color: var(--score-mid-fg); border-color: var(--score-mid-bd); }
     .meta-issue { font-size: 12.5px; color: var(--muted); }
     .art-wrap {
-      max-width: 740px;
+      max-width: 700px;
       margin: 0 auto;
-      padding: 28px 20px 64px;
+      padding: 28px 20px 72px;
     }
     .top-nav {
       display: flex;
@@ -68,39 +82,40 @@
       justify-content: space-between;
       gap: 10px;
       margin-bottom: 24px;
-      font-size: 13.5px;
+      font-size: 13px;
       color: var(--muted);
     }
     .top-nav a {
       text-decoration: none;
-      font-weight: 600;
+      font-weight: 500;
     }
     .top-nav a:hover { color: var(--text); text-decoration: underline; }
     .article-card {
       background: var(--card);
       border: 1px solid var(--border);
-      border-top: 4px solid #059669;
-      border-radius: 14px;
-      padding: clamp(22px, 4vw, 38px);
+      border-radius: 12px;
+      padding: clamp(22px, 4vw, 40px);
       box-shadow: var(--shadow);
     }
     .meta-row {
       display: flex;
       flex-wrap: wrap;
       align-items: center;
-      gap: 8px;
-      margin-bottom: 14px;
+      gap: 7px;
+      margin-bottom: 16px;
     }
     h1 {
       margin: 0 0 10px 0;
-      font-size: clamp(22px, 3.6vw, 29px);
-      line-height: 1.32;
+      font-size: clamp(22px, 3.6vw, 28px);
+      line-height: 1.36;
       letter-spacing: -0.015em;
+      font-weight: 700;
     }
     .orig-title {
       margin: 0 0 10px 0;
       font-size: 13px;
       color: var(--muted);
+      line-height: 1.5;
     }
     .byline {
       margin: 0 0 22px 0;
@@ -108,48 +123,144 @@
       color: var(--muted);
       padding-bottom: 16px;
       border-bottom: 1px solid var(--border);
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 8px;
+    }
+    .cred-pill {
+      display: inline-block;
+      padding: 1px 8px;
+      border-radius: 4px;
+      background: var(--pill-bg);
+      color: var(--text);
+      font-size: 12px;
+      font-weight: 500;
     }
     .tldr {
       background: var(--callout-bg);
-      border-left: 4px solid #059669;
+      border-left: 3px solid var(--muted);
       border-radius: 0 8px 8px 0;
       padding: 14px 16px;
-      margin: 0 0 24px 0;
+      margin: 0 0 26px 0;
       font-size: 15px;
+      line-height: 1.72;
     }
     .tldr strong {
       display: block;
-      font-size: 12.5px;
-      color: #059669;
+      font-size: 12px;
+      color: var(--muted);
       margin-bottom: 4px;
-      letter-spacing: 0.02em;
+      letter-spacing: 0.04em;
     }
     .tldr p { margin: 0; }
-    .art-sec { margin: 22px 0; }
+    .art-sec { margin: 26px 0; }
     .art-sec h2 {
-      margin: 0 0 10px 0;
-      font-size: 17px;
-      color: #059669;
-      line-height: 1.35;
+      margin: 0 0 12px 0;
+      font-size: 16.5px;
+      font-weight: 700;
+      color: var(--text);
+      line-height: 1.4;
+      padding-bottom: 6px;
+      border-bottom: 1px solid var(--border);
     }
     .art-sec p {
-      margin: 0 0 12px 0;
+      margin: 0 0 13px 0;
       font-size: 15.5px;
+      line-height: 1.8;
     }
     .art-sec ul {
-      margin: 6px 0 12px 0;
+      margin: 6px 0 14px 0;
       padding-left: 22px;
       font-size: 15.5px;
+      line-height: 1.78;
     }
-    .art-sec li { margin-bottom: 7px; }
+    .art-sec li { margin-bottom: 8px; }
+    .paper-fig {
+      margin: 14px 0 20px 0;
+      padding: 12px;
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      background: var(--callout-bg);
+    }
+    .paper-fig img {
+      max-width: 100%;
+      height: auto;
+      display: block;
+      margin: 0 auto;
+      border-radius: 6px;
+    }
+    .paper-fig figcaption {
+      margin: 10px 4px 0 4px;
+      font-size: 13px;
+      line-height: 1.6;
+      color: var(--text);
+    }
+    .orig-fig-cap {
+      display: block;
+      margin-top: 4px;
+      font-size: 12px;
+      color: var(--muted);
+      line-height: 1.5;
+    }
+    .flow-card {
+      margin: 14px 0 18px 0;
+      padding: 16px;
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      background: var(--callout-bg);
+    }
+    .flow-title {
+      font-size: 13px;
+      font-weight: 700;
+      color: var(--text);
+      margin-bottom: 12px;
+      letter-spacing: 0.01em;
+    }
+    .flow-steps {
+      display: flex;
+      flex-direction: column;
+      align-items: stretch;
+    }
+    .flow-step {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 11px 14px;
+    }
+    .flow-stage {
+      font-size: 11.5px;
+      color: var(--muted);
+      margin-bottom: 2px;
+    }
+    .flow-label {
+      font-size: 14.5px;
+      font-weight: 700;
+      line-height: 1.4;
+      color: var(--text);
+    }
+    .flow-detail {
+      font-size: 13.5px;
+      color: var(--muted);
+      line-height: 1.55;
+      margin-top: 2px;
+    }
+    .flow-conn {
+      display: flex;
+      justify-content: center;
+      padding: 4px 0;
+      color: var(--muted);
+      opacity: 0.75;
+    }
     .art-takeaways {
       background: var(--callout-bg);
       border: 1px solid var(--border);
       border-radius: 10px;
-      padding: 14px 18px 6px;
+      padding: 16px 20px 8px;
     }
+    .art-takeaways h2 { border-bottom-color: var(--border); }
     .art-foot {
-      margin-top: 28px;
+      margin-top: 30px;
       padding-top: 18px;
       border-top: 1px solid var(--border);
       display: flex;
@@ -157,7 +268,7 @@
       align-items: center;
       justify-content: space-between;
       gap: 12px;
-      font-size: 13.5px;
+      font-size: 13px;
     }
     .btn-link {
       display: inline-flex;
@@ -173,9 +284,9 @@
     }
     .btn-link:hover { border-color: var(--muted); }
     .btn-rss {
-      background: #059669;
-      color: #ffffff;
-      border-color: #059669;
+      background: var(--primary);
+      color: var(--primary-text);
+      border-color: var(--primary);
     }
   </style>
 </head>
@@ -187,16 +298,23 @@
     </nav>
     <article class="article-card">
       <div class="meta-row">
-        <span class="badge badge-col" style="background:#059669">AI 副业与实战访谈</span>
-        <span class="badge badge-tag" style="border-color:#059669;color:#059669">人物访谈</span>
-        <span class="badge badge-score">84/100</span>
+        <span class="badge badge-score score-mid">84 分</span>
+        <span class="badge badge-col">AI 副业与实战访谈</span>
+        <span class="badge badge-tag">人物访谈</span>
         <span class="meta-issue">#001</span>
       </div>
       <h1>AI UGC广告不是slop：Cody Schneider的营销工程师账本</h1>
       <p class="orig-title">原标题：AI Agents for Marketing FULL COURSE (2027)</p>
-      <p class="byline">YT · Greg Isenberg · Greg Isenberg · 2026-12-29 07:00 CST</p>
+      <div class="byline"><span>YT · Greg Isenberg · Greg Isenberg · 2026-12-29 07:00 CST</span></div>
       <div class="tldr"><strong>核心结论</strong><p>Greg Isenberg请回Cody Schneider演示Graphed的营销技能目录，用Claude Code+SeedDance+Mirage Tesseract把AI UGC广告做成可验证、可替换租用软件的工作流。真需求不是“做个AI广告”，而是用$3头像视频在几小时内验证概念，并把实时数据、工具路由和代码托管接进同一个agent。</p></div>
-      <section class="art-sec"><h2>真问题还是伪需求</h2><p style="margin:0 0 12px 0;">伪需求是“AI生成一堆广告素材”，真问题是“哪个概念能跑、多久能验证”。有人把AI UGC广告叫marketing slop，Cody的回应是skill issue：团队每月发货 tens of thousands of ads，并把素材连到live data。$3的avatar video几小时内就能告诉你概念成不成，human reads paying...（正文在此截断，但方向明确：用极低成本素材换快速信号，而不是堆产量。</p></section><section class="art-sec"><h2>商业逻辑、实操流程与 AI 工具链</h2><p style="margin:0 0 12px 0;">流程很具体：Claude Code先research Idea Browser customers，写10条campaign scripts；UGC ad studio把每条script转voice read，送SeedDance生成头像视频；用word-by-word transcript压节奏；脚本丢了直接发screenshot让agent修，再加bulk download按钮，再用Mirage Tesseract做motion graphics。Cody说agent要跑通需要三样东西：live data stream、tool router、host code的地方。技能目录里还装了ad spy tool、lead enrichment tables，以及一个住在Slack里的AI marketing employee。</p></section><section class="art-sec"><h2>起量渠道与变现账本</h2><p style="margin:0 0 12px 0;">渠道是Greg Isenberg播客/YouTube：视频76分51秒，播放95597，发布于2026-12-29。变现闭环没有公开定价表，但能看出三层：一是给自家业务做低成本素材验证；二是把这套skills目录和FREE Marketing Engineering Course作为引流/教学入口；三是面向run business、sell marketing services、想成为marketing engineer的人卖“可安装的工具包”。未披露的是每套skill的定价、转化率与广告ROI，所以别把“tens of thousands ads”直接当成你能复制的收入。</p></section><section class="art-sec"><h2>反常识教训与可复制动作</h2><p style="margin:0 0 12px 0;">反常识有三条：一是模型和harnesses一直在变，所以工具要flexible而不是押注单一agent；二是营销正在被open source，GitHub上skills质量过去五个月明显jump；三是别只让agent写脚本，要让它run the work，并教AI think like you。可复制动作：先装一个UGC ad studio跑10条脚本，再接实时数据看哪个概念几小时内胜出，再决定是否把ad spy/lead enrichment/Slack employee接进同一套工具链。</p></section>
+      <section class="art-sec"><h2>真问题还是伪需求</h2><p style="margin:0 0 12px 0;line-height:1.76;">伪需求是“AI生成一堆广告素材”，真问题是“哪个概念能跑、多久能验证”。有人把AI UGC广告叫marketing slop，Cody的回应是skill issue：团队每月发货 tens of thousands of ads，并把素材连到live data。</p>
+<p style="margin:0 0 12px 0;line-height:1.76;">$3的avatar video几小时内就能告诉你概念成不成，human reads paying...（正文在此截断，但方向明确：用极低成本素材换快速信号，而不是堆产量。</p></section><section class="art-sec"><h2>商业逻辑、实操流程与 AI 工具链</h2><p style="margin:0 0 12px 0;line-height:1.76;">流程很具体：Claude Code先research Idea Browser customers，写10条campaign scripts；UGC ad studio把每条script转voice read，送SeedDance生成头像视频；</p>
+<p style="margin:0 0 12px 0;line-height:1.76;">用word-by-word transcript压节奏；脚本丢了直接发screenshot让agent修，再加bulk download按钮，再用Mirage Tesseract做motion graphics。</p>
+<p style="margin:0 0 12px 0;line-height:1.76;">Cody说agent要跑通需要三样东西：live data stream、tool router、host code的地方。技能目录里还装了ad spy tool、lead enrichment tables，以及一个住在Slack里的AI marketing employee。</p></section><section class="art-sec"><h2>起量渠道与变现账本</h2><p style="margin:0 0 12px 0;line-height:1.76;">渠道是Greg Isenberg播客/YouTube：视频76分51秒，播放95597，发布于2026-12-29。变现闭环没有公开定价表，但能看出三层：一是给自家业务做低成本素材验证；</p>
+<p style="margin:0 0 12px 0;line-height:1.76;">二是把这套skills目录和FREE Marketing Engineering Course作为引流/教学入口；三是面向run business、sell marketing services、想成为marketing engineer的人卖“可安装的工具包”。</p>
+<p style="margin:0 0 12px 0;line-height:1.76;">未披露的是每套skill的定价、转化率与广告ROI，所以别把“tens of thousands ads”直接当成你能复制的收入。</p></section><section class="art-sec"><h2>反常识教训与可复制动作</h2><p style="margin:0 0 12px 0;line-height:1.76;">反常识有三条：一是模型和harnesses一直在变，所以工具要flexible而不是押注单一agent；二是营销正在被open source，GitHub上skills质量过去五个月明显jump；</p>
+<p style="margin:0 0 12px 0;line-height:1.76;">三是别只让agent写脚本，要让它run the work，并教AI think like you。</p>
+<p style="margin:0 0 12px 0;line-height:1.76;">可复制动作：先装一个UGC ad studio跑10条脚本，再接实时数据看哪个概念几小时内胜出，再决定是否把ad spy/lead enrichment/Slack employee接进同一套工具链。</p></section>
       <section class="art-sec art-takeaways"><h2>可直接带走的要点</h2><ul><li>用Claude Code写脚本→SeedDance生成头像视频→word-by-word transcript压节奏，$3素材几小时验证概念。</li><li>agent跑通需要live data stream、tool router、host code三件套，技能目录比单点工具更重要。</li><li>别只堆AI UGC产量；把素材连到实时数据，再决定替换哪些租来的软件或卖给谁。</li></ul></section>
       <div class="art-foot">
         <a class="btn-link" href="https://www.youtube.com/watch?v=ITJs0RaRNEc" target="_blank" rel="noopener noreferrer">查看原始来源 ↗</a>

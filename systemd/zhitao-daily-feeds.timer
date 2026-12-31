@@ -1,8 +1,9 @@
 [Unit]
-Description=Run zhitao-daily-feeds daily at 08:00 Asia/Shanghai (CST)
+Description=Run zhitao-daily-feeds twice daily at 08:00 and 14:00 Asia/Shanghai (CST)
 
 [Timer]
 OnCalendar=*-*-* 08:00:00 Asia/Shanghai
+OnCalendar=*-*-* 14:00:00 Asia/Shanghai
 Persistent=true
 RandomizedDelaySec=120
 Unit=zhitao-daily-feeds.service
