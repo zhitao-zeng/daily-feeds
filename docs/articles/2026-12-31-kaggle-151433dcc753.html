@@ -1,0 +1,208 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8"/>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>0.84 需要 registry 破 0.66 天花板，算术拆穿抖榜 · 《Kaggle 观察》</title>
+  <meta name="description" content="ankatanga 用 ½·C(trial)+½·C(registry) 的算术证明：若 registry 实测天花板为 0.66，则 0.84 要求 registry≥0.68，超出 C-index 上限 1.0 的合理区间，直指构造性泄漏。Vulpex0xxx 反驳称 0.78+ 分数带可从公开 artifacts"/>
+  <style>
+    :root {
+      --bg: #f6f7f9;
+      --card: #ffffff;
+      --text: #111827;
+      --muted: #6b7280;
+      --border: #e5e7eb;
+      --pill-bg: #eef2f7;
+      --primary: #111827;
+      --primary-text: #ffffff;
+      --code-bg: #f3f4f6;
+      --callout-bg: #f1f5f9;
+      --shadow: 0 1px 3px rgba(15, 23, 42, 0.05);
+    }
+    @media (prefers-color-scheme: dark) {
+      :root {
+        --bg: #0b0e14;
+        --card: #131823;
+        --text: #e5e7eb;
+        --muted: #9ca3af;
+        --border: #252c3b;
+        --pill-bg: #1f2735;
+        --primary: #e5e7eb;
+        --primary-text: #0b0e14;
+        --code-bg: #0f141d;
+        --callout-bg: #1a2232;
+        --shadow: 0 1px 4px rgba(0, 0, 0, 0.35);
+      }
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      font-family: -apple-system, BlinkMacSystemFont, "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", "Noto Sans CJK SC", sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      line-height: 1.75;
+      -webkit-font-smoothing: antialiased;
+    }
+    a { color: inherit; }
+    .badge {
+      display: inline-block;
+      padding: 2px 9px;
+      border-radius: 5px;
+      font-size: 12px;
+      font-weight: 600;
+      line-height: 1.45;
+    }
+    .badge-col { color: #ffffff; }
+    .badge-tag { border: 1px solid currentColor; background: transparent; }
+    .badge-score { background: var(--pill-bg); color: var(--text); }
+    .meta-issue { font-size: 12.5px; color: var(--muted); }
+    .art-wrap {
+      max-width: 740px;
+      margin: 0 auto;
+      padding: 28px 20px 64px;
+    }
+    .top-nav {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      margin-bottom: 24px;
+      font-size: 13.5px;
+      color: var(--muted);
+    }
+    .top-nav a {
+      text-decoration: none;
+      font-weight: 600;
+    }
+    .top-nav a:hover { color: var(--text); text-decoration: underline; }
+    .article-card {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-top: 4px solid #2563eb;
+      border-radius: 14px;
+      padding: clamp(22px, 4vw, 38px);
+      box-shadow: var(--shadow);
+    }
+    .meta-row {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 8px;
+      margin-bottom: 14px;
+    }
+    h1 {
+      margin: 0 0 10px 0;
+      font-size: clamp(22px, 3.6vw, 29px);
+      line-height: 1.32;
+      letter-spacing: -0.015em;
+    }
+    .orig-title {
+      margin: 0 0 10px 0;
+      font-size: 13px;
+      color: var(--muted);
+    }
+    .byline {
+      margin: 0 0 22px 0;
+      font-size: 13px;
+      color: var(--muted);
+      padding-bottom: 16px;
+      border-bottom: 1px solid var(--border);
+    }
+    .tldr {
+      background: var(--callout-bg);
+      border-left: 4px solid #2563eb;
+      border-radius: 0 8px 8px 0;
+      padding: 14px 16px;
+      margin: 0 0 24px 0;
+      font-size: 15px;
+    }
+    .tldr strong {
+      display: block;
+      font-size: 12.5px;
+      color: #2563eb;
+      margin-bottom: 4px;
+      letter-spacing: 0.02em;
+    }
+    .tldr p { margin: 0; }
+    .art-sec { margin: 22px 0; }
+    .art-sec h2 {
+      margin: 0 0 10px 0;
+      font-size: 17px;
+      color: #2563eb;
+      line-height: 1.35;
+    }
+    .art-sec p {
+      margin: 0 0 12px 0;
+      font-size: 15.5px;
+    }
+    .art-sec ul {
+      margin: 6px 0 12px 0;
+      padding-left: 22px;
+      font-size: 15.5px;
+    }
+    .art-sec li { margin-bottom: 7px; }
+    .art-takeaways {
+      background: var(--callout-bg);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 14px 18px 6px;
+    }
+    .art-foot {
+      margin-top: 28px;
+      padding-top: 18px;
+      border-top: 1px solid var(--border);
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      font-size: 13.5px;
+    }
+    .btn-link {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 8px 14px;
+      border-radius: 8px;
+      border: 1px solid var(--border);
+      background: var(--bg);
+      text-decoration: none;
+      font-weight: 600;
+      font-size: 13px;
+    }
+    .btn-link:hover { border-color: var(--muted); }
+    .btn-rss {
+      background: #2563eb;
+      color: #ffffff;
+      border-color: #2563eb;
+    }
+  </style>
+</head>
+<body>
+  <div class="art-wrap">
+    <nav class="top-nav">
+      <a href="../">← 返回首页</a>
+      <a href="../issues/2026-12-31.html">本期合集 #002（2026-12-31）</a>
+    </nav>
+    <article class="article-card">
+      <div class="meta-row">
+        <span class="badge badge-col" style="background:#2563eb">Kaggle 观察</span>
+        <span class="badge badge-tag" style="border-color:#2563eb;color:#2563eb">数据与避坑</span>
+        <span class="badge badge-score">86/100</span>
+        <span class="meta-issue">#002</span>
+      </div>
+      <h1>0.84 需要 registry 破 0.66 天花板，算术拆穿抖榜</h1>
+      <p class="orig-title">原标题：[Novartis - Breast Cancer Progression Prediction] To score 0.84 the trial C-index must be 1.02 — above the maximum of 1.0 (2赞/13评)</p>
+      <p class="byline">Kaggle 讨论 · novartis-breastcancer · ankatanga · 2026-12-30 16:34 CST</p>
+      <div class="tldr"><strong>核心结论</strong><p>ankatanga 用 ½·C(trial)+½·C(registry) 的算术证明：若 registry 实测天花板为 0.66，则 0.84 要求 registry≥0.68，超出 C-index 上限 1.0 的合理区间，直指构造性泄漏。Vulpex0xxx 反驳称 0.78+ 分数带可从公开 artifacts 复现，并预测私有榜约 0.67，把争论从「算术矛盾」转向「机制可复现性」。</p></div>
+      <section class="art-sec"><h2>讨论背景与发起人</h2><p style="margin:0 0 12px 0;">发起人为 ankatanga（Анна Катанугина），发帖于 Novartis - Breast Cancer Progression Prediction 竞赛讨论区，标题「To score 0.84 the trial C-index must be 1.02 — above the maximum of 1.0」，获 2 赞 / 13 回复，发帖 2026-12-29/30。她指出指标为 ½·C(trial, STUDYTYPE=1) + ½·C(registry, STUDYTYPE=2)，而 registry 半区是社区可验证的部分：CV 中 C-index 落在 0.63–0.66，constant-study probes（threads 772581、773131）在 public LB 上读约 0.66。她给出算术：若 registry 停在 0.66，trial 需 1.02 才能到 0.84，但 C-index 最大为 1.0；反过来 perfect trial 1.0 时 registry 必须 ≥0.68。她请求主办方确认隐藏 STUDYTYPE=1 数据是否存在 construction artifacts（post-Day-99 行、blanked dates 保留行、row/ID order 与 outcome 关联），并询问高分是否处于审查、test 数据是否会修正重算。</p></section><section class="art-sec"><h2>各方观点与高赞评论拆解</h2><p style="margin:0 0 12px 0;">Vulpex0xxx（1 赞）指出算术成立的前提是「排名来自数据」，但 board 顶部未必如此：0.78+ 分数带可从公开 artifacts 单独读取（published code + printed scores），并 end-to-end 复现了机制，其 0.80 读数预测私有榜约 0.67（receipts + walkthrough 见 discussion 774098）。Suman（1 赞）把 0.66 天花板定性为「observed benchmark rather than proven upper bound」，建议主办方在不泄露隐藏标签的前提下分享 top submissions 的 registry 分量，以区分真实改进与评估问题。Chekhlov Dmitrii（0 赞）反驳：0.90 registry + 0.78 trial 同样平均到 0.84，整体分数无法单独判定。ankatanga 回击（1 赞）：至今无人越过 0.66 阈值，甚至没人到 0.67，建模显示其被 censoring 封顶在 0.66 附近。Suman 再补一刀：0.90/0.78 只是众多组合之一，建议在证据明确前不要对单侧过度调参。</p></section><section class="art-sec"><h2>赛场风向与避坑判断</h2><p style="margin:0 0 12px 0;">这场争论暴露了双 C-index 指标的结构弱点：一个不可验证半区的异常高分，会迫使整个社区用算术反推另一个半区的「不可能值」，从而把评估可信度问题从猜测升级为公开质询。若 Vulpex0xxx 的「公开 artifacts 可复现 0.78+」机制成立，则当前 public LB 的高分带可能并非数据泄漏，而是赛题设计让部分信息在提交前就已暴露——这对「抖榜」的定性比「私榜不可见」更危险。对选手的启示是：在主办方澄清前，把 0.84+ 视为「机制读数」而非「真实泛化」，并优先验证自己能否从公开 artifacts 复现同一分数，再决定是否投入剩余 compute。</p></section>
+      <section class="art-sec art-takeaways"><h2>可直接带走的要点</h2><ul><li>0.84 在 registry 天花板 0.66 下要求 trial≥1.02，算术上不可能；0.80–0.82 也要求 registry 0.78–0.84，全部超出社区实测区间。</li><li>Vulpex0xxx 用公开 artifacts 复现 0.80 并预测私有榜约 0.67，把争论从「构造性泄漏」转向「机制可复现性」。</li><li>Suman 提醒 0.66 是 observed benchmark 而非 proven bound，建议等主办方分享 top submissions 的 registry 分量再做判断。</li></ul></section>
+      <div class="art-foot">
+        <a class="btn-link" href="https://www.kaggle.com/competitions/novartis-breastcancer/discussion/773925" target="_blank" rel="noopener noreferrer">查看原始来源 ↗</a>
+        <a class="btn-link btn-rss" href="../feed-kaggle.xml">订阅本栏 RSS</a>
+      </div>
+    </article>
+  </div>
+</body>
+</html>

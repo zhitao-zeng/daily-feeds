@@ -1,0 +1,209 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8"/>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>CoEMA：反事实归因+回放验证的在线数据自进化 · 《RSI 实战专栏》</title>
+  <meta name="description" content="CoEMA 用反事实归因与回放验证从延迟稀疏反馈中提取信号，并以真实性校准+反馈驱动的环境生成扩展漂移场景。它在 10 个合成与 10 个真实环境上取得最佳平均准确率，并学到可迁移适应技能。"/>
+  <style>
+    :root {
+      --bg: #f6f7f9;
+      --card: #ffffff;
+      --text: #111827;
+      --muted: #6b7280;
+      --border: #e5e7eb;
+      --pill-bg: #eef2f7;
+      --primary: #111827;
+      --primary-text: #ffffff;
+      --code-bg: #f3f4f6;
+      --callout-bg: #f1f5f9;
+      --shadow: 0 1px 3px rgba(15, 23, 42, 0.05);
+    }
+    @media (prefers-color-scheme: dark) {
+      :root {
+        --bg: #0b0e14;
+        --card: #131823;
+        --text: #e5e7eb;
+        --muted: #9ca3af;
+        --border: #252c3b;
+        --pill-bg: #1f2735;
+        --primary: #e5e7eb;
+        --primary-text: #0b0e14;
+        --code-bg: #0f141d;
+        --callout-bg: #1a2232;
+        --shadow: 0 1px 4px rgba(0, 0, 0, 0.35);
+      }
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      font-family: -apple-system, BlinkMacSystemFont, "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", "Noto Sans CJK SC", sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      line-height: 1.75;
+      -webkit-font-smoothing: antialiased;
+    }
+    a { color: inherit; }
+    .badge {
+      display: inline-block;
+      padding: 2px 9px;
+      border-radius: 5px;
+      font-size: 12px;
+      font-weight: 600;
+      line-height: 1.45;
+    }
+    .badge-col { color: #ffffff; }
+    .badge-tag { border: 1px solid currentColor; background: transparent; }
+    .badge-score { background: var(--pill-bg); color: var(--text); }
+    .meta-issue { font-size: 12.5px; color: var(--muted); }
+    .art-wrap {
+      max-width: 740px;
+      margin: 0 auto;
+      padding: 28px 20px 64px;
+    }
+    .top-nav {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      margin-bottom: 24px;
+      font-size: 13.5px;
+      color: var(--muted);
+    }
+    .top-nav a {
+      text-decoration: none;
+      font-weight: 600;
+    }
+    .top-nav a:hover { color: var(--text); text-decoration: underline; }
+    .article-card {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-top: 4px solid #7c3aed;
+      border-radius: 14px;
+      padding: clamp(22px, 4vw, 38px);
+      box-shadow: var(--shadow);
+    }
+    .meta-row {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 8px;
+      margin-bottom: 14px;
+    }
+    h1 {
+      margin: 0 0 10px 0;
+      font-size: clamp(22px, 3.6vw, 29px);
+      line-height: 1.32;
+      letter-spacing: -0.015em;
+    }
+    .orig-title {
+      margin: 0 0 10px 0;
+      font-size: 13px;
+      color: var(--muted);
+    }
+    .byline {
+      margin: 0 0 22px 0;
+      font-size: 13px;
+      color: var(--muted);
+      padding-bottom: 16px;
+      border-bottom: 1px solid var(--border);
+    }
+    .tldr {
+      background: var(--callout-bg);
+      border-left: 4px solid #7c3aed;
+      border-radius: 0 8px 8px 0;
+      padding: 14px 16px;
+      margin: 0 0 24px 0;
+      font-size: 15px;
+    }
+    .tldr strong {
+      display: block;
+      font-size: 12.5px;
+      color: #7c3aed;
+      margin-bottom: 4px;
+      letter-spacing: 0.02em;
+    }
+    .tldr p { margin: 0; }
+    .art-sec { margin: 22px 0; }
+    .art-sec h2 {
+      margin: 0 0 10px 0;
+      font-size: 17px;
+      color: #7c3aed;
+      line-height: 1.35;
+    }
+    .art-sec p {
+      margin: 0 0 12px 0;
+      font-size: 15.5px;
+    }
+    .art-sec ul {
+      margin: 6px 0 12px 0;
+      padding-left: 22px;
+      font-size: 15.5px;
+    }
+    .art-sec li { margin-bottom: 7px; }
+    .art-takeaways {
+      background: var(--callout-bg);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 14px 18px 6px;
+    }
+    .art-foot {
+      margin-top: 28px;
+      padding-top: 18px;
+      border-top: 1px solid var(--border);
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      font-size: 13.5px;
+    }
+    .btn-link {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 8px 14px;
+      border-radius: 8px;
+      border: 1px solid var(--border);
+      background: var(--bg);
+      text-decoration: none;
+      font-weight: 600;
+      font-size: 13px;
+    }
+    .btn-link:hover { border-color: var(--muted); }
+    .btn-rss {
+      background: #7c3aed;
+      color: #ffffff;
+      border-color: #7c3aed;
+    }
+  </style>
+</head>
+<body>
+  <div class="art-wrap">
+    <nav class="top-nav">
+      <a href="../">← 返回首页</a>
+      <a href="../issues/2026-12-31.html">本期合集 #002（2026-12-31）</a>
+    </nav>
+    <article class="article-card">
+      <div class="meta-row">
+        <span class="badge badge-col" style="background:#7c3aed">RSI 实战专栏</span>
+        <span class="badge badge-tag" style="border-color:#7c3aed;color:#7c3aed">自进化机制</span>
+        <span class="badge badge-score">82/100</span>
+        <span class="meta-issue">#002</span>
+      </div>
+      <h1>CoEMA：反事实归因+回放验证的在线数据自进化</h1>
+      <p class="orig-title">原标题：CoEMA: A Self-Evolving Online Data Agent for Continuous Model Adaptation</p>
+      <p class="byline">arXiv cs.AI+cs.LG+cs.SE · Fangfei Liu, Fan Liu, Jindong Han · 2026-12-30 13:00 CST</p>
+      <div class="tldr"><strong>核心结论</strong><p>CoEMA 用反事实归因与回放验证从延迟稀疏反馈中提取信号，并以真实性校准+反馈驱动的环境生成扩展漂移场景。它在 10 个合成与 10 个真实环境上取得最佳平均准确率，并学到可迁移适应技能。</p></div>
+      <section class="art-sec"><h2>核心问题与反直觉发现</h2><p style="margin:0 0 12px 0;">离线数据智能体（R&amp;D-Agent、AIDE）能自动建模，但部署后数据分布漂移会持续侵蚀效果。在线适应面临两大难点：一是反馈延迟稀疏，一次更新（重训/调参/换样本）的效果要等后续多个数据段才显现，归因困难；二是真实漂移环境稀缺，固定合成生成器只能覆盖有限漂移模式（如只练过突变漂移，就难以应对渐变或循环漂移）。作者反直觉地指出：与其在有限真实漂移上死磕，不如让“环境”与“技能”双向共同进化——生成更多样、更贴近真实的漂移场景，同时让适应策略在这些场景里反复试错。</p></section><section class="art-sec"><h2>具体机制与关键步骤</h2><p style="margin:0 0 12px 0;">CoEMA（Environment–Skill Co-Evolving Model Adaptation Agent）是一个在线数据智能体，核心是双向循环：</p>
+<ul style="margin:6px 0 12px 0;padding-left:20px;"><li style="margin:0 0 6px 0;">反事实归因（counterfactual attribution）：对每次更新构造反事实对照，判断“如果没做这次更新，指标会怎样”，从而从延迟反馈中分离出单次动作的贡献。</li><li style="margin:0 0 6px 0;">回放式验证（replay-based validation）：把历史更新序列在回放数据上重放评估，进一步稳定信号。</li><li style="margin:0 0 6px 0;">环境生成：结合真实性校准（realism-calibrated）与反馈驱动（feedback-driven）两种方式生成漂移环境，既贴近真实分布又针对未解决的适应问题定向生成。</li><li style="margin:0 0 6px 0;">双向循环：环境暴露新挑战 → 智能体试错学技能 → 技能反过来指导生成更难/更真实的环境。</li></ul></section><section class="art-sec"><h2>实验数据与基线对比</h2><p style="margin:0 0 12px 0;">评估设置：10 个合成环境 + 10 个真实世界环境，均与自进化用的 hold-in/hold-out 环境隔离，防止数据泄漏；指标为整个数据流上的平均预测准确率；用 MOA 框架生成可控漂移模式。基线分三类：传统在线适应（RF+ADWIN/DDM、HAT、OB）、数据科学智能体（R&amp;D-Agent、AIDE）、自进化智能体（A-MEM、GEPA）。LLM 骨干用 DeepSeek-Flash、MiMo-V2.6-Flash、Step-5、GPT-6-Luna，主结果报四个骨干；消融默认 DeepSeek-Flash。基预测器统一初始化为同一 RF 配置，且遵循在线协议（每个样本先预测后揭晓标签）。CoEMA 做 10 轮自进化，每轮 20 个环境。正文未给出各基线具体准确率数字，只称 CoEMA 取得最佳平均准确率并学到可迁移技能。</p></section><section class="art-sec"><h2>改了哪一环与工程局限性</h2><p style="margin:0 0 12px 0;">改的是“反馈归因”与“环境供给”两环：传统方法靠预设检测规则（ADWIN/DDM）被动更新，CoEMA 用反事实+回放主动归因；环境侧从固定生成器转向真实性校准+反馈驱动的定向生成。局限：① 实验只在 10 合成+10 真实环境、10 轮自进化、每轮 20 环境规模下验证，未覆盖超长流或极端漂移；② 正文未披露各基线具体数字与消融细节，复现时难以判断提升幅度与归因模块的真实贡献；③ 反事实归因依赖模型对“未更新”的反事实预测，计算与延迟成本未量化；④ 未测试跨领域真实流（如广告、风控）的落地稳定性。</p></section>
+      <section class="art-sec art-takeaways"><h2>可直接带走的要点</h2><ul><li>反事实归因+回放验证是把延迟稀疏反馈变成可靠学习信号的关键，而非依赖预设漂移检测规则。</li><li>环境生成从“固定合成”转向“真实性校准+反馈驱动”，让智能体在更多样漂移中练出可迁移技能。</li><li>实验规模有限（10 合成+10 真实环境、10 轮×20 环境/轮），且正文缺基线具体数字与消融细节，复现需先补齐这些缺口。</li></ul></section>
+      <div class="art-foot">
+        <a class="btn-link" href="https://arxiv.org/abs/2612.45872" target="_blank" rel="noopener noreferrer">查看原始来源 ↗</a>
+        <a class="btn-link btn-rss" href="../feed-rsi.xml">订阅本栏 RSS</a>
+      </div>
+    </article>
+  </div>
+</body>
+</html>

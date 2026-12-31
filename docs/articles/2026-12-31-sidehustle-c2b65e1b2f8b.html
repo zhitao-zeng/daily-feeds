@@ -1,0 +1,208 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8"/>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>自建 AI 工作台 25 天零打开：Skill 换分 19.7 点的账 · 《AI 副业与实战访谈》</title>
+  <meta name="description" content="自己搓带界面的完整 Harness 是伪需求：作者两轮自研后连续 25 天零打开，干活仍回到 Claude Code 和 Codex。真需求在“看不见的 Harness”——一份 Skill 加一份全局规则双客户端复用，换 Skill 让同一客户端分数从 46.8% 跳到 66.5%，比换 Harness 的 40.1"/>
+  <style>
+    :root {
+      --bg: #f6f7f9;
+      --card: #ffffff;
+      --text: #111827;
+      --muted: #6b7280;
+      --border: #e5e7eb;
+      --pill-bg: #eef2f7;
+      --primary: #111827;
+      --primary-text: #ffffff;
+      --code-bg: #f3f4f6;
+      --callout-bg: #f1f5f9;
+      --shadow: 0 1px 3px rgba(15, 23, 42, 0.05);
+    }
+    @media (prefers-color-scheme: dark) {
+      :root {
+        --bg: #0b0e14;
+        --card: #131823;
+        --text: #e5e7eb;
+        --muted: #9ca3af;
+        --border: #252c3b;
+        --pill-bg: #1f2735;
+        --primary: #e5e7eb;
+        --primary-text: #0b0e14;
+        --code-bg: #0f141d;
+        --callout-bg: #1a2232;
+        --shadow: 0 1px 4px rgba(0, 0, 0, 0.35);
+      }
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      font-family: -apple-system, BlinkMacSystemFont, "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", "Noto Sans CJK SC", sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      line-height: 1.75;
+      -webkit-font-smoothing: antialiased;
+    }
+    a { color: inherit; }
+    .badge {
+      display: inline-block;
+      padding: 2px 9px;
+      border-radius: 5px;
+      font-size: 12px;
+      font-weight: 600;
+      line-height: 1.45;
+    }
+    .badge-col { color: #ffffff; }
+    .badge-tag { border: 1px solid currentColor; background: transparent; }
+    .badge-score { background: var(--pill-bg); color: var(--text); }
+    .meta-issue { font-size: 12.5px; color: var(--muted); }
+    .art-wrap {
+      max-width: 740px;
+      margin: 0 auto;
+      padding: 28px 20px 64px;
+    }
+    .top-nav {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      margin-bottom: 24px;
+      font-size: 13.5px;
+      color: var(--muted);
+    }
+    .top-nav a {
+      text-decoration: none;
+      font-weight: 600;
+    }
+    .top-nav a:hover { color: var(--text); text-decoration: underline; }
+    .article-card {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-top: 4px solid #059669;
+      border-radius: 14px;
+      padding: clamp(22px, 4vw, 38px);
+      box-shadow: var(--shadow);
+    }
+    .meta-row {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 8px;
+      margin-bottom: 14px;
+    }
+    h1 {
+      margin: 0 0 10px 0;
+      font-size: clamp(22px, 3.6vw, 29px);
+      line-height: 1.32;
+      letter-spacing: -0.015em;
+    }
+    .orig-title {
+      margin: 0 0 10px 0;
+      font-size: 13px;
+      color: var(--muted);
+    }
+    .byline {
+      margin: 0 0 22px 0;
+      font-size: 13px;
+      color: var(--muted);
+      padding-bottom: 16px;
+      border-bottom: 1px solid var(--border);
+    }
+    .tldr {
+      background: var(--callout-bg);
+      border-left: 4px solid #059669;
+      border-radius: 0 8px 8px 0;
+      padding: 14px 16px;
+      margin: 0 0 24px 0;
+      font-size: 15px;
+    }
+    .tldr strong {
+      display: block;
+      font-size: 12.5px;
+      color: #059669;
+      margin-bottom: 4px;
+      letter-spacing: 0.02em;
+    }
+    .tldr p { margin: 0; }
+    .art-sec { margin: 22px 0; }
+    .art-sec h2 {
+      margin: 0 0 10px 0;
+      font-size: 17px;
+      color: #059669;
+      line-height: 1.35;
+    }
+    .art-sec p {
+      margin: 0 0 12px 0;
+      font-size: 15.5px;
+    }
+    .art-sec ul {
+      margin: 6px 0 12px 0;
+      padding-left: 22px;
+      font-size: 15.5px;
+    }
+    .art-sec li { margin-bottom: 7px; }
+    .art-takeaways {
+      background: var(--callout-bg);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 14px 18px 6px;
+    }
+    .art-foot {
+      margin-top: 28px;
+      padding-top: 18px;
+      border-top: 1px solid var(--border);
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      font-size: 13.5px;
+    }
+    .btn-link {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 8px 14px;
+      border-radius: 8px;
+      border: 1px solid var(--border);
+      background: var(--bg);
+      text-decoration: none;
+      font-weight: 600;
+      font-size: 13px;
+    }
+    .btn-link:hover { border-color: var(--muted); }
+    .btn-rss {
+      background: #059669;
+      color: #ffffff;
+      border-color: #059669;
+    }
+  </style>
+</head>
+<body>
+  <div class="art-wrap">
+    <nav class="top-nav">
+      <a href="../">← 返回首页</a>
+      <a href="../issues/2026-12-31.html">本期合集 #002（2026-12-31）</a>
+    </nav>
+    <article class="article-card">
+      <div class="meta-row">
+        <span class="badge badge-col" style="background:#059669">AI 副业与实战访谈</span>
+        <span class="badge badge-tag" style="border-color:#059669;color:#059669">AI 副业实操</span>
+        <span class="badge badge-score">84/100</span>
+        <span class="meta-issue">#002</span>
+      </div>
+      <h1>自建 AI 工作台 25 天零打开：Skill 换分 19.7 点的账</h1>
+      <p class="orig-title">原标题：搓了九个月 Harness，我劝你别自己搓了 | 回到Axton</p>
+      <p class="byline">YT · Axton Liu · 回到Axton · 2026-12-23 19:00 CST</p>
+      <div class="tldr"><strong>核心结论</strong><p>自己搓带界面的完整 Harness 是伪需求：作者两轮自研后连续 25 天零打开，干活仍回到 Claude Code 和 Codex。真需求在“看不见的 Harness”——一份 Skill 加一份全局规则双客户端复用，换 Skill 让同一客户端分数从 46.8% 跳到 66.5%，比换 Harness 的 40.1%→42.8% 划算得多。</p></div>
+      <section class="art-sec"><h2>真问题还是伪需求</h2><p style="margin:0 0 12px 0;">“自己搓一个带界面的完整 AI 工作台”是典型的伪需求。作者回到Axton 折腾了九个月、做完两轮自研 Harness，第二轮做完后连续 25 天一次都没打开过，日常干活照样回到 Claude Code 和 Codex。伪需求的症结在于：界面是给自己看的，但 AI 工作流的真实痛点不在“有个界面”，而在规则、Skill 和任务状态分散在多客户端里对不上。真正的需求是“一套看不见的 Harness”——规则与 Skill 集中管理、跨客户端复用、界面按需出现。这直接打脸“AI 副业要先做产品/平台”的惯性思维：工具人先解决自己的痛点，而不是先造一个给别人用的界面。</p></section><section class="art-sec"><h2>商业逻辑、实操流程与 AI 工具链</h2><p style="margin:0 0 12px 0;">核心动作是把“界面”从交付物里拿掉，只保留三样：一份 Skill、一份全局规则、一个找对话的看板。实操上，作者用 Claude Code 和 Codex 双客户端，改一处配置两边生效；项目里定下的事靠 Tana 管项目和任务来保留；对话分散在三家客户端时，用看板一页看清哪个在等你回复。评测数据是这套逻辑的骨架：同一模型换四种 Harness，分数 40.1%→42.8%（Terminal-Bench 2.0 语境）；同一客户端换上专家整理的 Skill，分数 46.8%→66.5%（SkillsBench 语境）。差值 19.7 点，说明投入产出比最高的不是换底座，而是把 Skill 和规则写好。</p></section><section class="art-sec"><h2>起量渠道与变现账本</h2><p style="margin:0 0 12px 0;">流量端是 YouTube 视频（14654 播放）挂 MAPS 课程、精英圈 PRO、免费入门课和 Newsletter 的转化链路，视频简介里四个链接带utm_source=youtube参数，属于内容带货的标准打法。但本期正文没有披露任何课程定价、转化率、营收或社群规模，因此变现账本只能看到“内容→链接→课程/社群”的闭环结构，看不到真实数字。诚实的做法是：把本期当作方法论素材而非赚钱案例，别把 1.4 万播放当成可复制的变现证明。</p></section><section class="art-sec"><h2>反常识教训与可复制动作</h2><p style="margin:0 0 12px 0;">反常识结论：Harness 要用，但没必要自己造带界面的完整版。可复制动作四条：第一，先跑通 Claude Code 或 Codex 再谈定制，别一上来就开发；第二，把 Skill 和全局规则当成核心资产，写一份双客户端共用；第三，用 Tana 这类笔记工具管项目与任务状态，替代自研界面；第四，六个热门 Harness（OpenCode、Pi、T3 Code、Orca、DeepSeek Harness、Hermes Agent）按场景选，而不是全都要。</p></section>
+      <section class="art-sec art-takeaways"><h2>可直接带走的要点</h2><ul><li>自研带界面 Harness 两轮后 25 天零打开：界面是伪需求，规则与 Skill 才是真资产</li><li>同一客户端换专家 Skill 分数 46.8%→66.5%，比换 Harness 的 40.1%→42.8% 高出 19.7 点</li><li>双客户端共用一份 Skill 一份全局规则，Tana 管任务状态，看板一页看清三家客户端的待回复对话</li></ul></section>
+      <div class="art-foot">
+        <a class="btn-link" href="https://www.youtube.com/watch?v=uxwKw74l8ok" target="_blank" rel="noopener noreferrer">查看原始来源 ↗</a>
+        <a class="btn-link btn-rss" href="../feed-sidehustle.xml">订阅本栏 RSS</a>
+      </div>
+    </article>
+  </div>
+</body>
+</html>

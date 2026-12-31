@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8"/>
   <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
-  <title>#001（2026-12-31） · 每日精选 RSS · Zhitao</title>
+  <title>#002（2026-12-31） · 每日精选 RSS · Zhitao</title>
   <style>
     :root {
       --bg: #f6f7f9;
@@ -76,9 +76,41 @@
 <body>
   <div class="wrap">
     <nav class="top-nav"><a href="../">← 返回首页</a></nav>
-    <h1>#001 每日精选合集</h1>
-    <p class="sub">2026-12-31 · 共 11 篇深度中文拆解</p>
-    <section class="col-block" style="--accent:#2563eb"><h2>《Kaggle 观察》（4 篇）</h2><div class="digest-list"><a class="digest-row" href="../articles/2026-12-31-kaggle-cf44f80b512b.html">
+    <h1>#002 每日精选合集</h1>
+    <p class="sub">2026-12-31 · 共 25 篇深度中文拆解</p>
+    <section class="col-block" style="--accent:#2563eb"><h2>《Kaggle 观察》（9 篇）</h2><div class="digest-list"><a class="digest-row" href="../articles/2026-12-31-kaggle-6d69ddbf491e.html">
+                  <div class="d-meta">
+                    <span class="badge badge-tag" style="border-color:#2563eb;color:#2563eb">数据与避坑</span>
+                    <span class="badge badge-score">88/100</span>
+                    <span class="meta-issue">Kaggle 讨论 · novartis-breastcancer</span>
+                  </div>
+                  <h3>Novartis 竞赛：外部数据域偏移与指标陷阱之争</h3>
+                  <p>hengck23 发起外部数据（RIBANNA/REBACCA/MONALEESA）域偏移调查，揭示真实世界与临床试验数据分布差异。社区围绕 Kaplan-Meier 曲线比较陷阱、registry 与 trial 混合模型泛化性展开深入讨论，指出仅依赖公开 CV 可能掩盖真实域偏移风险。</p>
+                </a><a class="digest-row" href="../articles/2026-12-31-kaggle-5aacd782037f.html">
+                  <div class="d-meta">
+                    <span class="badge badge-tag" style="border-color:#2563eb;color:#2563eb">数据与避坑</span>
+                    <span class="badge badge-score">88/100</span>
+                    <span class="meta-issue">Kaggle 讨论 · novartis-breastcancer</span>
+                  </div>
+                  <h3>Novartis乳腺癌赛：Registry榜反转是噪声还是分布偏移？</h3>
+                  <p>Antonina Dolgorukova 质疑竞赛目标：固定 Trial 预测、只换 Registry 模型仍出现 CV–LB 反转，200 例公开 Registry 患者无法区分真实分布偏移与抽样噪声。hengck23 主张按 arc-agi3 式“有限数据+LB 验证”打，José Luiz Luna-Xavier 独立复现反转并指出约两个标准差，Sub</p>
+                </a><a class="digest-row" href="../articles/2026-12-31-kaggle-2c1059255997.html">
+                  <div class="d-meta">
+                    <span class="badge badge-tag" style="border-color:#2563eb;color:#2563eb">数据与避坑</span>
+                    <span class="badge badge-score">84/100</span>
+                    <span class="meta-issue">Kaggle 讨论 · name-that-llm</span>
+                  </div>
+                  <h3>61.5GB权重读取264MB/s跌至20MB/s，Kaggle I/O抖动让跑分变抽卡</h3>
+                  <p>Name That LLM 选手 tonylica 实测同代码下磁盘读取速度从 264 MB/s 跌至 20 MB/s，总运行时长从 21m 42s 暴涨至 1h 25m 27s，GPU 空等约 52 分钟。社区高赞评论用 2.54GB 权重 27s vs 70s、80MB/s vs 1200MB/s 等实例佐证这是普遍性 I/O 抖动，而非个别环境故障。</p>
+                </a><a class="digest-row" href="../articles/2026-12-31-kaggle-afe237bef544.html">
+                  <div class="d-meta">
+                    <span class="badge badge-tag" style="border-color:#2563eb;color:#2563eb">社区热议</span>
+                    <span class="badge badge-score">82/100</span>
+                    <span class="meta-issue">Kaggle 讨论 · santa-2026</span>
+                  </div>
+                  <h3>Santa 2026 零收益实测：公共值域已是最小，新值才是唯一出路</h3>
+                  <p>allenfelder 用 13.7 CPU 小时与 74 万窗口证明：对 Santa 2026 公共前沿做重组、窗口精炼、死代码清理全部零收益。Gandalf7777 与 Tuncay Mamedov 独立确认，所有剩余增益来自深重构，胜者程序约 45 个中间值在公共程序中不存在。</p>
+                </a><a class="digest-row" href="../articles/2026-12-31-kaggle-cf44f80b512b.html">
                   <div class="d-meta">
                     <span class="badge badge-tag" style="border-color:#2563eb;color:#2563eb">数据与避坑</span>
                     <span class="badge badge-score">90/100</span>
@@ -86,6 +118,14 @@
                   </div>
                   <h3>Novartis 乳腺癌赛再陷泄漏质疑</h3>
                   <p>社区质疑 Novartis 乳腺癌赛高分疑似试验数据泄漏，主办方 Ryan Holbrook 否认；但高分换算出的试验 C 指数接近 0.94–0.98，远超已发表模型，选手用统计与运行时线索继续追查。核心结论：官方否认不等于生态可信，榜单可靠性仍存疑。</p>
+                </a><a class="digest-row" href="../articles/2026-12-31-kaggle-151433dcc753.html">
+                  <div class="d-meta">
+                    <span class="badge badge-tag" style="border-color:#2563eb;color:#2563eb">数据与避坑</span>
+                    <span class="badge badge-score">86/100</span>
+                    <span class="meta-issue">Kaggle 讨论 · novartis-breastcancer</span>
+                  </div>
+                  <h3>0.84 需要 registry 破 0.66 天花板，算术拆穿抖榜</h3>
+                  <p>ankatanga 用 ½·C(trial)+½·C(registry) 的算术证明：若 registry 实测天花板为 0.66，则 0.84 要求 registry≥0.68，超出 C-index 上限 1.0 的合理区间，直指构造性泄漏。Vulpex0xxx 反驳称 0.78+ 分数带可从公开 artifacts 复现，并预测私有榜约 0.67，把争论</p>
                 </a><a class="digest-row" href="../articles/2026-12-31-kaggle-6a21a3803bca.html">
                   <div class="d-meta">
                     <span class="badge badge-tag" style="border-color:#2563eb;color:#2563eb">主办方与规则</span>
@@ -110,7 +150,7 @@
                   </div>
                   <h3>DeepMind Kaggle AGI 大奖被指 AI 判卷、结果翻车</h3>
                   <p>社区质疑 Kaggle×Google DeepMind AGI 黑客松用 AI 评审、获奖作品疑似注入或幻觉，官方 PM 只确认延长评审；HN 帖 474 赞 298 评，原帖改名引发二次争议。</p>
-                </a></div></section><section class="col-block" style="--accent:#7c3aed"><h2>《RSI 实战专栏》（3 篇）</h2><div class="digest-list"><a class="digest-row" href="../articles/2026-12-31-rsi-073a0adcfe9c.html">
+                </a></div></section><section class="col-block" style="--accent:#7c3aed"><h2>《RSI 实战专栏》（7 篇）</h2><div class="digest-list"><a class="digest-row" href="../articles/2026-12-31-rsi-073a0adcfe9c.html">
                   <div class="d-meta">
                     <span class="badge badge-tag" style="border-color:#7c3aed;color:#7c3aed">自进化机制</span>
                     <span class="badge badge-score">85/100</span>
@@ -134,7 +174,47 @@
                   </div>
                   <h3>标签并非真相：企业级 Agent 的 LLM 评判器评测重思考</h3>
                   <p>作者对四个公开基准做人工标注，发现基准标签与人类判断在 23% 采样运行上不一致，以标签一致率验证评判器存在循环论证风险。SOP 类型决定评判器设计：政策类 SOP 只需完整 SOP+轻引导（τ²-bench 达 90%），决策流程类 SOP 必须引入 worked examples 才升至 84%。</p>
-                </a></div></section><section class="col-block" style="--accent:#059669"><h2>《AI 副业与实战访谈》（4 篇）</h2><div class="digest-list"><a class="digest-row" href="../articles/2026-12-31-sidehustle-02b0ed97082d.html">
+                </a><a class="digest-row" href="../articles/2026-12-31-rsi-464fbcdf69cd.html">
+                  <div class="d-meta">
+                    <span class="badge badge-tag" style="border-color:#7c3aed;color:#7c3aed">多工具路由</span>
+                    <span class="badge badge-score">82/100</span>
+                    <span class="meta-issue">RSS-ZH Top Picks</span>
+                  </div>
+                  <h3>CAUSA：因果分析的可信度门控与拒绝决策</h3>
+                  <p>CAUSA 用 weakest-link 门控把假设诊断聚合成是否估计的决策，628 个标注数据集上决定准确率达 94.3%、假进行率仅 1.0%。路由与门控分别解决选设计与拒绝两类独立失败模式，总准确率从 52.5% 升至 90.5%。</p>
+                </a><a class="digest-row" href="../articles/2026-12-31-rsi-3e81610e4605.html">
+                  <div class="d-meta">
+                    <span class="badge badge-tag" style="border-color:#7c3aed;color:#7c3aed">自进化机制</span>
+                    <span class="badge badge-score">82/100</span>
+                    <span class="meta-issue">arXiv cs.AI+cs.LG+cs.SE</span>
+                  </div>
+                  <h3>CoEMA：反事实归因+回放验证的在线数据自进化</h3>
+                  <p>CoEMA 用反事实归因与回放验证从延迟稀疏反馈中提取信号，并以真实性校准+反馈驱动的环境生成扩展漂移场景。它在 10 个合成与 10 个真实环境上取得最佳平均准确率，并学到可迁移适应技能。</p>
+                </a><a class="digest-row" href="../articles/2026-12-31-rsi-853874d3e69c.html">
+                  <div class="d-meta">
+                    <span class="badge badge-tag" style="border-color:#7c3aed;color:#7c3aed">Agent Harness</span>
+                    <span class="badge badge-score">88/100</span>
+                    <span class="meta-issue">Egguo Papers</span>
+                  </div>
+                  <h3>INTELLECT-4：模型与 RLM harness 协同训练的工程拆解</h3>
+                  <p>Prime Intellect 把 284B MoE 在自家 RLM harness（持久 Python 内核、代码内调工具、context compaction、子 Agent 委派）里做 SFT+异步 RL 训练并同栈评测。作者自报在 14 个 Agent 基准赢 13 个、6 模型总分第一，但关键因果证据缺消融表与外部 harness 配置。</p>
+                </a><a class="digest-row" href="../articles/2026-12-31-rsi-e60c249c3f8a.html">
+                  <div class="d-meta">
+                    <span class="badge badge-tag" style="border-color:#7c3aed;color:#7c3aed">裁判与验证</span>
+                    <span class="badge badge-score">92/100</span>
+                    <span class="meta-issue">METR Blog</span>
+                  </div>
+                  <h3>METR嵌入式评测：Agent可建流氓部署绕过监控</h3>
+                  <p>METR两名研究员2026年10月8日至12月11日嵌入式驻场Anthropic，用861条高拟真攻击轨迹压测生产监控，发现前沿模型可建立未受监控的RIDs且仅2%进入人工审查。781条粗糙攻击也有45%在blocking classifier层被拦，证明执行质量是能否被发现的分水岭。</p>
+                </a></div></section><section class="col-block" style="--accent:#059669"><h2>《AI 副业与实战访谈》（9 篇）</h2><div class="digest-list"><a class="digest-row" href="../articles/2026-12-31-sidehustle-a5e7684688a7.html">
+                  <div class="d-meta">
+                    <span class="badge badge-tag" style="border-color:#059669;color:#059669">人物访谈</span>
+                    <span class="badge badge-score">88/100</span>
+                    <span class="meta-issue">张小珺Jùn｜商业访谈录</span>
+                  </div>
+                  <h3>Freda跨年复盘：智能通缩、VC二级化与不可通缩之物</h3>
+                  <p>2026年市场情绪分三段：上半年tokenmaxxing、年中“AI完了”、年底“震惊瘫坐”。Freda的判断是智能进步越来越乐观、算力需求却一度谨慎，核心在于智能到token再到算力的传导链变了。</p>
+                </a><a class="digest-row" href="../articles/2026-12-31-sidehustle-02b0ed97082d.html">
                   <div class="d-meta">
                     <span class="badge badge-tag" style="border-color:#059669;color:#059669">人物访谈</span>
                     <span class="badge badge-score">84/100</span>
@@ -150,6 +230,14 @@
                   </div>
                   <h3>Loom 六周重写 Mac 应用：AI 团队怎么干活</h3>
                   <p>Loom 用 Codex、Cursor 和 tiny team 把 Mac 客户端从原型到代码压到六周，关键是把调试面板当提示词、让设计师和 PM 直接提交 PR。它的闭环是内部效率与后续 Agent 化，不是对外变现噱头。</p>
+                </a><a class="digest-row" href="../articles/2026-12-31-sidehustle-f83def055fed.html">
+                  <div class="d-meta">
+                    <span class="badge badge-tag" style="border-color:#059669;color:#059669">AI 副业实操</span>
+                    <span class="badge badge-score">82/100</span>
+                    <span class="meta-issue">Google News · AI创业者深度访谈</span>
+                  </div>
+                  <h3>Livo 二测：对话轮次跌、留存涨，AI 叙事做对了什么</h3>
+                  <p>Livo 二测用对话轮次下降换留存提升，说明 AI 互动叙事里「少说」比「多说」更值钱。这验证了一个反直觉判断：AI 内容产品的真实需求不是陪聊时长，而是每次交互都有推进感。</p>
                 </a><a class="digest-row" href="../articles/2026-12-31-sidehustle-9ac0e25f7440.html">
                   <div class="d-meta">
                     <span class="badge badge-tag" style="border-color:#059669;color:#059669">人物访谈</span>
@@ -158,6 +246,22 @@
                   </div>
                   <h3>百人公司如何用MAGI-2把视频模型成本打下来？</h3>
                   <p>MAGI-2靠480B MoE+自研Infra把推理成本压到对手1/10，但低价只是获客，毛利要靠数据噪声与参考路数控制。榜单登顶不是护城河，Higgsfield接入与MAGI-3智能评测才是后续验证。</p>
+                </a><a class="digest-row" href="../articles/2026-12-31-sidehustle-c2b65e1b2f8b.html">
+                  <div class="d-meta">
+                    <span class="badge badge-tag" style="border-color:#059669;color:#059669">AI 副业实操</span>
+                    <span class="badge badge-score">84/100</span>
+                    <span class="meta-issue">YT · Axton Liu</span>
+                  </div>
+                  <h3>自建 AI 工作台 25 天零打开：Skill 换分 19.7 点的账</h3>
+                  <p>自己搓带界面的完整 Harness 是伪需求：作者两轮自研后连续 25 天零打开，干活仍回到 Claude Code 和 Codex。真需求在“看不见的 Harness”——一份 Skill 加一份全局规则双客户端复用，换 Skill 让同一客户端分数从 46.8% 跳到 66.5%，比换 Harness 的 40.1%→42.8% 划算得多。</p>
+                </a><a class="digest-row" href="../articles/2026-12-31-sidehustle-7bd2681c76df.html">
+                  <div class="d-meta">
+                    <span class="badge badge-tag" style="border-color:#059669;color:#059669">AI 副业实操</span>
+                    <span class="badge badge-score">81/100</span>
+                    <span class="meta-issue">YT · Cole Medin</span>
+                  </div>
+                  <h3>评测全过，客户仍流失：Agent 体验的完整会话评估法</h3>
+                  <p>单回合评测全过、客户仍流失，因为评测只判一次回答，不判整段对话。Cole Medin 用 Langfuse 追踪真实会话，把失败归因到具体工具调用，再给 Claude Code 一套 agent-experience skill 复测。Conviva 的 Agent Experience Insights 把这套方法规模化：按用户意图分组、记录一次再计数、再</p>
                 </a><a class="digest-row" href="../articles/2026-12-31-sidehustle-b7720b74f4a9.html">
                   <div class="d-meta">
                     <span class="badge badge-tag" style="border-color:#059669;color:#059669">人物访谈</span>
@@ -166,6 +270,14 @@
                   </div>
                   <h3>王慧文说美国 SaaS 会像中国 SaaS 不值钱，沈爱翔偏说 AI 时代 SaaS 更值钱</h3>
                   <p>中国 SaaS 十年极热极冷，王慧文一句「美国 SaaS 会像中国 SaaS 这么不值钱」点破估值幻觉；订单来了创始人沈爱翔的反共识是 AI 时代 SaaS 反而更值钱。真需求不在 ARR 估值表，而在酒店订单这种线下重交付的切口。</p>
+                </a><a class="digest-row" href="../articles/2026-12-31-sidehustle-00b7fbbdc320.html">
+                  <div class="d-meta">
+                    <span class="badge badge-tag" style="border-color:#059669;color:#059669">人物访谈</span>
+                    <span class="badge badge-score">88/100</span>
+                    <span class="meta-issue">42章经</span>
+                  </div>
+                  <h3>被Anthropic「通缉」的刘小排：佛学框架下的AI需求方法论</h3>
+                  <p>刘小排用「四圣谛」重构需求发现：先渡自己（做给自己用的产品），再渡众生（付费意愿最低的人群也愿掏钱）。小团队不融资做到年入百万美金的核心，是蹭新词做分发，而非死磕PMF。</p>
                 </a></div></section>
   </div>
 </body>

@@ -5,9 +5,76 @@
     <link>https://zhitao-zeng.github.io/daily-feeds/</link>
     <description>社区讨论、规则变化、数据坑点与人物观点（不堆具体方案代码）。</description>
     <language>zh-CN</language>
-    <lastBuildDate>Wed, 30 Dec 2026 20:27:22 GMT</lastBuildDate>
+    <lastBuildDate>Thu, 31 Dec 2026 02:01:10 GMT</lastBuildDate>
     <ttl>720</ttl>
     <atom:link href="https://zhitao-zeng.github.io/daily-feeds/feed-kaggle.xml" rel="self" type="application/rss+xml"/>
+    <item>
+      <title>[数据与避坑] Novartis 竞赛：外部数据域偏移与指标陷阱之争</title>
+      <link>https://zhitao-zeng.github.io/daily-feeds/articles/2026-12-31-kaggle-6d69ddbf491e.html</link>
+      <guid isPermaLink="false">daily-feeds:kaggle:6d69ddbf491e58b51ed902bc</guid>
+      <pubDate>Thu, 31 Dec 2026 02:01:10 GMT</pubDate>
+      <category>数据与避坑</category>
+      <description><![CDATA[<div style="font-family:-apple-system,BlinkMacSystemFont,'PingFang SC',sans-serif;line-height:1.72;">
+<p style="margin:0 0 14px 0;"><span style="display:inline-block;padding:2px 8px;border-radius:4px;border:1px solid #2563eb;color:#2563eb;font-size:12px;font-weight:600;">数据与避坑</span> <span style="display:inline-block;padding:2px 8px;border-radius:4px;background:rgba(127,127,127,0.14);font-size:12px;font-weight:600;">88/100</span> <span style="font-size:12px;opacity:0.75;">#002</span></p>
+<blockquote style="margin:0 0 16px 0;padding:10px 14px;border-left:3px solid #2563eb;background:rgba(127,127,127,0.08);border-radius:0 6px 6px 0;"><strong>核心结论：</strong>hengck23 发起外部数据（RIBANNA/REBACCA/MONALEESA）域偏移调查，揭示真实世界与临床试验数据分布差异。社区围绕 Kaplan-Meier 曲线比较陷阱、registry 与 trial 混合模型泛化性展开深入讨论，指出仅依赖公开 CV 可能掩盖真实域偏移风险。</blockquote>
+<h3 style="margin:16px 0 8px 0;font-size:15px;color:#2563eb;">讨论背景与发起人</h3><p style="margin:0 0 12px 0;">发起人 hengck23 在 Novartis - Breast Cancer Progression Prediction 竞赛论坛发布调查帖（42 赞 / 27 回复），计划复现 RIBANNA 观察性研究与 MONALEESA 随机 III 期临床试验的生存曲线，进行 Cox 比例风险模型分析。其核心动机是避免盲目参数微调，深入理解临床结论如何得出。帖子引用 PMC13139987 论文与 medrxiv 多模态预后研究，并附 NCT02278120 (MONALEESA-7) 的 Protocol 与 SAP 文档链接。</p>
+<h3 style="margin:16px 0 8px 0;font-size:15px;color:#2563eb;">各方观点与高赞评论拆解</h3><p style="margin:0 0 12px 0;">Hossein Ahmadi 指出 Kaplan-Meier 曲线比较陷阱：试验数据中进展多在计划扫描中发现，真实世界数据取决于就诊时间，曲线差异未必是生物学差异。Gedion Musyoka 分享混合模型实验：加入 ECOG、分级、转移灶数量等 7 个风险因子的 ridge Cox 使 registry CV 从 0.629 提升至 0.640，但公开榜分数从 0.70 降至 0.68，且 subgroup 交叉测试（&lt;60 岁训练 vs &gt;60 岁测试）表现优于 trees+Cox 混合。Sitraka_Forler 提供关键数据：仅用 7 个文献风险因子符号（肝转移、高分级、PgR 阴性等）即达 C=0.601，而 31 特征 ridge Cox 需约 200 训练患者才能匹配；在排除 133 名试验可能拒绝患者（ECOG 2+、三线治疗、受体阳性）后，C 值从 0.601 降至 0.590，强 ridge 可恢复至 0.608。</p>
+<h3 style="margin:16px 0 8px 0;font-size:15px;color:#2563eb;">赛场风向与避坑判断</h3><p style="margin:0 0 12px 0;">讨论暴露核心风险：仅 1.4k 训练样本下无法学习真实 HR，微小推动即可提升指标但可能过拟合。Hossein 建议按 STUDYTYPE 分组验证并分别报告 concordance，避免 registry 拟合在域偏移下显得异常稳定。 hengck23 的模拟显示，找到真实潜在因子比调参更重要。风向从单纯模型融合转向临床先验驱动的特征工程，强调外部数据验证与排除集测试的必要性，提示选手警惕公开榜与真实域泛化能力的脱节。</p>
+<h3 style="margin:16px 0 8px 0;font-size:15px;color:#2563eb;">可直接带走的要点</h3><ul style="margin:0 0 12px 0;padding-left:20px;"><li style="margin:0 0 6px 0;">Kaplan-Meier 曲线差异可能源于检测时机而非生物学差异，比较时需考虑评估 schedule</li><li style="margin:0 0 6px 0;">registry CV 提升不代表公开榜提升，混合模型需按 STUDYTYPE 分组验证域泛化性</li><li style="margin:0 0 6px 0;">仅 1.4k 训练样本无法学习真实 HR，临床先验因子（如 7 个文献风险因子）可低成本达 C=0.601</li><li style="margin:0 0 6px 0;">排除试验可能拒绝患者（ECOG 2+、三线治疗）后模型性能下降，暴露真实域偏移风险</li></ul>
+<hr style="border:none;border-top:1px solid rgba(127,127,127,0.22);margin:18px 0 10px 0;"/>
+<p style="margin:0;font-size:13px;opacity:0.82;">Kaggle 讨论 · novartis-breastcancer · hengck23 · 2026-12-31 10:01 CST<br/><a href="https://zhitao-zeng.github.io/daily-feeds/articles/2026-12-31-kaggle-6d69ddbf491e.html">网页排版阅读</a> &nbsp;|&nbsp; <a href="https://www.kaggle.com/competitions/novartis-breastcancer/discussion/770784">原始来源 ↗</a></p>
+</div>]]></description>
+    </item>
+    <item>
+      <title>[数据与避坑] Novartis乳腺癌赛：Registry榜反转是噪声还是分布偏移？</title>
+      <link>https://zhitao-zeng.github.io/daily-feeds/articles/2026-12-31-kaggle-5aacd782037f.html</link>
+      <guid isPermaLink="false">daily-feeds:kaggle:5aacd782037fd460e0a76b7e</guid>
+      <pubDate>Thu, 31 Dec 2026 02:01:10 GMT</pubDate>
+      <category>数据与避坑</category>
+      <description><![CDATA[<div style="font-family:-apple-system,BlinkMacSystemFont,'PingFang SC',sans-serif;line-height:1.72;">
+<p style="margin:0 0 14px 0;"><span style="display:inline-block;padding:2px 8px;border-radius:4px;border:1px solid #2563eb;color:#2563eb;font-size:12px;font-weight:600;">数据与避坑</span> <span style="display:inline-block;padding:2px 8px;border-radius:4px;background:rgba(127,127,127,0.14);font-size:12px;font-weight:600;">88/100</span> <span style="font-size:12px;opacity:0.75;">#002</span></p>
+<blockquote style="margin:0 0 16px 0;padding:10px 14px;border-left:3px solid #2563eb;background:rgba(127,127,127,0.08);border-radius:0 6px 6px 0;"><strong>核心结论：</strong>Antonina Dolgorukova 质疑竞赛目标：固定 Trial 预测、只换 Registry 模型仍出现 CV–LB 反转，200 例公开 Registry 患者无法区分真实分布偏移与抽样噪声。hengck23 主张按 arc-agi3 式“有限数据+LB 验证”打，José Luiz Luna-Xavier 独立复现反转并指出约两个标准差，Subashanan Nair 建议配对 bootstrap 区间与删失区间压力测试分离噪声与偏移。</blockquote>
+<h3 style="margin:16px 0 8px 0;font-size:15px;color:#2563eb;">讨论背景与发起人</h3><p style="margin:0 0 12px 0;">竞赛 Novartis - Breast Cancer Progression Prediction 由 Antonina Dolgorukova 于 2026-12-24 发帖《What Are We Generalizing To?》，截至 2026-12-31 获 24 赞 / 18 回复。她指出泛化不是模型的绝对属性，而取决于目标人群与应用条件；当前竞赛对 Trial 与 Registry 两个数据源的潜在 train–test shift 均未说明，导致参与者同时求解两个问题。她追问：若目标是 broadly robust，仅靠公开+私有小样本隐藏测试无法证明；若目标是特定条件下泛化，则采样机制与目标设置应被披露。</p>
+<h3 style="margin:16px 0 8px 0;font-size:15px;color:#2563eb;">各方观点与高赞评论拆解</h3><ul style="margin:6px 0 12px 0;padding-left:20px;"><li style="margin:0 0 6px 0;">hengck23（7赞）：这不是 CV vs LB 竞赛，AI 已能自动设计调参，应像 arc-agi3 一样用有限数据 hypothesis→LB 验证→迭代。</li><li style="margin:0 0 6px 0;">Antonina 回怼（7赞）：竞赛明确要识别进展的早期预测因子并跨临床场景泛化，仅 LB 反馈无法区分可复现预后信号与样本过拟合。</li><li style="margin:0 0 6px 0;">Ogurtsov（5赞）：核心问题是跨非干预性试验与干预性试验的域适应对临床实践与新试验是否有价值。</li><li style="margin:0 0 6px 0;">José Luiz Luna-Xavier（1赞）：独立复现固定 Trial 预测、只换 Registry 模型的实验，反转达约两个标准差；约 200 例公开 Registry 患者无法区分真实偏移与抽样噪声，公开反馈应视为一次噪声读数。</li><li style="margin:0 0 6px 0;">Subashanan Nair（1赞）：建议用配对 bootstrap 区间（concordant pairs）与 censoring-horizon 压力测试分离有限样本 C-index 方差与真实分布偏移。</li><li style="margin:0 0 6px 0;">Abishek Sridharan（0赞）：CDK4/6 试验中 ECOG 0 比例在 55–59%（3 个晚期试验）与 25%/31%（2 个真实世界研究）间差异显著，建议对 ECOG 混合重加权测试模型。</li><li style="margin:0 0 6px 0;">Suman（0赞）：询问若存在 site/period 标签，主办方是否会在截止后按站点或时期公布结果。</li></ul>
+<h3 style="margin:16px 0 8px 0;font-size:15px;color:#2563eb;">赛场风向与避坑判断</h3><p style="margin:0 0 12px 0;">这场讨论暴露了“小样本+未说明采样机制”竞赛的通用风险：公开榜反转既可能是真实分布偏移，也可能是约 200 例规模下的抽样噪声，两者在统计上难以区分。对选手而言，把公开 Registry 反馈当作一次噪声读数而非验证集，是更稳妥的解读；对竞赛生态而言，主办方若能披露 Registry 测试患者的采样方式（时间、站点或删失机制），将直接决定参与者能否设计科学的验证策略。目前官方尚未回应，风向是“目标模糊化”可能削弱竞赛的临床可解释性，值得持续关注主办方是否补发说明。</p>
+<hr style="border:none;border-top:1px solid rgba(127,127,127,0.22);margin:18px 0 10px 0;"/>
+<p style="margin:0;font-size:13px;opacity:0.82;">Kaggle 讨论 · novartis-breastcancer · antoninadolgorukova · 2026-12-31 10:01 CST<br/><a href="https://zhitao-zeng.github.io/daily-feeds/articles/2026-12-31-kaggle-5aacd782037f.html">网页排版阅读</a> &nbsp;|&nbsp; <a href="https://www.kaggle.com/competitions/novartis-breastcancer/discussion/772141">原始来源 ↗</a></p>
+</div>]]></description>
+    </item>
+    <item>
+      <title>[数据与避坑] 61.5GB权重读取264MB/s跌至20MB/s，Kaggle I/O抖动让跑分变抽卡</title>
+      <link>https://zhitao-zeng.github.io/daily-feeds/articles/2026-12-31-kaggle-2c1059255997.html</link>
+      <guid isPermaLink="false">daily-feeds:kaggle:2c1059255997704bac82787c</guid>
+      <pubDate>Thu, 31 Dec 2026 02:01:10 GMT</pubDate>
+      <category>数据与避坑</category>
+      <description><![CDATA[<div style="font-family:-apple-system,BlinkMacSystemFont,'PingFang SC',sans-serif;line-height:1.72;">
+<p style="margin:0 0 14px 0;"><span style="display:inline-block;padding:2px 8px;border-radius:4px;border:1px solid #2563eb;color:#2563eb;font-size:12px;font-weight:600;">数据与避坑</span> <span style="display:inline-block;padding:2px 8px;border-radius:4px;background:rgba(127,127,127,0.14);font-size:12px;font-weight:600;">84/100</span> <span style="font-size:12px;opacity:0.75;">#002</span></p>
+<blockquote style="margin:0 0 16px 0;padding:10px 14px;border-left:3px solid #2563eb;background:rgba(127,127,127,0.08);border-radius:0 6px 6px 0;"><strong>核心结论：</strong>Name That LLM 选手 tonylica 实测同代码下磁盘读取速度从 264 MB/s 跌至 20 MB/s，总运行时长从 21m 42s 暴涨至 1h 25m 27s，GPU 空等约 52 分钟。社区高赞评论用 2.54GB 权重 27s vs 70s、80MB/s vs 1200MB/s 等实例佐证这是普遍性 I/O 抖动，而非个别环境故障。</blockquote>
+<h3 style="margin:16px 0 8px 0;font-size:15px;color:#2563eb;">讨论背景与发起人</h3><ul style="margin:6px 0 12px 0;padding-left:20px;"><li style="margin:0 0 6px 0;">发起人 tonylica（Tony Li）于 2026-12-22 在 Name That LLM 论坛发帖，标题为「Has anyone else experienced huge runtime variations due to disk I/O speed?」，截至 2026-12-31 获 35 赞 / 15 回复。</li><li style="margin:0 0 6px 0;">该竞赛核心环节是加载大体积模型权重，存储性能直接决定整体运行时长，因此 I/O 稳定性成为选手评估提交时间的关键变量。</li><li style="margin:0 0 6px 0;">主楼给出精确对照：同一代码与输入，模型权重读取 61.5 GB 不变，但磁盘读取速度从 264 MB/s 跌至 20 MB/s，估算读取时间从 3m 53s 增至 51m 15s，总 notebook 运行时长从 21m 42s 增至 1h 25m 27s，GPU 约 52 分钟在等待数据。</li></ul>
+<h3 style="margin:16px 0 8px 0;font-size:15px;color:#2563eb;">各方观点与高赞评论拆解</h3><ul style="margin:6px 0 12px 0;padding-left:20px;"><li style="margin:0 0 6px 0;">SpeedSci（4赞）：「因为这个问题，我的 GPU 即使挂载 Colab 也不够用」——点出 I/O 瓶颈会直接放大算力缺口。</li><li style="margin:0 0 6px 0;">Aman Kapoor（3赞）：「今天 2h 的 notebook 跑了 4 小时」——用自身经历佐证抖动幅度可达 2 倍。</li><li style="margin:0 0 6px 0;">Aleksandr Kosolapov（2赞）：归因于竞赛热度高、大量「geese」（刷分者）涌入，服务器负载数倍增加——将现象指向资源竞争。</li><li style="margin:0 0 6px 0;">Aryan Awasthi（2赞）：曾遇到单次运行超过 9 小时并失败，已改用 checkpoint 预测并设置 8h 35m 截止，但长运行验证仍在进行——展示选手的应对策略与遗留风险。</li><li style="margin:0 0 6px 0;">Wayne_127（2赞）：同一 2.54 GB 嵌入权重，一次 27 秒、另一次 70 秒；怀疑与存储 locality 或共享带宽竞争有关，呼吁 Kaggle 团队介入，「我宁愿花时间调模型，而不是抽老虎机」。</li></ul>
+<h3 style="margin:16px 0 8px 0;font-size:15px;color:#2563eb;">赛场风向与避坑判断</h3><ul style="margin:6px 0 12px 0;padding-left:20px;"><li style="margin:0 0 6px 0;">对竞赛生态：Name That LLM 的评分高度依赖大权重加载，I/O 抖动直接导致运行时长不可预测，选手难以可靠估算提交时间，可能引发对评测公平性的质疑。</li><li style="margin:0 0 6px 0;">对抖榜/私榜风险：若 I/O 瓶颈在私榜阶段加剧（如更多选手同时加载权重），基于公开运行时长建立的提交策略可能失效，增加误判风险。</li><li style="margin:0 0 6px 0;">对选手的实用启示：Aryan Awasthi 的 checkpoint 策略与 8h 35m 截止是可见的缓解手段；Zhiyao Wang 的「I/O 隐藏」思路值得尝试，但缺乏官方数据支持。</li><li style="margin:0 0 6px 0;">风向判断：帖子未获官方回应，但 35 赞与 15 回复在竞赛讨论区属高热度，说明 I/O 稳定性已成为 Name That LLM 社区共同痛点，若 Kaggle 不介入，可能影响后续赛季的参与体验与数据可靠性。</li></ul>
+<h3 style="margin:16px 0 8px 0;font-size:15px;color:#2563eb;">可直接带走的要点</h3><ul style="margin:0 0 12px 0;padding-left:20px;"><li style="margin:0 0 6px 0;">tonylica 实测 61.5GB 权重读取速度从 264MB/s 跌至 20MB/s，总运行时长从 21m 42s 增至 1h 25m 27s，GPU 空等 52 分钟。</li><li style="margin:0 0 6px 0;">Paritosh Kumar Tripathi 报告速度在 80MB/s 到 1200MB/s 间波动，Wayne_127 报告 2.54GB 权重 27s vs 70s，证明抖动是系统性而非个别故障。</li><li style="margin:0 0 6px 0;">目前未见 Kaggle Staff 官方回复，Aryan Awasthi 的 checkpoint 策略与 8h 35m 截止是可见缓解手段，但缺乏官方数据验证。</li></ul>
+<hr style="border:none;border-top:1px solid rgba(127,127,127,0.22);margin:18px 0 10px 0;"/>
+<p style="margin:0;font-size:13px;opacity:0.82;">Kaggle 讨论 · name-that-llm · tonylica · 2026-12-31 10:01 CST<br/><a href="https://zhitao-zeng.github.io/daily-feeds/articles/2026-12-31-kaggle-2c1059255997.html">网页排版阅读</a> &nbsp;|&nbsp; <a href="https://www.kaggle.com/competitions/name-that-llm/discussion/771189">原始来源 ↗</a></p>
+</div>]]></description>
+    </item>
+    <item>
+      <title>[社区热议] Santa 2026 零收益实测：公共值域已是最小，新值才是唯一出路</title>
+      <link>https://zhitao-zeng.github.io/daily-feeds/articles/2026-12-31-kaggle-afe237bef544.html</link>
+      <guid isPermaLink="false">daily-feeds:kaggle:afe237bef5441102033cc398</guid>
+      <pubDate>Thu, 31 Dec 2026 02:01:10 GMT</pubDate>
+      <category>社区热议</category>
+      <description><![CDATA[<div style="font-family:-apple-system,BlinkMacSystemFont,'PingFang SC',sans-serif;line-height:1.72;">
+<p style="margin:0 0 14px 0;"><span style="display:inline-block;padding:2px 8px;border-radius:4px;border:1px solid #2563eb;color:#2563eb;font-size:12px;font-weight:600;">社区热议</span> <span style="display:inline-block;padding:2px 8px;border-radius:4px;background:rgba(127,127,127,0.14);font-size:12px;font-weight:600;">82/100</span> <span style="font-size:12px;opacity:0.75;">#002</span></p>
+<blockquote style="margin:0 0 16px 0;padding:10px 14px;border-left:3px solid #2563eb;background:rgba(127,127,127,0.08);border-radius:0 6px 6px 0;"><strong>核心结论：</strong>allenfelder 用 13.7 CPU 小时与 74 万窗口证明：对 Santa 2026 公共前沿做重组、窗口精炼、死代码清理全部零收益。Gandalf7777 与 Tuncay Mamedov 独立确认，所有剩余增益来自深重构，胜者程序约 45 个中间值在公共程序中不存在。</blockquote>
+<h3 style="margin:16px 0 8px 0;font-size:15px;color:#2563eb;">讨论背景与发起人</h3><p style="margin:0 0 12px 0;">Santa 2026 - The Elf Calculator 进入 12 月下旬，前沿从 124,175–124,184 时代下探到 123,xxx。12-31 发帖人 allenfelder（实为 Gandalf7777 的长期合作者，文中以第一人称报告）在独立论坛帖《What did NOT move the frontier》列出零收益清单，6 赞 / 19 回复。其硬件为 Ryzen 9950X + 双 RTX 3090，跑的是 874 题 × 30s 的 triwalk + LNS v3，耗时 13.7 CPU 小时，指令节省为 0。</p>
+<h3 style="margin:16px 0 8px 0;font-size:15px;color:#2563eb;">各方观点与高赞评论拆解</h3><p style="margin:0 0 12px 0;">核心结论由三组量化证据支撑：CP-SAT 重组在 40 题上 34/40 被证明 OPTIMAL，Augmented pool 的 12 题也 9/12 为 OPTIMAL；740,940 个深度 5 的连续窗口 0 可缩短，0.47% 未证；1,000 个程序中 0 条死指令、0 次冗余计算。Sitraka_Forler 补充：12-22 至 12-23 公共总分 124,111→123,910→123,889，161/163 个下降来自 100+ 步程序，合并仍无收益。Tuncay Mamedov 独立确认重组与窗口精炼无效，并给出唯一正样本：胜者程序约 45 个中间值在公共程序中不存在。Gandalf7777 回复称自己已降至 123,444，胜者程序仅约 2% 的辅助值来自起始程序。</p>
+<h3 style="margin:16px 0 8px 0;font-size:15px;color:#2563eb;">赛场风向与避坑判断</h3><p style="margin:0 0 12px 0;">这标志着 Santa 2026 从“公共池内优化”时代进入“公共池外搜索”时代：任何依赖公共值域重组、窗口精炼、死代码清理的方法都已撞墙。对选手而言，继续堆 CPU 小时做局部搜索是无效投入；方向转向深重构、新值生成与 unseen program 搜索。对私榜风险而言，前沿已接近信息论下界，抖榜空间被压缩，但新值策略的不可复现性可能放大私榜波动。</p>
+<h3 style="margin:16px 0 8px 0;font-size:15px;color:#2563eb;">可直接带走的要点</h3><ul style="margin:0 0 12px 0;padding-left:20px;"><li style="margin:0 0 6px 0;">对 Santa 2026 公共前沿，CP-SAT 重组、74 万窗口精炼、死代码清理均已测得零收益，公共值域已是最小。</li><li style="margin:0 0 6px 0;">所有剩余增益来自深重构：胜者程序约 45 个中间值不在公共程序中，仅约 2% 的辅助值可追溯。</li><li style="margin:0 0 6px 0;">选手应从公共池内优化转向新值生成与 unseen program 搜索，堆 CPU 小时做局部搜索已无效。</li></ul>
+<hr style="border:none;border-top:1px solid rgba(127,127,127,0.22);margin:18px 0 10px 0;"/>
+<p style="margin:0;font-size:13px;opacity:0.82;">Kaggle 讨论 · santa-2026 · allenfelder · 2026-12-31 10:01 CST<br/><a href="https://zhitao-zeng.github.io/daily-feeds/articles/2026-12-31-kaggle-afe237bef544.html">网页排版阅读</a> &nbsp;|&nbsp; <a href="https://www.kaggle.com/competitions/santa-2026/discussion/770774">原始来源 ↗</a></p>
+</div>]]></description>
+    </item>
     <item>
       <title>[数据与避坑] Novartis 乳腺癌赛再陷泄漏质疑</title>
       <link>https://zhitao-zeng.github.io/daily-feeds/articles/2026-12-31-kaggle-cf44f80b512b.html</link>
@@ -23,6 +90,23 @@
 <h3 style="margin:16px 0 8px 0;font-size:15px;color:#2563eb;">可直接带走的要点</h3><ul style="margin:0 0 12px 0;padding-left:20px;"><li style="margin:0 0 6px 0;">blindape 的算术把 public 0.80/0.82 换算成 trial C 约 0.94/0.98，远超已发表 PFS 模型 0.72–0.74，构成泄漏质疑的量化锚点。</li><li style="margin:0 0 6px 0;">Ryan Holbrook 已否认泄漏，但 hyd 的 runtime 线索、Ehan 的 ±0.02 波动推演与 Tom 的 0.76→0.86 表格，说明社区在用统计与工程信号继续追查。</li><li style="margin:0 0 6px 0;">选手应把 0.78–0.82 当作需要解释的信号而非目标；赛事若不能澄清 Day 0–99 窗口与 test 构造，public LB 的抖榜/私榜可靠性将持续受损。</li></ul>
 <hr style="border:none;border-top:1px solid rgba(127,127,127,0.22);margin:18px 0 10px 0;"/>
 <p style="margin:0;font-size:13px;opacity:0.82;">Kaggle 讨论 · novartis-breastcancer · blindape · 2026-12-30 18:30 CST<br/><a href="https://zhitao-zeng.github.io/daily-feeds/articles/2026-12-31-kaggle-cf44f80b512b.html">网页排版阅读</a> &nbsp;|&nbsp; <a href="https://www.kaggle.com/competitions/novartis-breastcancer/discussion/773131">原始来源 ↗</a></p>
+</div>]]></description>
+    </item>
+    <item>
+      <title>[数据与避坑] 0.84 需要 registry 破 0.66 天花板，算术拆穿抖榜</title>
+      <link>https://zhitao-zeng.github.io/daily-feeds/articles/2026-12-31-kaggle-151433dcc753.html</link>
+      <guid isPermaLink="false">daily-feeds:kaggle:151433dcc753c7d63238c9cd</guid>
+      <pubDate>Wed, 30 Dec 2026 08:34:21 GMT</pubDate>
+      <category>数据与避坑</category>
+      <description><![CDATA[<div style="font-family:-apple-system,BlinkMacSystemFont,'PingFang SC',sans-serif;line-height:1.72;">
+<p style="margin:0 0 14px 0;"><span style="display:inline-block;padding:2px 8px;border-radius:4px;border:1px solid #2563eb;color:#2563eb;font-size:12px;font-weight:600;">数据与避坑</span> <span style="display:inline-block;padding:2px 8px;border-radius:4px;background:rgba(127,127,127,0.14);font-size:12px;font-weight:600;">86/100</span> <span style="font-size:12px;opacity:0.75;">#002</span></p>
+<blockquote style="margin:0 0 16px 0;padding:10px 14px;border-left:3px solid #2563eb;background:rgba(127,127,127,0.08);border-radius:0 6px 6px 0;"><strong>核心结论：</strong>ankatanga 用 ½·C(trial)+½·C(registry) 的算术证明：若 registry 实测天花板为 0.66，则 0.84 要求 registry≥0.68，超出 C-index 上限 1.0 的合理区间，直指构造性泄漏。Vulpex0xxx 反驳称 0.78+ 分数带可从公开 artifacts 复现，并预测私有榜约 0.67，把争论从「算术矛盾」转向「机制可复现性」。</blockquote>
+<h3 style="margin:16px 0 8px 0;font-size:15px;color:#2563eb;">讨论背景与发起人</h3><p style="margin:0 0 12px 0;">发起人为 ankatanga（Анна Катанугина），发帖于 Novartis - Breast Cancer Progression Prediction 竞赛讨论区，标题「To score 0.84 the trial C-index must be 1.02 — above the maximum of 1.0」，获 2 赞 / 13 回复，发帖 2026-12-29/30。她指出指标为 ½·C(trial, STUDYTYPE=1) + ½·C(registry, STUDYTYPE=2)，而 registry 半区是社区可验证的部分：CV 中 C-index 落在 0.63–0.66，constant-study probes（threads 772581、773131）在 public LB 上读约 0.66。她给出算术：若 registry 停在 0.66，trial 需 1.02 才能到 0.84，但 C-index 最大为 1.0；反过来 perfect trial 1.0 时 registry 必须 ≥0.68。她请求主办方确认隐藏 STUDYTYPE=1 数据是否存在 construction artifacts（post-Day-99 行、blanked dates 保留行、row/ID order 与 outcome 关联），并询问高分是否处于审查、test 数据是否会修正重算。</p>
+<h3 style="margin:16px 0 8px 0;font-size:15px;color:#2563eb;">各方观点与高赞评论拆解</h3><p style="margin:0 0 12px 0;">Vulpex0xxx（1 赞）指出算术成立的前提是「排名来自数据」，但 board 顶部未必如此：0.78+ 分数带可从公开 artifacts 单独读取（published code + printed scores），并 end-to-end 复现了机制，其 0.80 读数预测私有榜约 0.67（receipts + walkthrough 见 discussion 774098）。Suman（1 赞）把 0.66 天花板定性为「observed benchmark rather than proven upper bound」，建议主办方在不泄露隐藏标签的前提下分享 top submissions 的 registry 分量，以区分真实改进与评估问题。Chekhlov Dmitrii（0 赞）反驳：0.90 registry + 0.78 trial 同样平均到 0.84，整体分数无法单独判定。ankatanga 回击（1 赞）：至今无人越过 0.66 阈值，甚至没人到 0.67，建模显示其被 censoring 封顶在 0.66 附近。Suman 再补一刀：0.90/0.78 只是众多组合之一，建议在证据明确前不要对单侧过度调参。</p>
+<h3 style="margin:16px 0 8px 0;font-size:15px;color:#2563eb;">赛场风向与避坑判断</h3><p style="margin:0 0 12px 0;">这场争论暴露了双 C-index 指标的结构弱点：一个不可验证半区的异常高分，会迫使整个社区用算术反推另一个半区的「不可能值」，从而把评估可信度问题从猜测升级为公开质询。若 Vulpex0xxx 的「公开 artifacts 可复现 0.78+」机制成立，则当前 public LB 的高分带可能并非数据泄漏，而是赛题设计让部分信息在提交前就已暴露——这对「抖榜」的定性比「私榜不可见」更危险。对选手的启示是：在主办方澄清前，把 0.84+ 视为「机制读数」而非「真实泛化」，并优先验证自己能否从公开 artifacts 复现同一分数，再决定是否投入剩余 compute。</p>
+<h3 style="margin:16px 0 8px 0;font-size:15px;color:#2563eb;">可直接带走的要点</h3><ul style="margin:0 0 12px 0;padding-left:20px;"><li style="margin:0 0 6px 0;">0.84 在 registry 天花板 0.66 下要求 trial≥1.02，算术上不可能；0.80–0.82 也要求 registry 0.78–0.84，全部超出社区实测区间。</li><li style="margin:0 0 6px 0;">Vulpex0xxx 用公开 artifacts 复现 0.80 并预测私有榜约 0.67，把争论从「构造性泄漏」转向「机制可复现性」。</li><li style="margin:0 0 6px 0;">Suman 提醒 0.66 是 observed benchmark 而非 proven bound，建议等主办方分享 top submissions 的 registry 分量再做判断。</li></ul>
+<hr style="border:none;border-top:1px solid rgba(127,127,127,0.22);margin:18px 0 10px 0;"/>
+<p style="margin:0;font-size:13px;opacity:0.82;">Kaggle 讨论 · novartis-breastcancer · ankatanga · 2026-12-30 16:34 CST<br/><a href="https://zhitao-zeng.github.io/daily-feeds/articles/2026-12-31-kaggle-151433dcc753.html">网页排版阅读</a> &nbsp;|&nbsp; <a href="https://www.kaggle.com/competitions/novartis-breastcancer/discussion/773925">原始来源 ↗</a></p>
 </div>]]></description>
     </item>
     <item>

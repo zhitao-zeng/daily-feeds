@@ -1,0 +1,208 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8"/>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>Santa 2026 零收益实测：公共值域已是最小，新值才是唯一出路 · 《Kaggle 观察》</title>
+  <meta name="description" content="allenfelder 用 13.7 CPU 小时与 74 万窗口证明：对 Santa 2026 公共前沿做重组、窗口精炼、死代码清理全部零收益。Gandalf7777 与 Tuncay Mamedov 独立确认，所有剩余增益来自深重构，胜者程序约 45 个中间值在公共程序中不存在。"/>
+  <style>
+    :root {
+      --bg: #f6f7f9;
+      --card: #ffffff;
+      --text: #111827;
+      --muted: #6b7280;
+      --border: #e5e7eb;
+      --pill-bg: #eef2f7;
+      --primary: #111827;
+      --primary-text: #ffffff;
+      --code-bg: #f3f4f6;
+      --callout-bg: #f1f5f9;
+      --shadow: 0 1px 3px rgba(15, 23, 42, 0.05);
+    }
+    @media (prefers-color-scheme: dark) {
+      :root {
+        --bg: #0b0e14;
+        --card: #131823;
+        --text: #e5e7eb;
+        --muted: #9ca3af;
+        --border: #252c3b;
+        --pill-bg: #1f2735;
+        --primary: #e5e7eb;
+        --primary-text: #0b0e14;
+        --code-bg: #0f141d;
+        --callout-bg: #1a2232;
+        --shadow: 0 1px 4px rgba(0, 0, 0, 0.35);
+      }
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      font-family: -apple-system, BlinkMacSystemFont, "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", "Noto Sans CJK SC", sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      line-height: 1.75;
+      -webkit-font-smoothing: antialiased;
+    }
+    a { color: inherit; }
+    .badge {
+      display: inline-block;
+      padding: 2px 9px;
+      border-radius: 5px;
+      font-size: 12px;
+      font-weight: 600;
+      line-height: 1.45;
+    }
+    .badge-col { color: #ffffff; }
+    .badge-tag { border: 1px solid currentColor; background: transparent; }
+    .badge-score { background: var(--pill-bg); color: var(--text); }
+    .meta-issue { font-size: 12.5px; color: var(--muted); }
+    .art-wrap {
+      max-width: 740px;
+      margin: 0 auto;
+      padding: 28px 20px 64px;
+    }
+    .top-nav {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      margin-bottom: 24px;
+      font-size: 13.5px;
+      color: var(--muted);
+    }
+    .top-nav a {
+      text-decoration: none;
+      font-weight: 600;
+    }
+    .top-nav a:hover { color: var(--text); text-decoration: underline; }
+    .article-card {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-top: 4px solid #2563eb;
+      border-radius: 14px;
+      padding: clamp(22px, 4vw, 38px);
+      box-shadow: var(--shadow);
+    }
+    .meta-row {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 8px;
+      margin-bottom: 14px;
+    }
+    h1 {
+      margin: 0 0 10px 0;
+      font-size: clamp(22px, 3.6vw, 29px);
+      line-height: 1.32;
+      letter-spacing: -0.015em;
+    }
+    .orig-title {
+      margin: 0 0 10px 0;
+      font-size: 13px;
+      color: var(--muted);
+    }
+    .byline {
+      margin: 0 0 22px 0;
+      font-size: 13px;
+      color: var(--muted);
+      padding-bottom: 16px;
+      border-bottom: 1px solid var(--border);
+    }
+    .tldr {
+      background: var(--callout-bg);
+      border-left: 4px solid #2563eb;
+      border-radius: 0 8px 8px 0;
+      padding: 14px 16px;
+      margin: 0 0 24px 0;
+      font-size: 15px;
+    }
+    .tldr strong {
+      display: block;
+      font-size: 12.5px;
+      color: #2563eb;
+      margin-bottom: 4px;
+      letter-spacing: 0.02em;
+    }
+    .tldr p { margin: 0; }
+    .art-sec { margin: 22px 0; }
+    .art-sec h2 {
+      margin: 0 0 10px 0;
+      font-size: 17px;
+      color: #2563eb;
+      line-height: 1.35;
+    }
+    .art-sec p {
+      margin: 0 0 12px 0;
+      font-size: 15.5px;
+    }
+    .art-sec ul {
+      margin: 6px 0 12px 0;
+      padding-left: 22px;
+      font-size: 15.5px;
+    }
+    .art-sec li { margin-bottom: 7px; }
+    .art-takeaways {
+      background: var(--callout-bg);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 14px 18px 6px;
+    }
+    .art-foot {
+      margin-top: 28px;
+      padding-top: 18px;
+      border-top: 1px solid var(--border);
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      font-size: 13.5px;
+    }
+    .btn-link {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 8px 14px;
+      border-radius: 8px;
+      border: 1px solid var(--border);
+      background: var(--bg);
+      text-decoration: none;
+      font-weight: 600;
+      font-size: 13px;
+    }
+    .btn-link:hover { border-color: var(--muted); }
+    .btn-rss {
+      background: #2563eb;
+      color: #ffffff;
+      border-color: #2563eb;
+    }
+  </style>
+</head>
+<body>
+  <div class="art-wrap">
+    <nav class="top-nav">
+      <a href="../">← 返回首页</a>
+      <a href="../issues/2026-12-31.html">本期合集 #002（2026-12-31）</a>
+    </nav>
+    <article class="article-card">
+      <div class="meta-row">
+        <span class="badge badge-col" style="background:#2563eb">Kaggle 观察</span>
+        <span class="badge badge-tag" style="border-color:#2563eb;color:#2563eb">社区热议</span>
+        <span class="badge badge-score">82/100</span>
+        <span class="meta-issue">#002</span>
+      </div>
+      <h1>Santa 2026 零收益实测：公共值域已是最小，新值才是唯一出路</h1>
+      <p class="orig-title">原标题：[Santa 2026 - The Elf Calculator] What did NOT move the frontier: measured null results from a 16-core / dual-3090 box (6赞/19评)</p>
+      <p class="byline">Kaggle 讨论 · santa-2026 · allenfelder · 2026-12-31 10:01 CST</p>
+      <div class="tldr"><strong>核心结论</strong><p>allenfelder 用 13.7 CPU 小时与 74 万窗口证明：对 Santa 2026 公共前沿做重组、窗口精炼、死代码清理全部零收益。Gandalf7777 与 Tuncay Mamedov 独立确认，所有剩余增益来自深重构，胜者程序约 45 个中间值在公共程序中不存在。</p></div>
+      <section class="art-sec"><h2>讨论背景与发起人</h2><p style="margin:0 0 12px 0;">Santa 2026 - The Elf Calculator 进入 12 月下旬，前沿从 124,175–124,184 时代下探到 123,xxx。12-31 发帖人 allenfelder（实为 Gandalf7777 的长期合作者，文中以第一人称报告）在独立论坛帖《What did NOT move the frontier》列出零收益清单，6 赞 / 19 回复。其硬件为 Ryzen 9950X + 双 RTX 3090，跑的是 874 题 × 30s 的 triwalk + LNS v3，耗时 13.7 CPU 小时，指令节省为 0。</p></section><section class="art-sec"><h2>各方观点与高赞评论拆解</h2><p style="margin:0 0 12px 0;">核心结论由三组量化证据支撑：CP-SAT 重组在 40 题上 34/40 被证明 OPTIMAL，Augmented pool 的 12 题也 9/12 为 OPTIMAL；740,940 个深度 5 的连续窗口 0 可缩短，0.47% 未证；1,000 个程序中 0 条死指令、0 次冗余计算。Sitraka_Forler 补充：12-22 至 12-23 公共总分 124,111→123,910→123,889，161/163 个下降来自 100+ 步程序，合并仍无收益。Tuncay Mamedov 独立确认重组与窗口精炼无效，并给出唯一正样本：胜者程序约 45 个中间值在公共程序中不存在。Gandalf7777 回复称自己已降至 123,444，胜者程序仅约 2% 的辅助值来自起始程序。</p></section><section class="art-sec"><h2>赛场风向与避坑判断</h2><p style="margin:0 0 12px 0;">这标志着 Santa 2026 从“公共池内优化”时代进入“公共池外搜索”时代：任何依赖公共值域重组、窗口精炼、死代码清理的方法都已撞墙。对选手而言，继续堆 CPU 小时做局部搜索是无效投入；方向转向深重构、新值生成与 unseen program 搜索。对私榜风险而言，前沿已接近信息论下界，抖榜空间被压缩，但新值策略的不可复现性可能放大私榜波动。</p></section>
+      <section class="art-sec art-takeaways"><h2>可直接带走的要点</h2><ul><li>对 Santa 2026 公共前沿，CP-SAT 重组、74 万窗口精炼、死代码清理均已测得零收益，公共值域已是最小。</li><li>所有剩余增益来自深重构：胜者程序约 45 个中间值不在公共程序中，仅约 2% 的辅助值可追溯。</li><li>选手应从公共池内优化转向新值生成与 unseen program 搜索，堆 CPU 小时做局部搜索已无效。</li></ul></section>
+      <div class="art-foot">
+        <a class="btn-link" href="https://www.kaggle.com/competitions/santa-2026/discussion/770774" target="_blank" rel="noopener noreferrer">查看原始来源 ↗</a>
+        <a class="btn-link btn-rss" href="../feed-kaggle.xml">订阅本栏 RSS</a>
+      </div>
+    </article>
+  </div>
+</body>
+</html>

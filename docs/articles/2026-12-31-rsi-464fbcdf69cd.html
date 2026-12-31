@@ -1,0 +1,208 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8"/>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>CAUSA：因果分析的可信度门控与拒绝决策 · 《RSI 实战专栏》</title>
+  <meta name="description" content="CAUSA 用 weakest-link 门控把假设诊断聚合成是否估计的决策，628 个标注数据集上决定准确率达 94.3%、假进行率仅 1.0%。路由与门控分别解决选设计与拒绝两类独立失败模式，总准确率从 52.5% 升至 90.5%。"/>
+  <style>
+    :root {
+      --bg: #f6f7f9;
+      --card: #ffffff;
+      --text: #111827;
+      --muted: #6b7280;
+      --border: #e5e7eb;
+      --pill-bg: #eef2f7;
+      --primary: #111827;
+      --primary-text: #ffffff;
+      --code-bg: #f3f4f6;
+      --callout-bg: #f1f5f9;
+      --shadow: 0 1px 3px rgba(15, 23, 42, 0.05);
+    }
+    @media (prefers-color-scheme: dark) {
+      :root {
+        --bg: #0b0e14;
+        --card: #131823;
+        --text: #e5e7eb;
+        --muted: #9ca3af;
+        --border: #252c3b;
+        --pill-bg: #1f2735;
+        --primary: #e5e7eb;
+        --primary-text: #0b0e14;
+        --code-bg: #0f141d;
+        --callout-bg: #1a2232;
+        --shadow: 0 1px 4px rgba(0, 0, 0, 0.35);
+      }
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      font-family: -apple-system, BlinkMacSystemFont, "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", "Noto Sans CJK SC", sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      line-height: 1.75;
+      -webkit-font-smoothing: antialiased;
+    }
+    a { color: inherit; }
+    .badge {
+      display: inline-block;
+      padding: 2px 9px;
+      border-radius: 5px;
+      font-size: 12px;
+      font-weight: 600;
+      line-height: 1.45;
+    }
+    .badge-col { color: #ffffff; }
+    .badge-tag { border: 1px solid currentColor; background: transparent; }
+    .badge-score { background: var(--pill-bg); color: var(--text); }
+    .meta-issue { font-size: 12.5px; color: var(--muted); }
+    .art-wrap {
+      max-width: 740px;
+      margin: 0 auto;
+      padding: 28px 20px 64px;
+    }
+    .top-nav {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      margin-bottom: 24px;
+      font-size: 13.5px;
+      color: var(--muted);
+    }
+    .top-nav a {
+      text-decoration: none;
+      font-weight: 600;
+    }
+    .top-nav a:hover { color: var(--text); text-decoration: underline; }
+    .article-card {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-top: 4px solid #7c3aed;
+      border-radius: 14px;
+      padding: clamp(22px, 4vw, 38px);
+      box-shadow: var(--shadow);
+    }
+    .meta-row {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 8px;
+      margin-bottom: 14px;
+    }
+    h1 {
+      margin: 0 0 10px 0;
+      font-size: clamp(22px, 3.6vw, 29px);
+      line-height: 1.32;
+      letter-spacing: -0.015em;
+    }
+    .orig-title {
+      margin: 0 0 10px 0;
+      font-size: 13px;
+      color: var(--muted);
+    }
+    .byline {
+      margin: 0 0 22px 0;
+      font-size: 13px;
+      color: var(--muted);
+      padding-bottom: 16px;
+      border-bottom: 1px solid var(--border);
+    }
+    .tldr {
+      background: var(--callout-bg);
+      border-left: 4px solid #7c3aed;
+      border-radius: 0 8px 8px 0;
+      padding: 14px 16px;
+      margin: 0 0 24px 0;
+      font-size: 15px;
+    }
+    .tldr strong {
+      display: block;
+      font-size: 12.5px;
+      color: #7c3aed;
+      margin-bottom: 4px;
+      letter-spacing: 0.02em;
+    }
+    .tldr p { margin: 0; }
+    .art-sec { margin: 22px 0; }
+    .art-sec h2 {
+      margin: 0 0 10px 0;
+      font-size: 17px;
+      color: #7c3aed;
+      line-height: 1.35;
+    }
+    .art-sec p {
+      margin: 0 0 12px 0;
+      font-size: 15.5px;
+    }
+    .art-sec ul {
+      margin: 6px 0 12px 0;
+      padding-left: 22px;
+      font-size: 15.5px;
+    }
+    .art-sec li { margin-bottom: 7px; }
+    .art-takeaways {
+      background: var(--callout-bg);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 14px 18px 6px;
+    }
+    .art-foot {
+      margin-top: 28px;
+      padding-top: 18px;
+      border-top: 1px solid var(--border);
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      font-size: 13.5px;
+    }
+    .btn-link {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 8px 14px;
+      border-radius: 8px;
+      border: 1px solid var(--border);
+      background: var(--bg);
+      text-decoration: none;
+      font-weight: 600;
+      font-size: 13px;
+    }
+    .btn-link:hover { border-color: var(--muted); }
+    .btn-rss {
+      background: #7c3aed;
+      color: #ffffff;
+      border-color: #7c3aed;
+    }
+  </style>
+</head>
+<body>
+  <div class="art-wrap">
+    <nav class="top-nav">
+      <a href="../">← 返回首页</a>
+      <a href="../issues/2026-12-31.html">本期合集 #002（2026-12-31）</a>
+    </nav>
+    <article class="article-card">
+      <div class="meta-row">
+        <span class="badge badge-col" style="background:#7c3aed">RSI 实战专栏</span>
+        <span class="badge badge-tag" style="border-color:#7c3aed;color:#7c3aed">多工具路由</span>
+        <span class="badge badge-score">82/100</span>
+        <span class="meta-issue">#002</span>
+      </div>
+      <h1>CAUSA：因果分析的可信度门控与拒绝决策</h1>
+      <p class="orig-title">原标题：[80分 · arXiv] 从提示到影响：带可信度门控估计的多智能体因果分析系统</p>
+      <p class="byline">RSS-ZH Top Picks · 2026-12-30 13:00 CST</p>
+      <div class="tldr"><strong>核心结论</strong><p>CAUSA 用 weakest-link 门控把假设诊断聚合成是否估计的决策，628 个标注数据集上决定准确率达 94.3%、假进行率仅 1.0%。路由与门控分别解决选设计与拒绝两类独立失败模式，总准确率从 52.5% 升至 90.5%。</p></div>
+      <section class="art-sec"><h2>核心问题与反直觉发现</h2><p style="margin:0 0 12px 0;">因果推断自动化的难点不在估计器，而在识别假设（parallel trends、overlap）不被数据支持时是否该输出数字。CAUSA 团队（Amazon 的 Xuan Chen 等，arXiv 2612.45560）把「何时拒绝」作为一等公民：正确估计依赖识别假设，而反事实从未被观测，LLM 即使自信给出 plausible reasoning 也会误导无因果训练的用户。</p></section><section class="art-sec"><h2>具体机制与关键步骤</h2><p style="margin:0 0 12px 0;">架构职责分离：LLM 负责理解问题与组织报告，所有统计决策由确定性代码执行，独立 reviewer 智能体复核分析。可信度门控将连续假设诊断聚合为门控分数，并叠加 weakest-link 保底——任一关键假设诊断过低即拒绝估计，而非平均掉，这是对因果识别脆弱性的正确建模。</p></section><section class="art-sec"><h2>实验数据与基线对比</h2><p style="margin:0 0 12px 0;">在 628 个标注合成数据集上，门控决定准确率 94.3%（592/628），假进行率 1.0%（3/288），假拒绝率 9.7%（33/340），选择性风险 1.1%。消融显示路由与门控各自解决不同失败模式，总准确率 52.5% → 90.5%。对比 oci-agent，CAUSA 覆盖更多设计且进行/拒绝决策 97.2% vs 76.6%，估计误差相当；95 个压力测试全通过；9 个经典已发表估计（Card–Krueger、Prop. 99 等）全部落在置信区间内。</p></section><section class="art-sec"><h2>改了哪一环与工程局限性</h2><p style="margin:0 0 12px 0;">改动指向路由与裁判验证：router 选设计、gate 管拒绝，两者是独立错误源。超参扰动决策变化至多 6%，三个 LLM 后端决策完全一致。局限：门控依赖假设诊断工具校准与标注质量，真实脏数据下的误估率与过度保守导致拒绝率过高的取舍未被充分量化；核心创新是「确定性代码托管统计决策」的设计纪律而非新算法。</p></section>
+      <section class="art-sec art-takeaways"><h2>可直接带走的要点</h2><ul><li>把「何时拒绝」做成可量化门控：weakest-link 保底让任一关键假设诊断过低即拒绝，避免错误估计被平均掉。</li><li>路由与门控解决两类独立失败模式，消融使总准确率从 52.5% 提升至 90.5%，证明「选设计」与「拒绝」需分别优化。</li><li>确定性代码托管所有统计决策、LLM 只负责理解与报告，三个后端决策一致且超参扰动影响 ≤6%，工程闭环扎实。</li></ul></section>
+      <div class="art-foot">
+        <a class="btn-link" href="https://arxiv.org/abs/2612.45560" target="_blank" rel="noopener noreferrer">查看原始来源 ↗</a>
+        <a class="btn-link btn-rss" href="../feed-rsi.xml">订阅本栏 RSS</a>
+      </div>
+    </article>
+  </div>
+</body>
+</html>

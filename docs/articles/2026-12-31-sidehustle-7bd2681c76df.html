@@ -1,0 +1,208 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8"/>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>评测全过，客户仍流失：Agent 体验的完整会话评估法 · 《AI 副业与实战访谈》</title>
+  <meta name="description" content="单回合评测全过、客户仍流失，因为评测只判一次回答，不判整段对话。Cole Medin 用 Langfuse 追踪真实会话，把失败归因到具体工具调用，再给 Claude Code 一套 agent-experience skill 复测。Conviva 的 Agent Experience Insights 把这套方法规"/>
+  <style>
+    :root {
+      --bg: #f6f7f9;
+      --card: #ffffff;
+      --text: #111827;
+      --muted: #6b7280;
+      --border: #e5e7eb;
+      --pill-bg: #eef2f7;
+      --primary: #111827;
+      --primary-text: #ffffff;
+      --code-bg: #f3f4f6;
+      --callout-bg: #f1f5f9;
+      --shadow: 0 1px 3px rgba(15, 23, 42, 0.05);
+    }
+    @media (prefers-color-scheme: dark) {
+      :root {
+        --bg: #0b0e14;
+        --card: #131823;
+        --text: #e5e7eb;
+        --muted: #9ca3af;
+        --border: #252c3b;
+        --pill-bg: #1f2735;
+        --primary: #e5e7eb;
+        --primary-text: #0b0e14;
+        --code-bg: #0f141d;
+        --callout-bg: #1a2232;
+        --shadow: 0 1px 4px rgba(0, 0, 0, 0.35);
+      }
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      font-family: -apple-system, BlinkMacSystemFont, "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", "Noto Sans CJK SC", sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      line-height: 1.75;
+      -webkit-font-smoothing: antialiased;
+    }
+    a { color: inherit; }
+    .badge {
+      display: inline-block;
+      padding: 2px 9px;
+      border-radius: 5px;
+      font-size: 12px;
+      font-weight: 600;
+      line-height: 1.45;
+    }
+    .badge-col { color: #ffffff; }
+    .badge-tag { border: 1px solid currentColor; background: transparent; }
+    .badge-score { background: var(--pill-bg); color: var(--text); }
+    .meta-issue { font-size: 12.5px; color: var(--muted); }
+    .art-wrap {
+      max-width: 740px;
+      margin: 0 auto;
+      padding: 28px 20px 64px;
+    }
+    .top-nav {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      margin-bottom: 24px;
+      font-size: 13.5px;
+      color: var(--muted);
+    }
+    .top-nav a {
+      text-decoration: none;
+      font-weight: 600;
+    }
+    .top-nav a:hover { color: var(--text); text-decoration: underline; }
+    .article-card {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-top: 4px solid #059669;
+      border-radius: 14px;
+      padding: clamp(22px, 4vw, 38px);
+      box-shadow: var(--shadow);
+    }
+    .meta-row {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 8px;
+      margin-bottom: 14px;
+    }
+    h1 {
+      margin: 0 0 10px 0;
+      font-size: clamp(22px, 3.6vw, 29px);
+      line-height: 1.32;
+      letter-spacing: -0.015em;
+    }
+    .orig-title {
+      margin: 0 0 10px 0;
+      font-size: 13px;
+      color: var(--muted);
+    }
+    .byline {
+      margin: 0 0 22px 0;
+      font-size: 13px;
+      color: var(--muted);
+      padding-bottom: 16px;
+      border-bottom: 1px solid var(--border);
+    }
+    .tldr {
+      background: var(--callout-bg);
+      border-left: 4px solid #059669;
+      border-radius: 0 8px 8px 0;
+      padding: 14px 16px;
+      margin: 0 0 24px 0;
+      font-size: 15px;
+    }
+    .tldr strong {
+      display: block;
+      font-size: 12.5px;
+      color: #059669;
+      margin-bottom: 4px;
+      letter-spacing: 0.02em;
+    }
+    .tldr p { margin: 0; }
+    .art-sec { margin: 22px 0; }
+    .art-sec h2 {
+      margin: 0 0 10px 0;
+      font-size: 17px;
+      color: #059669;
+      line-height: 1.35;
+    }
+    .art-sec p {
+      margin: 0 0 12px 0;
+      font-size: 15.5px;
+    }
+    .art-sec ul {
+      margin: 6px 0 12px 0;
+      padding-left: 22px;
+      font-size: 15.5px;
+    }
+    .art-sec li { margin-bottom: 7px; }
+    .art-takeaways {
+      background: var(--callout-bg);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 14px 18px 6px;
+    }
+    .art-foot {
+      margin-top: 28px;
+      padding-top: 18px;
+      border-top: 1px solid var(--border);
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      font-size: 13.5px;
+    }
+    .btn-link {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 8px 14px;
+      border-radius: 8px;
+      border: 1px solid var(--border);
+      background: var(--bg);
+      text-decoration: none;
+      font-weight: 600;
+      font-size: 13px;
+    }
+    .btn-link:hover { border-color: var(--muted); }
+    .btn-rss {
+      background: #059669;
+      color: #ffffff;
+      border-color: #059669;
+    }
+  </style>
+</head>
+<body>
+  <div class="art-wrap">
+    <nav class="top-nav">
+      <a href="../">← 返回首页</a>
+      <a href="../issues/2026-12-31.html">本期合集 #002（2026-12-31）</a>
+    </nav>
+    <article class="article-card">
+      <div class="meta-row">
+        <span class="badge badge-col" style="background:#059669">AI 副业与实战访谈</span>
+        <span class="badge badge-tag" style="border-color:#059669;color:#059669">AI 副业实操</span>
+        <span class="badge badge-score">81/100</span>
+        <span class="meta-issue">#002</span>
+      </div>
+      <h1>评测全过，客户仍流失：Agent 体验的完整会话评估法</h1>
+      <p class="orig-title">原标题：THIS Is What Separates Great AI Agents From Bad Ones (Agent Experience)</p>
+      <p class="byline">YT · Cole Medin · Cole Medin · 2026-12-22 04:42 CST</p>
+      <div class="tldr"><strong>核心结论</strong><p>单回合评测全过、客户仍流失，因为评测只判一次回答，不判整段对话。Cole Medin 用 Langfuse 追踪真实会话，把失败归因到具体工具调用，再给 Claude Code 一套 agent-experience skill 复测。Conviva 的 Agent Experience Insights 把这套方法规模化：按用户意图分组、记录一次再计数、再钻取 trace。</p></div>
+      <section class="art-sec"><h2>真问题还是伪需求</h2><p style="margin:0 0 12px 0;">评测全过、客户仍流失，是 Agent 产品最常见的伪需求盲区。Cole Medin 指出，多数评测只判一次回答，客户要重复、纠正、放弃，每一回合单独看都得分高。这不是评测错了，是评测对象错了——客户要的是整段对话，不是单回合。</p></section><section class="art-sec"><h2>商业逻辑、实操流程与 AI 工具链</h2><p style="margin:0 0 12px 0;">他用 Langfuse 追踪一个示例 Agent 的完整会话，先让客户行为说话，再给 Claude Code 或任何 agent 一套 skill（github.com/coleam00/skills/tree/main/.claude/skills/agent-experience），读整段对话找失败。跑完十段会话后，他把问题下钻到 trace，定位到具体工具调用，修完再用 skill 复测。</p></section><section class="art-sec"><h2>起量渠道与变现账本</h2><p style="margin:0 0 12px 0;">Conviva 的 Agent Experience Insights 把方法规模化：每段会话按用户意图分组、记录一次再计数、再钻取 trace。Cole 在 tens of thousands of conversations a week 的量级上验证。Conviva 自己也用这套方法测自家 Agent。视频未披露定价与转化数据，只留了 conviva.ai/aei 的 demo 入口。</p></section><section class="art-sec"><h2>反常识教训与可复制动作</h2><p style="margin:0 0 12px 0;">反常识：评测越细，越可能漏掉整段对话的失败。可复制动作：先追踪真实会话，再按意图分组，再钻取 trace 定位工具调用，最后用 skill 复测。Cole 的 bootcamp（dynamous.ai/ai-software-factory-bootcamp）把这套流程产品化，但视频未披露其定价与学员数据。</p></section>
+      <section class="art-sec art-takeaways"><h2>可直接带走的要点</h2><ul><li>单回合评测全过不等于客户满意，必须评估整段对话</li><li>用 Langfuse 追踪真实会话，把失败归因到具体工具调用</li><li>Conviva 的 Agent Experience Insights 按意图分组、记录一次再计数、钻取 trace</li><li>Cole Medin 的 agent-experience skill 可给 Claude Code 或任何 agent 复测</li></ul></section>
+      <div class="art-foot">
+        <a class="btn-link" href="https://www.youtube.com/watch?v=LUknbl8bMIQ" target="_blank" rel="noopener noreferrer">查看原始来源 ↗</a>
+        <a class="btn-link btn-rss" href="../feed-sidehustle.xml">订阅本栏 RSS</a>
+      </div>
+    </article>
+  </div>
+</body>
+</html>

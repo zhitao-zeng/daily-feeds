@@ -1,0 +1,208 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8"/>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>Novartis 竞赛：外部数据域偏移与指标陷阱之争 · 《Kaggle 观察》</title>
+  <meta name="description" content="hengck23 发起外部数据（RIBANNA/REBACCA/MONALEESA）域偏移调查，揭示真实世界与临床试验数据分布差异。社区围绕 Kaplan-Meier 曲线比较陷阱、registry 与 trial 混合模型泛化性展开深入讨论，指出仅依赖公开 CV 可能掩盖真实域偏移风险。"/>
+  <style>
+    :root {
+      --bg: #f6f7f9;
+      --card: #ffffff;
+      --text: #111827;
+      --muted: #6b7280;
+      --border: #e5e7eb;
+      --pill-bg: #eef2f7;
+      --primary: #111827;
+      --primary-text: #ffffff;
+      --code-bg: #f3f4f6;
+      --callout-bg: #f1f5f9;
+      --shadow: 0 1px 3px rgba(15, 23, 42, 0.05);
+    }
+    @media (prefers-color-scheme: dark) {
+      :root {
+        --bg: #0b0e14;
+        --card: #131823;
+        --text: #e5e7eb;
+        --muted: #9ca3af;
+        --border: #252c3b;
+        --pill-bg: #1f2735;
+        --primary: #e5e7eb;
+        --primary-text: #0b0e14;
+        --code-bg: #0f141d;
+        --callout-bg: #1a2232;
+        --shadow: 0 1px 4px rgba(0, 0, 0, 0.35);
+      }
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      font-family: -apple-system, BlinkMacSystemFont, "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", "Noto Sans CJK SC", sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      line-height: 1.75;
+      -webkit-font-smoothing: antialiased;
+    }
+    a { color: inherit; }
+    .badge {
+      display: inline-block;
+      padding: 2px 9px;
+      border-radius: 5px;
+      font-size: 12px;
+      font-weight: 600;
+      line-height: 1.45;
+    }
+    .badge-col { color: #ffffff; }
+    .badge-tag { border: 1px solid currentColor; background: transparent; }
+    .badge-score { background: var(--pill-bg); color: var(--text); }
+    .meta-issue { font-size: 12.5px; color: var(--muted); }
+    .art-wrap {
+      max-width: 740px;
+      margin: 0 auto;
+      padding: 28px 20px 64px;
+    }
+    .top-nav {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      margin-bottom: 24px;
+      font-size: 13.5px;
+      color: var(--muted);
+    }
+    .top-nav a {
+      text-decoration: none;
+      font-weight: 600;
+    }
+    .top-nav a:hover { color: var(--text); text-decoration: underline; }
+    .article-card {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-top: 4px solid #2563eb;
+      border-radius: 14px;
+      padding: clamp(22px, 4vw, 38px);
+      box-shadow: var(--shadow);
+    }
+    .meta-row {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 8px;
+      margin-bottom: 14px;
+    }
+    h1 {
+      margin: 0 0 10px 0;
+      font-size: clamp(22px, 3.6vw, 29px);
+      line-height: 1.32;
+      letter-spacing: -0.015em;
+    }
+    .orig-title {
+      margin: 0 0 10px 0;
+      font-size: 13px;
+      color: var(--muted);
+    }
+    .byline {
+      margin: 0 0 22px 0;
+      font-size: 13px;
+      color: var(--muted);
+      padding-bottom: 16px;
+      border-bottom: 1px solid var(--border);
+    }
+    .tldr {
+      background: var(--callout-bg);
+      border-left: 4px solid #2563eb;
+      border-radius: 0 8px 8px 0;
+      padding: 14px 16px;
+      margin: 0 0 24px 0;
+      font-size: 15px;
+    }
+    .tldr strong {
+      display: block;
+      font-size: 12.5px;
+      color: #2563eb;
+      margin-bottom: 4px;
+      letter-spacing: 0.02em;
+    }
+    .tldr p { margin: 0; }
+    .art-sec { margin: 22px 0; }
+    .art-sec h2 {
+      margin: 0 0 10px 0;
+      font-size: 17px;
+      color: #2563eb;
+      line-height: 1.35;
+    }
+    .art-sec p {
+      margin: 0 0 12px 0;
+      font-size: 15.5px;
+    }
+    .art-sec ul {
+      margin: 6px 0 12px 0;
+      padding-left: 22px;
+      font-size: 15.5px;
+    }
+    .art-sec li { margin-bottom: 7px; }
+    .art-takeaways {
+      background: var(--callout-bg);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 14px 18px 6px;
+    }
+    .art-foot {
+      margin-top: 28px;
+      padding-top: 18px;
+      border-top: 1px solid var(--border);
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      font-size: 13.5px;
+    }
+    .btn-link {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 8px 14px;
+      border-radius: 8px;
+      border: 1px solid var(--border);
+      background: var(--bg);
+      text-decoration: none;
+      font-weight: 600;
+      font-size: 13px;
+    }
+    .btn-link:hover { border-color: var(--muted); }
+    .btn-rss {
+      background: #2563eb;
+      color: #ffffff;
+      border-color: #2563eb;
+    }
+  </style>
+</head>
+<body>
+  <div class="art-wrap">
+    <nav class="top-nav">
+      <a href="../">← 返回首页</a>
+      <a href="../issues/2026-12-31.html">本期合集 #002（2026-12-31）</a>
+    </nav>
+    <article class="article-card">
+      <div class="meta-row">
+        <span class="badge badge-col" style="background:#2563eb">Kaggle 观察</span>
+        <span class="badge badge-tag" style="border-color:#2563eb;color:#2563eb">数据与避坑</span>
+        <span class="badge badge-score">88/100</span>
+        <span class="meta-issue">#002</span>
+      </div>
+      <h1>Novartis 竞赛：外部数据域偏移与指标陷阱之争</h1>
+      <p class="orig-title">原标题：[Novartis - Breast Cancer Progression Prediction] [placeholder] Real world to clinial trial domain shift:  my investigation using external data (RIBANNA/REBACCA/MONALEESA) (42赞/27评)</p>
+      <p class="byline">Kaggle 讨论 · novartis-breastcancer · hengck23 · 2026-12-31 10:01 CST</p>
+      <div class="tldr"><strong>核心结论</strong><p>hengck23 发起外部数据（RIBANNA/REBACCA/MONALEESA）域偏移调查，揭示真实世界与临床试验数据分布差异。社区围绕 Kaplan-Meier 曲线比较陷阱、registry 与 trial 混合模型泛化性展开深入讨论，指出仅依赖公开 CV 可能掩盖真实域偏移风险。</p></div>
+      <section class="art-sec"><h2>讨论背景与发起人</h2><p style="margin:0 0 12px 0;">发起人 hengck23 在 Novartis - Breast Cancer Progression Prediction 竞赛论坛发布调查帖（42 赞 / 27 回复），计划复现 RIBANNA 观察性研究与 MONALEESA 随机 III 期临床试验的生存曲线，进行 Cox 比例风险模型分析。其核心动机是避免盲目参数微调，深入理解临床结论如何得出。帖子引用 PMC13139987 论文与 medrxiv 多模态预后研究，并附 NCT02278120 (MONALEESA-7) 的 Protocol 与 SAP 文档链接。</p></section><section class="art-sec"><h2>各方观点与高赞评论拆解</h2><p style="margin:0 0 12px 0;">Hossein Ahmadi 指出 Kaplan-Meier 曲线比较陷阱：试验数据中进展多在计划扫描中发现，真实世界数据取决于就诊时间，曲线差异未必是生物学差异。Gedion Musyoka 分享混合模型实验：加入 ECOG、分级、转移灶数量等 7 个风险因子的 ridge Cox 使 registry CV 从 0.629 提升至 0.640，但公开榜分数从 0.70 降至 0.68，且 subgroup 交叉测试（&lt;60 岁训练 vs &gt;60 岁测试）表现优于 trees+Cox 混合。Sitraka_Forler 提供关键数据：仅用 7 个文献风险因子符号（肝转移、高分级、PgR 阴性等）即达 C=0.601，而 31 特征 ridge Cox 需约 200 训练患者才能匹配；在排除 133 名试验可能拒绝患者（ECOG 2+、三线治疗、受体阳性）后，C 值从 0.601 降至 0.590，强 ridge 可恢复至 0.608。</p></section><section class="art-sec"><h2>赛场风向与避坑判断</h2><p style="margin:0 0 12px 0;">讨论暴露核心风险：仅 1.4k 训练样本下无法学习真实 HR，微小推动即可提升指标但可能过拟合。Hossein 建议按 STUDYTYPE 分组验证并分别报告 concordance，避免 registry 拟合在域偏移下显得异常稳定。 hengck23 的模拟显示，找到真实潜在因子比调参更重要。风向从单纯模型融合转向临床先验驱动的特征工程，强调外部数据验证与排除集测试的必要性，提示选手警惕公开榜与真实域泛化能力的脱节。</p></section>
+      <section class="art-sec art-takeaways"><h2>可直接带走的要点</h2><ul><li>Kaplan-Meier 曲线差异可能源于检测时机而非生物学差异，比较时需考虑评估 schedule</li><li>registry CV 提升不代表公开榜提升，混合模型需按 STUDYTYPE 分组验证域泛化性</li><li>仅 1.4k 训练样本无法学习真实 HR，临床先验因子（如 7 个文献风险因子）可低成本达 C=0.601</li><li>排除试验可能拒绝患者（ECOG 2+、三线治疗）后模型性能下降，暴露真实域偏移风险</li></ul></section>
+      <div class="art-foot">
+        <a class="btn-link" href="https://www.kaggle.com/competitions/novartis-breastcancer/discussion/770784" target="_blank" rel="noopener noreferrer">查看原始来源 ↗</a>
+        <a class="btn-link btn-rss" href="../feed-kaggle.xml">订阅本栏 RSS</a>
+      </div>
+    </article>
+  </div>
+</body>
+</html>

@@ -1,0 +1,208 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8"/>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>61.5GB权重读取264MB/s跌至20MB/s，Kaggle I/O抖动让跑分变抽卡 · 《Kaggle 观察》</title>
+  <meta name="description" content="Name That LLM 选手 tonylica 实测同代码下磁盘读取速度从 264 MB/s 跌至 20 MB/s，总运行时长从 21m 42s 暴涨至 1h 25m 27s，GPU 空等约 52 分钟。社区高赞评论用 2.54GB 权重 27s vs 70s、80MB/s vs 1200MB/s 等实例佐证这是普"/>
+  <style>
+    :root {
+      --bg: #f6f7f9;
+      --card: #ffffff;
+      --text: #111827;
+      --muted: #6b7280;
+      --border: #e5e7eb;
+      --pill-bg: #eef2f7;
+      --primary: #111827;
+      --primary-text: #ffffff;
+      --code-bg: #f3f4f6;
+      --callout-bg: #f1f5f9;
+      --shadow: 0 1px 3px rgba(15, 23, 42, 0.05);
+    }
+    @media (prefers-color-scheme: dark) {
+      :root {
+        --bg: #0b0e14;
+        --card: #131823;
+        --text: #e5e7eb;
+        --muted: #9ca3af;
+        --border: #252c3b;
+        --pill-bg: #1f2735;
+        --primary: #e5e7eb;
+        --primary-text: #0b0e14;
+        --code-bg: #0f141d;
+        --callout-bg: #1a2232;
+        --shadow: 0 1px 4px rgba(0, 0, 0, 0.35);
+      }
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      font-family: -apple-system, BlinkMacSystemFont, "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", "Noto Sans CJK SC", sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      line-height: 1.75;
+      -webkit-font-smoothing: antialiased;
+    }
+    a { color: inherit; }
+    .badge {
+      display: inline-block;
+      padding: 2px 9px;
+      border-radius: 5px;
+      font-size: 12px;
+      font-weight: 600;
+      line-height: 1.45;
+    }
+    .badge-col { color: #ffffff; }
+    .badge-tag { border: 1px solid currentColor; background: transparent; }
+    .badge-score { background: var(--pill-bg); color: var(--text); }
+    .meta-issue { font-size: 12.5px; color: var(--muted); }
+    .art-wrap {
+      max-width: 740px;
+      margin: 0 auto;
+      padding: 28px 20px 64px;
+    }
+    .top-nav {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      margin-bottom: 24px;
+      font-size: 13.5px;
+      color: var(--muted);
+    }
+    .top-nav a {
+      text-decoration: none;
+      font-weight: 600;
+    }
+    .top-nav a:hover { color: var(--text); text-decoration: underline; }
+    .article-card {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-top: 4px solid #2563eb;
+      border-radius: 14px;
+      padding: clamp(22px, 4vw, 38px);
+      box-shadow: var(--shadow);
+    }
+    .meta-row {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 8px;
+      margin-bottom: 14px;
+    }
+    h1 {
+      margin: 0 0 10px 0;
+      font-size: clamp(22px, 3.6vw, 29px);
+      line-height: 1.32;
+      letter-spacing: -0.015em;
+    }
+    .orig-title {
+      margin: 0 0 10px 0;
+      font-size: 13px;
+      color: var(--muted);
+    }
+    .byline {
+      margin: 0 0 22px 0;
+      font-size: 13px;
+      color: var(--muted);
+      padding-bottom: 16px;
+      border-bottom: 1px solid var(--border);
+    }
+    .tldr {
+      background: var(--callout-bg);
+      border-left: 4px solid #2563eb;
+      border-radius: 0 8px 8px 0;
+      padding: 14px 16px;
+      margin: 0 0 24px 0;
+      font-size: 15px;
+    }
+    .tldr strong {
+      display: block;
+      font-size: 12.5px;
+      color: #2563eb;
+      margin-bottom: 4px;
+      letter-spacing: 0.02em;
+    }
+    .tldr p { margin: 0; }
+    .art-sec { margin: 22px 0; }
+    .art-sec h2 {
+      margin: 0 0 10px 0;
+      font-size: 17px;
+      color: #2563eb;
+      line-height: 1.35;
+    }
+    .art-sec p {
+      margin: 0 0 12px 0;
+      font-size: 15.5px;
+    }
+    .art-sec ul {
+      margin: 6px 0 12px 0;
+      padding-left: 22px;
+      font-size: 15.5px;
+    }
+    .art-sec li { margin-bottom: 7px; }
+    .art-takeaways {
+      background: var(--callout-bg);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 14px 18px 6px;
+    }
+    .art-foot {
+      margin-top: 28px;
+      padding-top: 18px;
+      border-top: 1px solid var(--border);
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      font-size: 13.5px;
+    }
+    .btn-link {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 8px 14px;
+      border-radius: 8px;
+      border: 1px solid var(--border);
+      background: var(--bg);
+      text-decoration: none;
+      font-weight: 600;
+      font-size: 13px;
+    }
+    .btn-link:hover { border-color: var(--muted); }
+    .btn-rss {
+      background: #2563eb;
+      color: #ffffff;
+      border-color: #2563eb;
+    }
+  </style>
+</head>
+<body>
+  <div class="art-wrap">
+    <nav class="top-nav">
+      <a href="../">← 返回首页</a>
+      <a href="../issues/2026-12-31.html">本期合集 #002（2026-12-31）</a>
+    </nav>
+    <article class="article-card">
+      <div class="meta-row">
+        <span class="badge badge-col" style="background:#2563eb">Kaggle 观察</span>
+        <span class="badge badge-tag" style="border-color:#2563eb;color:#2563eb">数据与避坑</span>
+        <span class="badge badge-score">84/100</span>
+        <span class="meta-issue">#002</span>
+      </div>
+      <h1>61.5GB权重读取264MB/s跌至20MB/s，Kaggle I/O抖动让跑分变抽卡</h1>
+      <p class="orig-title">原标题：[Name That LLM] Has anyone else experienced huge runtime variations due to disk I/O speed? (35赞/15评)</p>
+      <p class="byline">Kaggle 讨论 · name-that-llm · tonylica · 2026-12-31 10:01 CST</p>
+      <div class="tldr"><strong>核心结论</strong><p>Name That LLM 选手 tonylica 实测同代码下磁盘读取速度从 264 MB/s 跌至 20 MB/s，总运行时长从 21m 42s 暴涨至 1h 25m 27s，GPU 空等约 52 分钟。社区高赞评论用 2.54GB 权重 27s vs 70s、80MB/s vs 1200MB/s 等实例佐证这是普遍性 I/O 抖动，而非个别环境故障。</p></div>
+      <section class="art-sec"><h2>讨论背景与发起人</h2><ul style="margin:6px 0 12px 0;padding-left:20px;"><li style="margin:0 0 6px 0;">发起人 tonylica（Tony Li）于 2026-12-22 在 Name That LLM 论坛发帖，标题为「Has anyone else experienced huge runtime variations due to disk I/O speed?」，截至 2026-12-31 获 35 赞 / 15 回复。</li><li style="margin:0 0 6px 0;">该竞赛核心环节是加载大体积模型权重，存储性能直接决定整体运行时长，因此 I/O 稳定性成为选手评估提交时间的关键变量。</li><li style="margin:0 0 6px 0;">主楼给出精确对照：同一代码与输入，模型权重读取 61.5 GB 不变，但磁盘读取速度从 264 MB/s 跌至 20 MB/s，估算读取时间从 3m 53s 增至 51m 15s，总 notebook 运行时长从 21m 42s 增至 1h 25m 27s，GPU 约 52 分钟在等待数据。</li></ul></section><section class="art-sec"><h2>各方观点与高赞评论拆解</h2><ul style="margin:6px 0 12px 0;padding-left:20px;"><li style="margin:0 0 6px 0;">SpeedSci（4赞）：「因为这个问题，我的 GPU 即使挂载 Colab 也不够用」——点出 I/O 瓶颈会直接放大算力缺口。</li><li style="margin:0 0 6px 0;">Aman Kapoor（3赞）：「今天 2h 的 notebook 跑了 4 小时」——用自身经历佐证抖动幅度可达 2 倍。</li><li style="margin:0 0 6px 0;">Aleksandr Kosolapov（2赞）：归因于竞赛热度高、大量「geese」（刷分者）涌入，服务器负载数倍增加——将现象指向资源竞争。</li><li style="margin:0 0 6px 0;">Aryan Awasthi（2赞）：曾遇到单次运行超过 9 小时并失败，已改用 checkpoint 预测并设置 8h 35m 截止，但长运行验证仍在进行——展示选手的应对策略与遗留风险。</li><li style="margin:0 0 6px 0;">Wayne_127（2赞）：同一 2.54 GB 嵌入权重，一次 27 秒、另一次 70 秒；怀疑与存储 locality 或共享带宽竞争有关，呼吁 Kaggle 团队介入，「我宁愿花时间调模型，而不是抽老虎机」。</li></ul></section><section class="art-sec"><h2>赛场风向与避坑判断</h2><ul style="margin:6px 0 12px 0;padding-left:20px;"><li style="margin:0 0 6px 0;">对竞赛生态：Name That LLM 的评分高度依赖大权重加载，I/O 抖动直接导致运行时长不可预测，选手难以可靠估算提交时间，可能引发对评测公平性的质疑。</li><li style="margin:0 0 6px 0;">对抖榜/私榜风险：若 I/O 瓶颈在私榜阶段加剧（如更多选手同时加载权重），基于公开运行时长建立的提交策略可能失效，增加误判风险。</li><li style="margin:0 0 6px 0;">对选手的实用启示：Aryan Awasthi 的 checkpoint 策略与 8h 35m 截止是可见的缓解手段；Zhiyao Wang 的「I/O 隐藏」思路值得尝试，但缺乏官方数据支持。</li><li style="margin:0 0 6px 0;">风向判断：帖子未获官方回应，但 35 赞与 15 回复在竞赛讨论区属高热度，说明 I/O 稳定性已成为 Name That LLM 社区共同痛点，若 Kaggle 不介入，可能影响后续赛季的参与体验与数据可靠性。</li></ul></section>
+      <section class="art-sec art-takeaways"><h2>可直接带走的要点</h2><ul><li>tonylica 实测 61.5GB 权重读取速度从 264MB/s 跌至 20MB/s，总运行时长从 21m 42s 增至 1h 25m 27s，GPU 空等 52 分钟。</li><li>Paritosh Kumar Tripathi 报告速度在 80MB/s 到 1200MB/s 间波动，Wayne_127 报告 2.54GB 权重 27s vs 70s，证明抖动是系统性而非个别故障。</li><li>目前未见 Kaggle Staff 官方回复，Aryan Awasthi 的 checkpoint 策略与 8h 35m 截止是可见缓解手段，但缺乏官方数据验证。</li></ul></section>
+      <div class="art-foot">
+        <a class="btn-link" href="https://www.kaggle.com/competitions/name-that-llm/discussion/771189" target="_blank" rel="noopener noreferrer">查看原始来源 ↗</a>
+        <a class="btn-link btn-rss" href="../feed-kaggle.xml">订阅本栏 RSS</a>
+      </div>
+    </article>
+  </div>
+</body>
+</html>

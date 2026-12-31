@@ -1,0 +1,208 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8"/>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>Novartis乳腺癌赛：Registry榜反转是噪声还是分布偏移？ · 《Kaggle 观察》</title>
+  <meta name="description" content="Antonina Dolgorukova 质疑竞赛目标：固定 Trial 预测、只换 Registry 模型仍出现 CV–LB 反转，200 例公开 Registry 患者无法区分真实分布偏移与抽样噪声。hengck23 主张按 arc-agi3 式“有限数据+LB 验证”打，José Luiz Luna-Xavier"/>
+  <style>
+    :root {
+      --bg: #f6f7f9;
+      --card: #ffffff;
+      --text: #111827;
+      --muted: #6b7280;
+      --border: #e5e7eb;
+      --pill-bg: #eef2f7;
+      --primary: #111827;
+      --primary-text: #ffffff;
+      --code-bg: #f3f4f6;
+      --callout-bg: #f1f5f9;
+      --shadow: 0 1px 3px rgba(15, 23, 42, 0.05);
+    }
+    @media (prefers-color-scheme: dark) {
+      :root {
+        --bg: #0b0e14;
+        --card: #131823;
+        --text: #e5e7eb;
+        --muted: #9ca3af;
+        --border: #252c3b;
+        --pill-bg: #1f2735;
+        --primary: #e5e7eb;
+        --primary-text: #0b0e14;
+        --code-bg: #0f141d;
+        --callout-bg: #1a2232;
+        --shadow: 0 1px 4px rgba(0, 0, 0, 0.35);
+      }
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      font-family: -apple-system, BlinkMacSystemFont, "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", "Noto Sans CJK SC", sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      line-height: 1.75;
+      -webkit-font-smoothing: antialiased;
+    }
+    a { color: inherit; }
+    .badge {
+      display: inline-block;
+      padding: 2px 9px;
+      border-radius: 5px;
+      font-size: 12px;
+      font-weight: 600;
+      line-height: 1.45;
+    }
+    .badge-col { color: #ffffff; }
+    .badge-tag { border: 1px solid currentColor; background: transparent; }
+    .badge-score { background: var(--pill-bg); color: var(--text); }
+    .meta-issue { font-size: 12.5px; color: var(--muted); }
+    .art-wrap {
+      max-width: 740px;
+      margin: 0 auto;
+      padding: 28px 20px 64px;
+    }
+    .top-nav {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      margin-bottom: 24px;
+      font-size: 13.5px;
+      color: var(--muted);
+    }
+    .top-nav a {
+      text-decoration: none;
+      font-weight: 600;
+    }
+    .top-nav a:hover { color: var(--text); text-decoration: underline; }
+    .article-card {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-top: 4px solid #2563eb;
+      border-radius: 14px;
+      padding: clamp(22px, 4vw, 38px);
+      box-shadow: var(--shadow);
+    }
+    .meta-row {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 8px;
+      margin-bottom: 14px;
+    }
+    h1 {
+      margin: 0 0 10px 0;
+      font-size: clamp(22px, 3.6vw, 29px);
+      line-height: 1.32;
+      letter-spacing: -0.015em;
+    }
+    .orig-title {
+      margin: 0 0 10px 0;
+      font-size: 13px;
+      color: var(--muted);
+    }
+    .byline {
+      margin: 0 0 22px 0;
+      font-size: 13px;
+      color: var(--muted);
+      padding-bottom: 16px;
+      border-bottom: 1px solid var(--border);
+    }
+    .tldr {
+      background: var(--callout-bg);
+      border-left: 4px solid #2563eb;
+      border-radius: 0 8px 8px 0;
+      padding: 14px 16px;
+      margin: 0 0 24px 0;
+      font-size: 15px;
+    }
+    .tldr strong {
+      display: block;
+      font-size: 12.5px;
+      color: #2563eb;
+      margin-bottom: 4px;
+      letter-spacing: 0.02em;
+    }
+    .tldr p { margin: 0; }
+    .art-sec { margin: 22px 0; }
+    .art-sec h2 {
+      margin: 0 0 10px 0;
+      font-size: 17px;
+      color: #2563eb;
+      line-height: 1.35;
+    }
+    .art-sec p {
+      margin: 0 0 12px 0;
+      font-size: 15.5px;
+    }
+    .art-sec ul {
+      margin: 6px 0 12px 0;
+      padding-left: 22px;
+      font-size: 15.5px;
+    }
+    .art-sec li { margin-bottom: 7px; }
+    .art-takeaways {
+      background: var(--callout-bg);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 14px 18px 6px;
+    }
+    .art-foot {
+      margin-top: 28px;
+      padding-top: 18px;
+      border-top: 1px solid var(--border);
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      font-size: 13.5px;
+    }
+    .btn-link {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 8px 14px;
+      border-radius: 8px;
+      border: 1px solid var(--border);
+      background: var(--bg);
+      text-decoration: none;
+      font-weight: 600;
+      font-size: 13px;
+    }
+    .btn-link:hover { border-color: var(--muted); }
+    .btn-rss {
+      background: #2563eb;
+      color: #ffffff;
+      border-color: #2563eb;
+    }
+  </style>
+</head>
+<body>
+  <div class="art-wrap">
+    <nav class="top-nav">
+      <a href="../">← 返回首页</a>
+      <a href="../issues/2026-12-31.html">本期合集 #002（2026-12-31）</a>
+    </nav>
+    <article class="article-card">
+      <div class="meta-row">
+        <span class="badge badge-col" style="background:#2563eb">Kaggle 观察</span>
+        <span class="badge badge-tag" style="border-color:#2563eb;color:#2563eb">数据与避坑</span>
+        <span class="badge badge-score">88/100</span>
+        <span class="meta-issue">#002</span>
+      </div>
+      <h1>Novartis乳腺癌赛：Registry榜反转是噪声还是分布偏移？</h1>
+      <p class="orig-title">原标题：[Novartis - Breast Cancer Progression Prediction] What Are We Generalizing To? (24赞/18评)</p>
+      <p class="byline">Kaggle 讨论 · novartis-breastcancer · antoninadolgorukova · 2026-12-31 10:01 CST</p>
+      <div class="tldr"><strong>核心结论</strong><p>Antonina Dolgorukova 质疑竞赛目标：固定 Trial 预测、只换 Registry 模型仍出现 CV–LB 反转，200 例公开 Registry 患者无法区分真实分布偏移与抽样噪声。hengck23 主张按 arc-agi3 式“有限数据+LB 验证”打，José Luiz Luna-Xavier 独立复现反转并指出约两个标准差，Subashanan Nair 建议配对 bootstrap 区间与删失区间压力测试分离噪声与偏移。</p></div>
+      <section class="art-sec"><h2>讨论背景与发起人</h2><p style="margin:0 0 12px 0;">竞赛 Novartis - Breast Cancer Progression Prediction 由 Antonina Dolgorukova 于 2026-12-24 发帖《What Are We Generalizing To?》，截至 2026-12-31 获 24 赞 / 18 回复。她指出泛化不是模型的绝对属性，而取决于目标人群与应用条件；当前竞赛对 Trial 与 Registry 两个数据源的潜在 train–test shift 均未说明，导致参与者同时求解两个问题。她追问：若目标是 broadly robust，仅靠公开+私有小样本隐藏测试无法证明；若目标是特定条件下泛化，则采样机制与目标设置应被披露。</p></section><section class="art-sec"><h2>各方观点与高赞评论拆解</h2><ul style="margin:6px 0 12px 0;padding-left:20px;"><li style="margin:0 0 6px 0;">hengck23（7赞）：这不是 CV vs LB 竞赛，AI 已能自动设计调参，应像 arc-agi3 一样用有限数据 hypothesis→LB 验证→迭代。</li><li style="margin:0 0 6px 0;">Antonina 回怼（7赞）：竞赛明确要识别进展的早期预测因子并跨临床场景泛化，仅 LB 反馈无法区分可复现预后信号与样本过拟合。</li><li style="margin:0 0 6px 0;">Ogurtsov（5赞）：核心问题是跨非干预性试验与干预性试验的域适应对临床实践与新试验是否有价值。</li><li style="margin:0 0 6px 0;">José Luiz Luna-Xavier（1赞）：独立复现固定 Trial 预测、只换 Registry 模型的实验，反转达约两个标准差；约 200 例公开 Registry 患者无法区分真实偏移与抽样噪声，公开反馈应视为一次噪声读数。</li><li style="margin:0 0 6px 0;">Subashanan Nair（1赞）：建议用配对 bootstrap 区间（concordant pairs）与 censoring-horizon 压力测试分离有限样本 C-index 方差与真实分布偏移。</li><li style="margin:0 0 6px 0;">Abishek Sridharan（0赞）：CDK4/6 试验中 ECOG 0 比例在 55–59%（3 个晚期试验）与 25%/31%（2 个真实世界研究）间差异显著，建议对 ECOG 混合重加权测试模型。</li><li style="margin:0 0 6px 0;">Suman（0赞）：询问若存在 site/period 标签，主办方是否会在截止后按站点或时期公布结果。</li></ul></section><section class="art-sec"><h2>赛场风向与避坑判断</h2><p style="margin:0 0 12px 0;">这场讨论暴露了“小样本+未说明采样机制”竞赛的通用风险：公开榜反转既可能是真实分布偏移，也可能是约 200 例规模下的抽样噪声，两者在统计上难以区分。对选手而言，把公开 Registry 反馈当作一次噪声读数而非验证集，是更稳妥的解读；对竞赛生态而言，主办方若能披露 Registry 测试患者的采样方式（时间、站点或删失机制），将直接决定参与者能否设计科学的验证策略。目前官方尚未回应，风向是“目标模糊化”可能削弱竞赛的临床可解释性，值得持续关注主办方是否补发说明。</p></section>
+      
+      <div class="art-foot">
+        <a class="btn-link" href="https://www.kaggle.com/competitions/novartis-breastcancer/discussion/772141" target="_blank" rel="noopener noreferrer">查看原始来源 ↗</a>
+        <a class="btn-link btn-rss" href="../feed-kaggle.xml">订阅本栏 RSS</a>
+      </div>
+    </article>
+  </div>
+</body>
+</html>

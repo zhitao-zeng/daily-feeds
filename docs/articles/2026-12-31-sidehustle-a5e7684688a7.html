@@ -1,0 +1,208 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8"/>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>Freda跨年复盘：智能通缩、VC二级化与不可通缩之物 · 《AI 副业与实战访谈》</title>
+  <meta name="description" content="2026年市场情绪分三段：上半年tokenmaxxing、年中“AI完了”、年底“震惊瘫坐”。Freda的判断是智能进步越来越乐观、算力需求却一度谨慎，核心在于智能到token再到算力的传导链变了。"/>
+  <style>
+    :root {
+      --bg: #f6f7f9;
+      --card: #ffffff;
+      --text: #111827;
+      --muted: #6b7280;
+      --border: #e5e7eb;
+      --pill-bg: #eef2f7;
+      --primary: #111827;
+      --primary-text: #ffffff;
+      --code-bg: #f3f4f6;
+      --callout-bg: #f1f5f9;
+      --shadow: 0 1px 3px rgba(15, 23, 42, 0.05);
+    }
+    @media (prefers-color-scheme: dark) {
+      :root {
+        --bg: #0b0e14;
+        --card: #131823;
+        --text: #e5e7eb;
+        --muted: #9ca3af;
+        --border: #252c3b;
+        --pill-bg: #1f2735;
+        --primary: #e5e7eb;
+        --primary-text: #0b0e14;
+        --code-bg: #0f141d;
+        --callout-bg: #1a2232;
+        --shadow: 0 1px 4px rgba(0, 0, 0, 0.35);
+      }
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      font-family: -apple-system, BlinkMacSystemFont, "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", "Noto Sans CJK SC", sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      line-height: 1.75;
+      -webkit-font-smoothing: antialiased;
+    }
+    a { color: inherit; }
+    .badge {
+      display: inline-block;
+      padding: 2px 9px;
+      border-radius: 5px;
+      font-size: 12px;
+      font-weight: 600;
+      line-height: 1.45;
+    }
+    .badge-col { color: #ffffff; }
+    .badge-tag { border: 1px solid currentColor; background: transparent; }
+    .badge-score { background: var(--pill-bg); color: var(--text); }
+    .meta-issue { font-size: 12.5px; color: var(--muted); }
+    .art-wrap {
+      max-width: 740px;
+      margin: 0 auto;
+      padding: 28px 20px 64px;
+    }
+    .top-nav {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      margin-bottom: 24px;
+      font-size: 13.5px;
+      color: var(--muted);
+    }
+    .top-nav a {
+      text-decoration: none;
+      font-weight: 600;
+    }
+    .top-nav a:hover { color: var(--text); text-decoration: underline; }
+    .article-card {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-top: 4px solid #059669;
+      border-radius: 14px;
+      padding: clamp(22px, 4vw, 38px);
+      box-shadow: var(--shadow);
+    }
+    .meta-row {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 8px;
+      margin-bottom: 14px;
+    }
+    h1 {
+      margin: 0 0 10px 0;
+      font-size: clamp(22px, 3.6vw, 29px);
+      line-height: 1.32;
+      letter-spacing: -0.015em;
+    }
+    .orig-title {
+      margin: 0 0 10px 0;
+      font-size: 13px;
+      color: var(--muted);
+    }
+    .byline {
+      margin: 0 0 22px 0;
+      font-size: 13px;
+      color: var(--muted);
+      padding-bottom: 16px;
+      border-bottom: 1px solid var(--border);
+    }
+    .tldr {
+      background: var(--callout-bg);
+      border-left: 4px solid #059669;
+      border-radius: 0 8px 8px 0;
+      padding: 14px 16px;
+      margin: 0 0 24px 0;
+      font-size: 15px;
+    }
+    .tldr strong {
+      display: block;
+      font-size: 12.5px;
+      color: #059669;
+      margin-bottom: 4px;
+      letter-spacing: 0.02em;
+    }
+    .tldr p { margin: 0; }
+    .art-sec { margin: 22px 0; }
+    .art-sec h2 {
+      margin: 0 0 10px 0;
+      font-size: 17px;
+      color: #059669;
+      line-height: 1.35;
+    }
+    .art-sec p {
+      margin: 0 0 12px 0;
+      font-size: 15.5px;
+    }
+    .art-sec ul {
+      margin: 6px 0 12px 0;
+      padding-left: 22px;
+      font-size: 15.5px;
+    }
+    .art-sec li { margin-bottom: 7px; }
+    .art-takeaways {
+      background: var(--callout-bg);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 14px 18px 6px;
+    }
+    .art-foot {
+      margin-top: 28px;
+      padding-top: 18px;
+      border-top: 1px solid var(--border);
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      font-size: 13.5px;
+    }
+    .btn-link {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 8px 14px;
+      border-radius: 8px;
+      border: 1px solid var(--border);
+      background: var(--bg);
+      text-decoration: none;
+      font-weight: 600;
+      font-size: 13px;
+    }
+    .btn-link:hover { border-color: var(--muted); }
+    .btn-rss {
+      background: #059669;
+      color: #ffffff;
+      border-color: #059669;
+    }
+  </style>
+</head>
+<body>
+  <div class="art-wrap">
+    <nav class="top-nav">
+      <a href="../">← 返回首页</a>
+      <a href="../issues/2026-12-31.html">本期合集 #002（2026-12-31）</a>
+    </nav>
+    <article class="article-card">
+      <div class="meta-row">
+        <span class="badge badge-col" style="background:#059669">AI 副业与实战访谈</span>
+        <span class="badge badge-tag" style="border-color:#059669;color:#059669">人物访谈</span>
+        <span class="badge badge-score">88/100</span>
+        <span class="meta-issue">#002</span>
+      </div>
+      <h1>Freda跨年复盘：智能通缩、VC二级化与不可通缩之物</h1>
+      <p class="orig-title">原标题：162. 2026-2027跨年对谈：和Freda聊智能通缩、大模型一统江湖、投资的优美、VC二级化和AI时代古希腊人</p>
+      <p class="byline">张小珺Jùn｜商业访谈录 · 2026-12-31 08:00 CST</p>
+      <div class="tldr"><strong>核心结论</strong><p>2026年市场情绪分三段：上半年tokenmaxxing、年中“AI完了”、年底“震惊瘫坐”。Freda的判断是智能进步越来越乐观、算力需求却一度谨慎，核心在于智能到token再到算力的传导链变了。</p></div>
+      <section class="art-sec"><h2>真问题还是伪需求</h2><p style="margin:0 0 12px 0;">这期访谈没有卖课、没有副业速成，而是把2026年AI产业的真实情绪周期摊开：从tokenmaxxing到“AI完了”再到“震惊瘫坐”。伪需求往往出现在情绪最高点——当所有人都在喊tokenmaxxing时，真正的问题不是“有没有需求”，而是“需求传导到哪一步”。Freda指出，智能进步越快，token和算力之间的传导链越容易失真，这才是2026年最容易被误读的地方。</p></section><section class="art-sec"><h2>商业逻辑、实操流程与 AI 工具链</h2><p style="margin:0 0 12px 0;">访谈拆解了从智能到token、再到算力的经济账，并引入RSI与智能通缩的飞轮机制。Agent swarm被用来回答“AI到底还有多少活可以干”，机器人领域则指向“大模型一统江湖”。AI制药部分区分了无罪推定与有罪推定两种路径，并强调“AI没有替代实验，它在制造实验”。网络安全、AI预测（从proxy economy到oracle economy）、Personal Agent引发的广告市场大变局，都是这条传导链上的具体落点。</p></section><section class="art-sec"><h2>起量渠道与变现账本</h2><p style="margin:0 0 12px 0;">Freda提到美国VC市场的结构性变化——VC二级化，以及太空数据中心的重新经济账。广告市场因Personal Agent从争夺attention转向争夺intent，OpenAI、Google与Meta的格局将被重算。这些判断没有给出具体变现数字，但清晰标出了2027年可能变局的五个垂直领域：机器人、AI制药、网络安全、预测、Personal Agent。未披露具体财务数据之处，正是商业闭环尚未闭合的信号。</p></section><section class="art-sec"><h2>反常识教训与可复制动作</h2><p style="margin:0 0 12px 0;">访谈最后落到一个反常识结论：反对大睡理论，三倍做多吃饭。当智能越来越便宜，珍贵的是无法被通缩的东西——常识、优美（Elegance matters）和人的奖励函数。可复制的动作不是追工具，而是重新定义自己的奖励函数，寻找那些无法被通缩的能力。Freda用“还剩120顿饭”收尾，把宏大叙事拉回个体行动。</p></section>
+      <section class="art-sec art-takeaways"><h2>可直接带走的要点</h2><ul><li>2026年市场情绪分三段，tokenmaxxing到“震惊瘫坐”的传导链是理解智能通缩的关键。</li><li>AI制药的无罪推定与有罪推定、AI预测的proxy到oracle economy，是2027年值得盯的垂直切口。</li><li>当智能被通缩，常识、优美和人的奖励函数成为不可通缩资产，行动原则是“三倍做多吃饭”。</li></ul></section>
+      <div class="art-foot">
+        <a class="btn-link" href="https://www.xiaoyuzhoufm.com/episode/6b34bf2b73f16d796037cf3c" target="_blank" rel="noopener noreferrer">查看原始来源 ↗</a>
+        <a class="btn-link btn-rss" href="../feed-sidehustle.xml">订阅本栏 RSS</a>
+      </div>
+    </article>
+  </div>
+</body>
+</html>

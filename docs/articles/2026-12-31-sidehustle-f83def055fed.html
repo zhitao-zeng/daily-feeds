@@ -1,0 +1,208 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8"/>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>Livo 二测：对话轮次跌、留存涨，AI 叙事做对了什么 · 《AI 副业与实战访谈》</title>
+  <meta name="description" content="Livo 二测用对话轮次下降换留存提升，说明 AI 互动叙事里「少说」比「多说」更值钱。这验证了一个反直觉判断：AI 内容产品的真实需求不是陪聊时长，而是每次交互都有推进感。"/>
+  <style>
+    :root {
+      --bg: #f6f7f9;
+      --card: #ffffff;
+      --text: #111827;
+      --muted: #6b7280;
+      --border: #e5e7eb;
+      --pill-bg: #eef2f7;
+      --primary: #111827;
+      --primary-text: #ffffff;
+      --code-bg: #f3f4f6;
+      --callout-bg: #f1f5f9;
+      --shadow: 0 1px 3px rgba(15, 23, 42, 0.05);
+    }
+    @media (prefers-color-scheme: dark) {
+      :root {
+        --bg: #0b0e14;
+        --card: #131823;
+        --text: #e5e7eb;
+        --muted: #9ca3af;
+        --border: #252c3b;
+        --pill-bg: #1f2735;
+        --primary: #e5e7eb;
+        --primary-text: #0b0e14;
+        --code-bg: #0f141d;
+        --callout-bg: #1a2232;
+        --shadow: 0 1px 4px rgba(0, 0, 0, 0.35);
+      }
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      font-family: -apple-system, BlinkMacSystemFont, "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", "Noto Sans CJK SC", sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      line-height: 1.75;
+      -webkit-font-smoothing: antialiased;
+    }
+    a { color: inherit; }
+    .badge {
+      display: inline-block;
+      padding: 2px 9px;
+      border-radius: 5px;
+      font-size: 12px;
+      font-weight: 600;
+      line-height: 1.45;
+    }
+    .badge-col { color: #ffffff; }
+    .badge-tag { border: 1px solid currentColor; background: transparent; }
+    .badge-score { background: var(--pill-bg); color: var(--text); }
+    .meta-issue { font-size: 12.5px; color: var(--muted); }
+    .art-wrap {
+      max-width: 740px;
+      margin: 0 auto;
+      padding: 28px 20px 64px;
+    }
+    .top-nav {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      margin-bottom: 24px;
+      font-size: 13.5px;
+      color: var(--muted);
+    }
+    .top-nav a {
+      text-decoration: none;
+      font-weight: 600;
+    }
+    .top-nav a:hover { color: var(--text); text-decoration: underline; }
+    .article-card {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-top: 4px solid #059669;
+      border-radius: 14px;
+      padding: clamp(22px, 4vw, 38px);
+      box-shadow: var(--shadow);
+    }
+    .meta-row {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 8px;
+      margin-bottom: 14px;
+    }
+    h1 {
+      margin: 0 0 10px 0;
+      font-size: clamp(22px, 3.6vw, 29px);
+      line-height: 1.32;
+      letter-spacing: -0.015em;
+    }
+    .orig-title {
+      margin: 0 0 10px 0;
+      font-size: 13px;
+      color: var(--muted);
+    }
+    .byline {
+      margin: 0 0 22px 0;
+      font-size: 13px;
+      color: var(--muted);
+      padding-bottom: 16px;
+      border-bottom: 1px solid var(--border);
+    }
+    .tldr {
+      background: var(--callout-bg);
+      border-left: 4px solid #059669;
+      border-radius: 0 8px 8px 0;
+      padding: 14px 16px;
+      margin: 0 0 24px 0;
+      font-size: 15px;
+    }
+    .tldr strong {
+      display: block;
+      font-size: 12.5px;
+      color: #059669;
+      margin-bottom: 4px;
+      letter-spacing: 0.02em;
+    }
+    .tldr p { margin: 0; }
+    .art-sec { margin: 22px 0; }
+    .art-sec h2 {
+      margin: 0 0 10px 0;
+      font-size: 17px;
+      color: #059669;
+      line-height: 1.35;
+    }
+    .art-sec p {
+      margin: 0 0 12px 0;
+      font-size: 15.5px;
+    }
+    .art-sec ul {
+      margin: 6px 0 12px 0;
+      padding-left: 22px;
+      font-size: 15.5px;
+    }
+    .art-sec li { margin-bottom: 7px; }
+    .art-takeaways {
+      background: var(--callout-bg);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 14px 18px 6px;
+    }
+    .art-foot {
+      margin-top: 28px;
+      padding-top: 18px;
+      border-top: 1px solid var(--border);
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      font-size: 13.5px;
+    }
+    .btn-link {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 8px 14px;
+      border-radius: 8px;
+      border: 1px solid var(--border);
+      background: var(--bg);
+      text-decoration: none;
+      font-weight: 600;
+      font-size: 13px;
+    }
+    .btn-link:hover { border-color: var(--muted); }
+    .btn-rss {
+      background: #059669;
+      color: #ffffff;
+      border-color: #059669;
+    }
+  </style>
+</head>
+<body>
+  <div class="art-wrap">
+    <nav class="top-nav">
+      <a href="../">← 返回首页</a>
+      <a href="../issues/2026-12-31.html">本期合集 #002（2026-12-31）</a>
+    </nav>
+    <article class="article-card">
+      <div class="meta-row">
+        <span class="badge badge-col" style="background:#059669">AI 副业与实战访谈</span>
+        <span class="badge badge-tag" style="border-color:#059669;color:#059669">AI 副业实操</span>
+        <span class="badge badge-score">82/100</span>
+        <span class="meta-issue">#002</span>
+      </div>
+      <h1>Livo 二测：对话轮次跌、留存涨，AI 叙事做对了什么</h1>
+      <p class="orig-title">原标题：快看漫画AI互动叙事产品Livo完成二测：对话轮次下降但留存提升 - 虎嗅网</p>
+      <p class="byline">Google News · AI创业者深度访谈 · 2026-12-28 09:12 CST</p>
+      <div class="tldr"><strong>核心结论</strong><p>Livo 二测用对话轮次下降换留存提升，说明 AI 互动叙事里「少说」比「多说」更值钱。这验证了一个反直觉判断：AI 内容产品的真实需求不是陪聊时长，而是每次交互都有推进感。</p></div>
+      <section class="art-sec"><h2>真问题还是伪需求</h2><p style="margin:0 0 12px 0;">很多 AI 叙事产品把「用户愿意聊多久」当成北极星指标，结果堆对话轮次、堆回复量，最后留存反而掉。Livo 二测出现「对话轮次下降但留存提升」，直接打脸这个伪需求。真实痛点不是用户想跟 AI 聊更多，而是用户在互动里要持续获得「故事在往前走」的确定性。陪聊式 AI 是伪需求，推进式叙事才是真需求。</p></section><section class="art-sec"><h2>商业逻辑、实操流程与 AI 工具链</h2><p style="margin:0 0 12px 0;">Livo 是快看漫画旗下的 AI 互动叙事产品，背靠漫画 IP 与内容团队。二测阶段的核心动作是砍对话轮次、保留存，说明团队在重新定义交互密度：不是每句都回、不是每轮都长，而是把每次对话都设计成有推进、有反馈、有钩子的叙事节点。工具链上，这类产品依赖对话引擎 + 角色设定 + 剧情分支管理，关键不是模型多强，而是交互节奏怎么卡。</p></section><section class="art-sec"><h2>起量渠道与变现账本</h2><p style="margin:0 0 12px 0;">正文未披露 Livo 的 DAU、付费率、客单价与获客成本，因此无法算出真实变现账本。已知渠道是快看漫画自有漫画读者基本盘，变现大概率走 IP 衍生与内容付费，而非纯广告。未披露之处必须点明：留存提升不等于收入提升，若没有付费转化与 LTV 数据，这个二测结果只能证明产品体验改善，不能证明商业模式跑通。</p></section><section class="art-sec"><h2>反常识教训与可复制动作</h2><p style="margin:0 0 12px 0;">反常识教训：AI 互动产品里，指标变好不一定代表用户更满意，指标变差也不一定代表产品失败。Livo 用轮次换留存，说明「克制」本身是产品策略。可复制动作：做 AI 叙事或对话产品时，先定义「每次交互的推进感」，再砍掉无意义的轮次；用留存而非时长判断产品健康度；在二测阶段就敢于砍功能，而不是堆功能。</p></section>
+      <section class="art-sec art-takeaways"><h2>可直接带走的要点</h2><ul><li>AI 互动叙事里，对话轮次下降但留存提升，说明「少说」比「多说」更值钱。</li><li>真实需求是每次交互都有推进感，不是陪聊时长；陪聊式 AI 是伪需求。</li><li>留存提升不等于收入提升，未披露付费与 LTV 数据前，商业闭环不能算跑通。</li></ul></section>
+      <div class="art-foot">
+        <a class="btn-link" href="https://news.google.com/rss/articles/CBMiVEFVX3lxTE5FNDJadk5waXRfTkFJa1lkUTM1VEFPWGhsQ19lQ0hkSXJxS2Fvc1pDbGdOVTVtVlhCSlZSV05LWVJJamx3SFFTZG9fenJ1aHJPcWJ3dA?oc=5" target="_blank" rel="noopener noreferrer">查看原始来源 ↗</a>
+        <a class="btn-link btn-rss" href="../feed-sidehustle.xml">订阅本栏 RSS</a>
+      </div>
+    </article>
+  </div>
+</body>
+</html>
