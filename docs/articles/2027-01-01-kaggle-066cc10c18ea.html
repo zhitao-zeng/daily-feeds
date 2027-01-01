@@ -1,0 +1,322 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8"/>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>FAQ澄清：换模型、换harness、100M token上限怎么算 · 《Kaggle 观察》</title>
+  <meta name="description" content="主办方addisonhoward澄清：dev artifacts可用任意本地模型生成、可换harness，只要Writeup记录；100M token上限是否含缓存输入引发争议，选手实测单会话可达159M。"/>
+  <style>
+    :root {
+      --bg: #faf9f6;
+      --card: #ffffff;
+      --text: #1c1917;
+      --muted: #57534e;
+      --border: #e7e5e4;
+      --pill-bg: #f1f0ec;
+      --primary: #1c1917;
+      --primary-text: #faf9f6;
+      --code-bg: #f5f4f0;
+      --callout-bg: #f5f4f0;
+      --shadow: 0 1px 2px rgba(28, 25, 23, 0.04);
+      --score-high-bg: rgba(16, 185, 129, 0.12);
+      --score-high-fg: #0f766e;
+      --score-high-bd: rgba(16, 185, 129, 0.30);
+      --score-mid-bg: rgba(217, 119, 6, 0.11);
+      --score-mid-fg: #b45309;
+      --score-mid-bd: rgba(217, 119, 6, 0.30);
+    }
+    @media (prefers-color-scheme: dark) {
+      :root {
+        --bg: #0f1115;
+        --card: #161a22;
+        --text: #e7e5e4;
+        --muted: #a8a29e;
+        --border: #272d38;
+        --pill-bg: #202530;
+        --primary: #e7e5e4;
+        --primary-text: #0f1115;
+        --code-bg: #12151c;
+        --callout-bg: #1b2029;
+        --shadow: 0 1px 3px rgba(0, 0, 0, 0.30);
+        --score-high-bg: rgba(16, 185, 129, 0.16);
+        --score-high-fg: #6ee7b7;
+        --score-high-bd: rgba(110, 231, 183, 0.28);
+        --score-mid-bg: rgba(245, 158, 11, 0.15);
+        --score-mid-fg: #fcd34d;
+        --score-mid-bd: rgba(252, 211, 77, 0.28);
+      }
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      font-family: -apple-system, BlinkMacSystemFont, "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", "Noto Sans CJK SC", sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      line-height: 1.8;
+      -webkit-font-smoothing: antialiased;
+    }
+    a { color: inherit; }
+    .badge {
+      display: inline-block;
+      padding: 2px 8px;
+      border-radius: 5px;
+      font-size: 12px;
+      font-weight: 600;
+      line-height: 1.45;
+    }
+    .badge-col { background: var(--pill-bg); color: var(--text); border: 1px solid var(--border); }
+    .badge-tag { border: 1px solid var(--border); color: var(--muted); background: transparent; font-weight: 500; }
+    .badge-score { background: var(--pill-bg); color: var(--text); border: 1px solid var(--border); }
+    .badge-score.score-high { background: var(--score-high-bg); color: var(--score-high-fg); border-color: var(--score-high-bd); }
+    .badge-score.score-mid { background: var(--score-mid-bg); color: var(--score-mid-fg); border-color: var(--score-mid-bd); }
+    .meta-issue { font-size: 12.5px; color: var(--muted); }
+    .art-wrap {
+      max-width: 700px;
+      margin: 0 auto;
+      padding: 28px 20px 72px;
+    }
+    .top-nav {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      margin-bottom: 24px;
+      font-size: 13px;
+      color: var(--muted);
+    }
+    .top-nav a {
+      text-decoration: none;
+      font-weight: 500;
+    }
+    .top-nav a:hover { color: var(--text); text-decoration: underline; }
+    .article-card {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: clamp(22px, 4vw, 40px);
+      box-shadow: var(--shadow);
+    }
+    .meta-row {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 7px;
+      margin-bottom: 16px;
+    }
+    h1 {
+      margin: 0 0 10px 0;
+      font-size: clamp(22px, 3.6vw, 28px);
+      line-height: 1.36;
+      letter-spacing: -0.015em;
+      font-weight: 700;
+    }
+    .orig-title {
+      margin: 0 0 10px 0;
+      font-size: 13px;
+      color: var(--muted);
+      line-height: 1.5;
+    }
+    .byline {
+      margin: 0 0 22px 0;
+      font-size: 13px;
+      color: var(--muted);
+      padding-bottom: 16px;
+      border-bottom: 1px solid var(--border);
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 8px;
+    }
+    .cred-pill {
+      display: inline-block;
+      padding: 1px 8px;
+      border-radius: 4px;
+      background: var(--pill-bg);
+      color: var(--text);
+      font-size: 12px;
+      font-weight: 500;
+    }
+    .tldr {
+      background: var(--callout-bg);
+      border-left: 3px solid var(--muted);
+      border-radius: 0 8px 8px 0;
+      padding: 14px 16px;
+      margin: 0 0 26px 0;
+      font-size: 15px;
+      line-height: 1.72;
+    }
+    .tldr strong {
+      display: block;
+      font-size: 12px;
+      color: var(--muted);
+      margin-bottom: 4px;
+      letter-spacing: 0.04em;
+    }
+    .tldr p { margin: 0; }
+    .art-sec { margin: 26px 0; }
+    .art-sec h2 {
+      margin: 0 0 12px 0;
+      font-size: 16.5px;
+      font-weight: 700;
+      color: var(--text);
+      line-height: 1.4;
+      padding-bottom: 6px;
+      border-bottom: 1px solid var(--border);
+    }
+    .art-sec p {
+      margin: 0 0 13px 0;
+      font-size: 15.5px;
+      line-height: 1.8;
+    }
+    .art-sec ul {
+      margin: 6px 0 14px 0;
+      padding-left: 22px;
+      font-size: 15.5px;
+      line-height: 1.78;
+    }
+    .art-sec li { margin-bottom: 8px; }
+    .paper-fig {
+      margin: 14px 0 20px 0;
+      padding: 12px;
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      background: var(--callout-bg);
+    }
+    .paper-fig img {
+      max-width: 100%;
+      height: auto;
+      display: block;
+      margin: 0 auto;
+      border-radius: 6px;
+    }
+    .paper-fig figcaption {
+      margin: 10px 4px 0 4px;
+      font-size: 13px;
+      line-height: 1.6;
+      color: var(--text);
+    }
+    .orig-fig-cap {
+      display: block;
+      margin-top: 4px;
+      font-size: 12px;
+      color: var(--muted);
+      line-height: 1.5;
+    }
+    .flow-card {
+      margin: 14px 0 18px 0;
+      padding: 16px;
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      background: var(--callout-bg);
+    }
+    .flow-title {
+      font-size: 13px;
+      font-weight: 700;
+      color: var(--text);
+      margin-bottom: 12px;
+      letter-spacing: 0.01em;
+    }
+    .flow-steps {
+      display: flex;
+      flex-direction: column;
+      align-items: stretch;
+    }
+    .flow-step {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 11px 14px;
+    }
+    .flow-stage {
+      font-size: 11.5px;
+      color: var(--muted);
+      margin-bottom: 2px;
+    }
+    .flow-label {
+      font-size: 14.5px;
+      font-weight: 700;
+      line-height: 1.4;
+      color: var(--text);
+    }
+    .flow-detail {
+      font-size: 13.5px;
+      color: var(--muted);
+      line-height: 1.55;
+      margin-top: 2px;
+    }
+    .flow-conn {
+      display: flex;
+      justify-content: center;
+      padding: 4px 0;
+      color: var(--muted);
+      opacity: 0.75;
+    }
+    .art-takeaways {
+      background: var(--callout-bg);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 16px 20px 8px;
+    }
+    .art-takeaways h2 { border-bottom-color: var(--border); }
+    .art-foot {
+      margin-top: 30px;
+      padding-top: 18px;
+      border-top: 1px solid var(--border);
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      font-size: 13px;
+    }
+    .btn-link {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 8px 14px;
+      border-radius: 8px;
+      border: 1px solid var(--border);
+      background: var(--bg);
+      text-decoration: none;
+      font-weight: 600;
+      font-size: 13px;
+    }
+    .btn-link:hover { border-color: var(--muted); }
+    .btn-rss {
+      background: var(--primary);
+      color: var(--primary-text);
+      border-color: var(--primary);
+    }
+  </style>
+</head>
+<body>
+  <div class="art-wrap">
+    <nav class="top-nav">
+      <a href="../">← 返回首页</a>
+      <a href="../issues/2027-01-01.html">本期合集 #003（2027-01-01）</a>
+    </nav>
+    <article class="article-card">
+      <div class="meta-row">
+        <span class="badge badge-score score-high">88 分</span>
+        <span class="badge badge-col">Kaggle 观察</span>
+        <span class="badge badge-tag">主办方与规则</span>
+        <span class="meta-issue">#003</span>
+      </div>
+      <h1>FAQ澄清：换模型、换harness、100M token上限怎么算</h1>
+      <p class="orig-title">原标题：[Google - Agent Harness on Physical-Engineering&#x27;s Last Exam] FAQ: Dev Runs, Artifacts, Models, and Stage 2 Evaluation (5赞/21评)</p>
+      <div class="byline"><span>Kaggle 讨论 · physical-engineerings-last-exam · addisonhoward · 2027-01-01 14:00 CST</span></div>
+      <div class="tldr"><strong>核心结论</strong><p>主办方addisonhoward澄清：dev artifacts可用任意本地模型生成、可换harness，只要Writeup记录；100M token上限是否含缓存输入引发争议，选手实测单会话可达159M。</p></div>
+      <section class="art-sec"><h2>讨论背景与发起人</h2><p style="margin:0 0 12px 0;line-height:1.76;">竞赛为 Google - Agent Harness on Physical-Engineering&#x27;s Last Exam，发起人 Addison Howard 于 2026-12-21 发布 FAQ 帖，汇总社区高频问题，截至 2027-01-01 获 5 赞 / 21 回复。</p>
+<p style="margin:0 0 12px 0;line-height:1.76;">帖子覆盖 dev credits、artifacts 生成模型、Stage 2 评估规则等核心疑问，因临近 1 月 5 日提交截止而热度集中。</p></section><section class="art-sec"><h2>各方观点与高赞评论拆解</h2><ul style="margin:8px 0 14px 0;padding-left:20px;"><li style="margin:0 0 8px 0;line-height:1.72;"><strong>换模型与换 harness</strong>：主楼明确 dev artifacts 可用非赞助模型（Ollama、vLLM、SGLang、llama.cpp 等本地权重）生成，提交前切换目标模型即可，Kit 警告不导致取消资格；mirko politi 追问换 harness 是否允许，addisonhoward 回复「Yes this is fine」。</li><li style="margin:0 0 8px 0;line-height:1.72;"><strong>100M token 上限争议</strong>：rıza temizel 实测单会话 307 次调用、上下文达 740K，计数 159M 超出上限；DaveLau 指出 160M prompt tokens 中 157M 为缓存读取，质疑上限是否含缓存输入。</li><li style="margin:0 0 8px 0;line-height:1.72;"><strong>Stage 2 模型与定价</strong>：addisonhoward 宣布 Gemini Helium、Claude Opus 5.6、Claude Sonnet 5.6 已 GA，赞助模型扩至 14 个，锁定 Pareto 定价（如 Gemini Helium $1.50 输入/$7.50 输出）。theredbluepill 与 jilp00 追问 Opus 5.6 是否进表、effort level 是否被 gateway 尊重。</li></ul></section><section class="art-sec"><h2>赛场风向与避坑判断</h2><p style="margin:0 0 12px 0;line-height:1.76;">规则对本地开发高度宽松（允许自托管权重模型、 rented VM、个人 API key），但 Kaggle Notebooks 与 Model Proxy 明确禁止用于 dev runs。</p>
+<p style="margin:0 0 12px 0;line-height:1.76;">100M token 上限的计数口径（是否含缓存）直接决定长上下文 agent 能否参赛，选手需在 Writeup 中完整记录 harness commit、模型与 artifacts 来源。</p>
+<p style="margin:0 0 12px 0;line-height:1.76;">Stage 2 由 Google 承担 Top 100 决赛选手全部推理与评判成本，但 token 上限与 effort level 的网关行为仍是未明风险点。</p></section>
+      <section class="art-sec art-takeaways"><h2>可直接带走的要点</h2><ul><li>dev artifacts 可用任意本地模型生成，提交前切换赞助模型即可，无需担心 Kit 警告</li><li>100M token 上限是否含缓存输入未明确，选手实测单会话可达 159M，需警惕超限</li><li>Stage 2 赞助模型扩至 14 个，Gemini Helium/Claude Opus 5.6/Sonnet 5.6 已 GA 并锁定定价</li></ul></section>
+      <div class="art-foot">
+        <a class="btn-link" href="https://www.kaggle.com/competitions/physical-engineerings-last-exam/discussion/771070" target="_blank" rel="noopener noreferrer">查看原始来源 ↗</a>
+        <a class="btn-link btn-rss" href="../feed-kaggle.xml">订阅本栏 RSS</a>
+      </div>
+    </article>
+  </div>
+</body>
+</html>

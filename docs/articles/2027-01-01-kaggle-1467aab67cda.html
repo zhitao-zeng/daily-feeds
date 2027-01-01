@@ -1,0 +1,319 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8"/>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>R 退场：Kaggle 官方公告与社区反弹 · 《Kaggle 观察》</title>
+  <meta name="description" content="Kaggle 官方宣布停止支持 R Notebook，理由是 R 使用率从 2015 年的三分之一降至 2026 年的不足 0.9%，且维护成本过高。社区对此反应两极，既有对时代结束的感慨，也有对通知突然、遗留问题未解决的强烈不满。"/>
+  <style>
+    :root {
+      --bg: #faf9f6;
+      --card: #ffffff;
+      --text: #1c1917;
+      --muted: #57534e;
+      --border: #e7e5e4;
+      --pill-bg: #f1f0ec;
+      --primary: #1c1917;
+      --primary-text: #faf9f6;
+      --code-bg: #f5f4f0;
+      --callout-bg: #f5f4f0;
+      --shadow: 0 1px 2px rgba(28, 25, 23, 0.04);
+      --score-high-bg: rgba(16, 185, 129, 0.12);
+      --score-high-fg: #0f766e;
+      --score-high-bd: rgba(16, 185, 129, 0.30);
+      --score-mid-bg: rgba(217, 119, 6, 0.11);
+      --score-mid-fg: #b45309;
+      --score-mid-bd: rgba(217, 119, 6, 0.30);
+    }
+    @media (prefers-color-scheme: dark) {
+      :root {
+        --bg: #0f1115;
+        --card: #161a22;
+        --text: #e7e5e4;
+        --muted: #a8a29e;
+        --border: #272d38;
+        --pill-bg: #202530;
+        --primary: #e7e5e4;
+        --primary-text: #0f1115;
+        --code-bg: #12151c;
+        --callout-bg: #1b2029;
+        --shadow: 0 1px 3px rgba(0, 0, 0, 0.30);
+        --score-high-bg: rgba(16, 185, 129, 0.16);
+        --score-high-fg: #6ee7b7;
+        --score-high-bd: rgba(110, 231, 183, 0.28);
+        --score-mid-bg: rgba(245, 158, 11, 0.15);
+        --score-mid-fg: #fcd34d;
+        --score-mid-bd: rgba(252, 211, 77, 0.28);
+      }
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      font-family: -apple-system, BlinkMacSystemFont, "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", "Noto Sans CJK SC", sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      line-height: 1.8;
+      -webkit-font-smoothing: antialiased;
+    }
+    a { color: inherit; }
+    .badge {
+      display: inline-block;
+      padding: 2px 8px;
+      border-radius: 5px;
+      font-size: 12px;
+      font-weight: 600;
+      line-height: 1.45;
+    }
+    .badge-col { background: var(--pill-bg); color: var(--text); border: 1px solid var(--border); }
+    .badge-tag { border: 1px solid var(--border); color: var(--muted); background: transparent; font-weight: 500; }
+    .badge-score { background: var(--pill-bg); color: var(--text); border: 1px solid var(--border); }
+    .badge-score.score-high { background: var(--score-high-bg); color: var(--score-high-fg); border-color: var(--score-high-bd); }
+    .badge-score.score-mid { background: var(--score-mid-bg); color: var(--score-mid-fg); border-color: var(--score-mid-bd); }
+    .meta-issue { font-size: 12.5px; color: var(--muted); }
+    .art-wrap {
+      max-width: 700px;
+      margin: 0 auto;
+      padding: 28px 20px 72px;
+    }
+    .top-nav {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      margin-bottom: 24px;
+      font-size: 13px;
+      color: var(--muted);
+    }
+    .top-nav a {
+      text-decoration: none;
+      font-weight: 500;
+    }
+    .top-nav a:hover { color: var(--text); text-decoration: underline; }
+    .article-card {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: clamp(22px, 4vw, 40px);
+      box-shadow: var(--shadow);
+    }
+    .meta-row {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 7px;
+      margin-bottom: 16px;
+    }
+    h1 {
+      margin: 0 0 10px 0;
+      font-size: clamp(22px, 3.6vw, 28px);
+      line-height: 1.36;
+      letter-spacing: -0.015em;
+      font-weight: 700;
+    }
+    .orig-title {
+      margin: 0 0 10px 0;
+      font-size: 13px;
+      color: var(--muted);
+      line-height: 1.5;
+    }
+    .byline {
+      margin: 0 0 22px 0;
+      font-size: 13px;
+      color: var(--muted);
+      padding-bottom: 16px;
+      border-bottom: 1px solid var(--border);
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 8px;
+    }
+    .cred-pill {
+      display: inline-block;
+      padding: 1px 8px;
+      border-radius: 4px;
+      background: var(--pill-bg);
+      color: var(--text);
+      font-size: 12px;
+      font-weight: 500;
+    }
+    .tldr {
+      background: var(--callout-bg);
+      border-left: 3px solid var(--muted);
+      border-radius: 0 8px 8px 0;
+      padding: 14px 16px;
+      margin: 0 0 26px 0;
+      font-size: 15px;
+      line-height: 1.72;
+    }
+    .tldr strong {
+      display: block;
+      font-size: 12px;
+      color: var(--muted);
+      margin-bottom: 4px;
+      letter-spacing: 0.04em;
+    }
+    .tldr p { margin: 0; }
+    .art-sec { margin: 26px 0; }
+    .art-sec h2 {
+      margin: 0 0 12px 0;
+      font-size: 16.5px;
+      font-weight: 700;
+      color: var(--text);
+      line-height: 1.4;
+      padding-bottom: 6px;
+      border-bottom: 1px solid var(--border);
+    }
+    .art-sec p {
+      margin: 0 0 13px 0;
+      font-size: 15.5px;
+      line-height: 1.8;
+    }
+    .art-sec ul {
+      margin: 6px 0 14px 0;
+      padding-left: 22px;
+      font-size: 15.5px;
+      line-height: 1.78;
+    }
+    .art-sec li { margin-bottom: 8px; }
+    .paper-fig {
+      margin: 14px 0 20px 0;
+      padding: 12px;
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      background: var(--callout-bg);
+    }
+    .paper-fig img {
+      max-width: 100%;
+      height: auto;
+      display: block;
+      margin: 0 auto;
+      border-radius: 6px;
+    }
+    .paper-fig figcaption {
+      margin: 10px 4px 0 4px;
+      font-size: 13px;
+      line-height: 1.6;
+      color: var(--text);
+    }
+    .orig-fig-cap {
+      display: block;
+      margin-top: 4px;
+      font-size: 12px;
+      color: var(--muted);
+      line-height: 1.5;
+    }
+    .flow-card {
+      margin: 14px 0 18px 0;
+      padding: 16px;
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      background: var(--callout-bg);
+    }
+    .flow-title {
+      font-size: 13px;
+      font-weight: 700;
+      color: var(--text);
+      margin-bottom: 12px;
+      letter-spacing: 0.01em;
+    }
+    .flow-steps {
+      display: flex;
+      flex-direction: column;
+      align-items: stretch;
+    }
+    .flow-step {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 11px 14px;
+    }
+    .flow-stage {
+      font-size: 11.5px;
+      color: var(--muted);
+      margin-bottom: 2px;
+    }
+    .flow-label {
+      font-size: 14.5px;
+      font-weight: 700;
+      line-height: 1.4;
+      color: var(--text);
+    }
+    .flow-detail {
+      font-size: 13.5px;
+      color: var(--muted);
+      line-height: 1.55;
+      margin-top: 2px;
+    }
+    .flow-conn {
+      display: flex;
+      justify-content: center;
+      padding: 4px 0;
+      color: var(--muted);
+      opacity: 0.75;
+    }
+    .art-takeaways {
+      background: var(--callout-bg);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 16px 20px 8px;
+    }
+    .art-takeaways h2 { border-bottom-color: var(--border); }
+    .art-foot {
+      margin-top: 30px;
+      padding-top: 18px;
+      border-top: 1px solid var(--border);
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      font-size: 13px;
+    }
+    .btn-link {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 8px 14px;
+      border-radius: 8px;
+      border: 1px solid var(--border);
+      background: var(--bg);
+      text-decoration: none;
+      font-weight: 600;
+      font-size: 13px;
+    }
+    .btn-link:hover { border-color: var(--muted); }
+    .btn-rss {
+      background: var(--primary);
+      color: var(--primary-text);
+      border-color: var(--primary);
+    }
+  </style>
+</head>
+<body>
+  <div class="art-wrap">
+    <nav class="top-nav">
+      <a href="../">← 返回首页</a>
+      <a href="../issues/2027-01-01.html">本期合集 #003（2027-01-01）</a>
+    </nav>
+    <article class="article-card">
+      <div class="meta-row">
+        <span class="badge badge-score score-mid">82 分</span>
+        <span class="badge badge-col">Kaggle 观察</span>
+        <span class="badge badge-tag">新赛风向</span>
+        <span class="meta-issue">#003</span>
+      </div>
+      <h1>R 退场：Kaggle 官方公告与社区反弹</h1>
+      <p class="orig-title">原标题：[官方公告] Ending support for R in Kaggle Notebooks (10赞/29评)</p>
+      <div class="byline"><span>Kaggle 官方公告 · Vincent Roseberry · 2027-01-01 14:00 CST</span></div>
+      <div class="tldr"><strong>核心结论</strong><p>Kaggle 官方宣布停止支持 R Notebook，理由是 R 使用率从 2015 年的三分之一降至 2026 年的不足 0.9%，且维护成本过高。社区对此反应两极，既有对时代结束的感慨，也有对通知突然、遗留问题未解决的强烈不满。</p></div>
+      <section class="art-sec"><h2>讨论背景与发起人</h2><ul style="margin:8px 0 14px 0;padding-left:20px;"><li style="margin:0 0 8px 0;line-height:1.72;"><strong>发起人</strong>：Vincent Roseberry 于 2026-10-21 在 Product Announcements 版块发布官方公告《Ending support for R in Kaggle Notebooks》，截至 2027-01-01 获得 10 赞 / 29 回复。</li><li style="margin:0 0 8px 0;line-height:1.72;"><strong>核心内容</strong>：Kaggle 宣布将停止支持 R，理由包括 R 使用率大幅下降（2015 年占三分之一，2026 年不足 0.9%），以及维护 R 环境的安全与更新成本过高。</li><li style="margin:0 0 8px 0;line-height:1.72;"><strong>具体影响</strong>：无法创建新的 R/RMarkdown Notebook，现有 R Notebook 仅可查看不可运行/编辑/Fork，Learn 的 R Guide 将被移除，Code 竞赛不再接受 R 提交。</li><li style="margin:0 0 8px 0;line-height:1.72;"><strong>引发讨论的原因</strong>：该决定直接触动了大量长期依赖 R 的选手，尤其是许多用户尚未收到明确通知，导致工作流突然中断，引发强烈不满。</li></ul></section><section class="art-sec"><h2>各方观点与高赞评论拆解</h2><ul style="margin:8px 0 14px 0;padding-left:20px;"><li style="margin:0 0 8px 0;line-height:1.72;"><strong>数据佐证</strong>：Carl McBride Ellis 引用数据指出，2015 年 Kaggle 上三分之一 Notebook 为 R 语言，而 2025 年降至 1.5%，2026 年不足 0.9%，印证官方关于使用率下降的判断。</li><li style="margin:0 0 8px 0;line-height:1.72;"><strong>反对与维护</strong>：Jordi Rosell 指出 R 在 TIOBE 指数排名从 #13 升至 #8（2007 年以来最高），CRAN 包发布量创历史新高，质疑官方决策忽略了 R 生态的活力；Jim Gruman 表示失望，认为社区本可提供帮助。</li><li style="margin:0 0 8px 0;line-height:1.72;"><strong>突发问题与官方回应</strong>：Mahdi Babaei 反映未收到提前通知，醒来发现脚本失效，且新建 Notebook 报错 &quot;Unsupported languageName: r&quot;，无法切换语言；Kaggle Staff Jonathan Calderon Chavez 回复称正在修复，并建议通过链接 `kaggle.com/code/new?languageId=8` 或清除本地存储临时解决。</li><li style="margin:0 0 8px 0;line-height:1.72;"><strong>替代方案讨论</strong>：Carl McBride Ellis 推荐本地使用 Positron IDE；Jordi Rosell 展示了在 Python Notebook 中运行 R（如 tidymodels + xgboost）的混合方案，但 paddykb 反馈该 Notebook 已不可见。</li></ul></section><section class="art-sec"><h2>赛场风向与避坑判断</h2><ul style="margin:8px 0 14px 0;padding-left:20px;"><li style="margin:0 0 8px 0;line-height:1.72;"><strong>生态影响</strong>：R 在 Kaggle 的退出标志着该平台进一步向 Python 单一生态集中，几乎所有会话（近 100%）都使用 Python，R 选手需转向本地环境（如 Positron）或 Kaggle CLI 下载数据集后本地运行。</li><li style="margin:0 0 8px 0;line-height:1.72;"><strong>规则与体验风险</strong>：官方在公告中未给出明确的终止日期，导致部分用户（如 Mahdi Babaei、Ed Santos）在毫无预警的情况下工作流中断，暴露了平台在重大功能变更时沟通机制的缺陷。</li><li style="margin:0 0 8px 0;line-height:1.72;"><strong>对选手的启示</strong>：对于依赖 R 的选手，应立即通过 `File → Download` 备份现有 Notebook，并熟悉 Kaggle CLI 或本地部署方案；同时，官方 Staff 对技术故障（如语言切换 bug）的响应速度较快，但预防性通知仍有待加强。</li></ul></section>
+      <section class="art-sec art-takeaways"><h2>可直接带走的要点</h2><ul><li>Kaggle 官方确认 R 支持终止，2026 年使用率不足 0.9%，现有 R Notebook 仅可看不可运行。</li><li>用户未收到提前通知导致工作流中断，Kaggle Staff 承认存在语言切换 bug 并正在修复。</li><li>R 生态并未萎缩（TIOBE 排名升至 #8），选手需转向本地 IDE 或 Python 混合方案。</li></ul></section>
+      <div class="art-foot">
+        <a class="btn-link" href="https://www.kaggle.com/discussions/product-announcements/751525" target="_blank" rel="noopener noreferrer">查看原始来源 ↗</a>
+        <a class="btn-link btn-rss" href="../feed-kaggle.xml">订阅本栏 RSS</a>
+      </div>
+    </article>
+  </div>
+</body>
+</html>

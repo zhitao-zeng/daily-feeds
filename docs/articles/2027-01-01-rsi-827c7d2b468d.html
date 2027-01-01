@@ -1,0 +1,321 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8"/>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>Reflex-RUA：快慢混合+递归共进化，机器人代理降本提速 · 《RSI 实战专栏》</title>
+  <meta name="description" content="用 1.56M 子任务训练的 ReflexWAM 做日常动作，两个轻量 VLM 当顾问和裁判，外部代理诊断失败并迭代自身诊断流程，数据飞轮重训 wrapper。Turbo 在 RoboDojo 全 5 维 80.1% 成功率、进度分 83.5，API 成本较 RoboProbe 降 86.9%、较 HexaShell "/>
+  <style>
+    :root {
+      --bg: #faf9f6;
+      --card: #ffffff;
+      --text: #1c1917;
+      --muted: #57534e;
+      --border: #e7e5e4;
+      --pill-bg: #f1f0ec;
+      --primary: #1c1917;
+      --primary-text: #faf9f6;
+      --code-bg: #f5f4f0;
+      --callout-bg: #f5f4f0;
+      --shadow: 0 1px 2px rgba(28, 25, 23, 0.04);
+      --score-high-bg: rgba(16, 185, 129, 0.12);
+      --score-high-fg: #0f766e;
+      --score-high-bd: rgba(16, 185, 129, 0.30);
+      --score-mid-bg: rgba(217, 119, 6, 0.11);
+      --score-mid-fg: #b45309;
+      --score-mid-bd: rgba(217, 119, 6, 0.30);
+    }
+    @media (prefers-color-scheme: dark) {
+      :root {
+        --bg: #0f1115;
+        --card: #161a22;
+        --text: #e7e5e4;
+        --muted: #a8a29e;
+        --border: #272d38;
+        --pill-bg: #202530;
+        --primary: #e7e5e4;
+        --primary-text: #0f1115;
+        --code-bg: #12151c;
+        --callout-bg: #1b2029;
+        --shadow: 0 1px 3px rgba(0, 0, 0, 0.30);
+        --score-high-bg: rgba(16, 185, 129, 0.16);
+        --score-high-fg: #6ee7b7;
+        --score-high-bd: rgba(110, 231, 183, 0.28);
+        --score-mid-bg: rgba(245, 158, 11, 0.15);
+        --score-mid-fg: #fcd34d;
+        --score-mid-bd: rgba(252, 211, 77, 0.28);
+      }
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      font-family: -apple-system, BlinkMacSystemFont, "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", "Noto Sans CJK SC", sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      line-height: 1.8;
+      -webkit-font-smoothing: antialiased;
+    }
+    a { color: inherit; }
+    .badge {
+      display: inline-block;
+      padding: 2px 8px;
+      border-radius: 5px;
+      font-size: 12px;
+      font-weight: 600;
+      line-height: 1.45;
+    }
+    .badge-col { background: var(--pill-bg); color: var(--text); border: 1px solid var(--border); }
+    .badge-tag { border: 1px solid var(--border); color: var(--muted); background: transparent; font-weight: 500; }
+    .badge-score { background: var(--pill-bg); color: var(--text); border: 1px solid var(--border); }
+    .badge-score.score-high { background: var(--score-high-bg); color: var(--score-high-fg); border-color: var(--score-high-bd); }
+    .badge-score.score-mid { background: var(--score-mid-bg); color: var(--score-mid-fg); border-color: var(--score-mid-bd); }
+    .meta-issue { font-size: 12.5px; color: var(--muted); }
+    .art-wrap {
+      max-width: 700px;
+      margin: 0 auto;
+      padding: 28px 20px 72px;
+    }
+    .top-nav {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      margin-bottom: 24px;
+      font-size: 13px;
+      color: var(--muted);
+    }
+    .top-nav a {
+      text-decoration: none;
+      font-weight: 500;
+    }
+    .top-nav a:hover { color: var(--text); text-decoration: underline; }
+    .article-card {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: clamp(22px, 4vw, 40px);
+      box-shadow: var(--shadow);
+    }
+    .meta-row {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 7px;
+      margin-bottom: 16px;
+    }
+    h1 {
+      margin: 0 0 10px 0;
+      font-size: clamp(22px, 3.6vw, 28px);
+      line-height: 1.36;
+      letter-spacing: -0.015em;
+      font-weight: 700;
+    }
+    .orig-title {
+      margin: 0 0 10px 0;
+      font-size: 13px;
+      color: var(--muted);
+      line-height: 1.5;
+    }
+    .byline {
+      margin: 0 0 22px 0;
+      font-size: 13px;
+      color: var(--muted);
+      padding-bottom: 16px;
+      border-bottom: 1px solid var(--border);
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 8px;
+    }
+    .cred-pill {
+      display: inline-block;
+      padding: 1px 8px;
+      border-radius: 4px;
+      background: var(--pill-bg);
+      color: var(--text);
+      font-size: 12px;
+      font-weight: 500;
+    }
+    .tldr {
+      background: var(--callout-bg);
+      border-left: 3px solid var(--muted);
+      border-radius: 0 8px 8px 0;
+      padding: 14px 16px;
+      margin: 0 0 26px 0;
+      font-size: 15px;
+      line-height: 1.72;
+    }
+    .tldr strong {
+      display: block;
+      font-size: 12px;
+      color: var(--muted);
+      margin-bottom: 4px;
+      letter-spacing: 0.04em;
+    }
+    .tldr p { margin: 0; }
+    .art-sec { margin: 26px 0; }
+    .art-sec h2 {
+      margin: 0 0 12px 0;
+      font-size: 16.5px;
+      font-weight: 700;
+      color: var(--text);
+      line-height: 1.4;
+      padding-bottom: 6px;
+      border-bottom: 1px solid var(--border);
+    }
+    .art-sec p {
+      margin: 0 0 13px 0;
+      font-size: 15.5px;
+      line-height: 1.8;
+    }
+    .art-sec ul {
+      margin: 6px 0 14px 0;
+      padding-left: 22px;
+      font-size: 15.5px;
+      line-height: 1.78;
+    }
+    .art-sec li { margin-bottom: 8px; }
+    .paper-fig {
+      margin: 14px 0 20px 0;
+      padding: 12px;
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      background: var(--callout-bg);
+    }
+    .paper-fig img {
+      max-width: 100%;
+      height: auto;
+      display: block;
+      margin: 0 auto;
+      border-radius: 6px;
+    }
+    .paper-fig figcaption {
+      margin: 10px 4px 0 4px;
+      font-size: 13px;
+      line-height: 1.6;
+      color: var(--text);
+    }
+    .orig-fig-cap {
+      display: block;
+      margin-top: 4px;
+      font-size: 12px;
+      color: var(--muted);
+      line-height: 1.5;
+    }
+    .flow-card {
+      margin: 14px 0 18px 0;
+      padding: 16px;
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      background: var(--callout-bg);
+    }
+    .flow-title {
+      font-size: 13px;
+      font-weight: 700;
+      color: var(--text);
+      margin-bottom: 12px;
+      letter-spacing: 0.01em;
+    }
+    .flow-steps {
+      display: flex;
+      flex-direction: column;
+      align-items: stretch;
+    }
+    .flow-step {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 11px 14px;
+    }
+    .flow-stage {
+      font-size: 11.5px;
+      color: var(--muted);
+      margin-bottom: 2px;
+    }
+    .flow-label {
+      font-size: 14.5px;
+      font-weight: 700;
+      line-height: 1.4;
+      color: var(--text);
+    }
+    .flow-detail {
+      font-size: 13.5px;
+      color: var(--muted);
+      line-height: 1.55;
+      margin-top: 2px;
+    }
+    .flow-conn {
+      display: flex;
+      justify-content: center;
+      padding: 4px 0;
+      color: var(--muted);
+      opacity: 0.75;
+    }
+    .art-takeaways {
+      background: var(--callout-bg);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 16px 20px 8px;
+    }
+    .art-takeaways h2 { border-bottom-color: var(--border); }
+    .art-foot {
+      margin-top: 30px;
+      padding-top: 18px;
+      border-top: 1px solid var(--border);
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      font-size: 13px;
+    }
+    .btn-link {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 8px 14px;
+      border-radius: 8px;
+      border: 1px solid var(--border);
+      background: var(--bg);
+      text-decoration: none;
+      font-weight: 600;
+      font-size: 13px;
+    }
+    .btn-link:hover { border-color: var(--muted); }
+    .btn-rss {
+      background: var(--primary);
+      color: var(--primary-text);
+      border-color: var(--primary);
+    }
+  </style>
+</head>
+<body>
+  <div class="art-wrap">
+    <nav class="top-nav">
+      <a href="../">← 返回首页</a>
+      <a href="../issues/2027-01-01.html">本期合集 #003（2027-01-01）</a>
+    </nav>
+    <article class="article-card">
+      <div class="meta-row">
+        <span class="badge badge-score score-mid">86 分</span>
+        <span class="badge badge-col">RSI 实战专栏</span>
+        <span class="badge badge-tag">自进化机制</span>
+        <span class="meta-issue">#003</span>
+      </div>
+      <h1>Reflex-RUA：快慢混合+递归共进化，机器人代理降本提速</h1>
+      <p class="orig-title">原标题：Reflex-RUA: Fast and Cost-Effective Robot Use Agents via Co-Evolved Wrappers and Mixture-of-Policies</p>
+      <div class="byline"><span class="cred-pill">arXiv 预印本 · 作者自报 · 含 RoboDojo 实测与消融</span><span>HF Daily Papers · Weifeng Lin, Xuecheng Wu, Ruiqi Yan, Chaojun Ni · 2026-12-30 03:00 CST</span></div>
+      <div class="tldr"><strong>核心结论</strong><p>用 1.56M 子任务训练的 ReflexWAM 做日常动作，两个轻量 VLM 当顾问和裁判，外部代理诊断失败并迭代自身诊断流程，数据飞轮重训 wrapper。Turbo 在 RoboDojo 全 5 维 80.1% 成功率、进度分 83.5，API 成本较 RoboProbe 降 86.9%、较 HexaShell 降 31.9%。</p></div>
+      <section class="art-sec"><h2>30 秒大白话（一听就懂）</h2><p style="margin:0 0 12px 0;line-height:1.76;">机器人代理以前每走一步都要叫大模型，又慢又贵，遇到没见过的场景还容易卡死。Reflex-RUA 改成快慢两条腿：日常动作交给训练过 1.56M 子任务的 ReflexWAM 快速执行，遇到异常、停滞或精密步骤才切回大 VLM。</p>
+<p style="margin:0 0 12px 0;line-height:1.76;">更关键的是它把「诊断失败」也自动化了：外部代理诊断失败、改进 harness 策略和自身诊断流程，数据飞轮再把结果喂回训练两个轻量 wrapper，形成递归自进化。</p></section><section class="art-sec"><h2>配图与机制拆解</h2><figure class="paper-fig"><a href="../assets/papers/2612.47935-fig1.png" target="_blank" rel="noopener noreferrer"><img src="../assets/papers/2612.47935-fig1.png" alt="图 1 对比三种 RUA 范式：直接控制、代码策略与分层快慢混合，重点看 (c) 中 System 1/2 的分工边界。" loading="lazy"/></a><figcaption><strong>图 1 图解：</strong>图 1 对比三种 RUA 范式：直接控制、代码策略与分层快慢混合，重点看 (c) 中 System 1/2 的分工边界。<span class="orig-fig-cap">原图注：Figure 1 : Three mainstream RUA paradigms. (a) In direct-control RUA, a VLM (S2) drives the robot controller through an action interface. (b) In code-as-policy RUA, S2 writes code executed by a code interpreter to generate control targets. (c) In hierarchical RUA, S2 guides an action policy (S1) that runs a fast local observation loop.</span></figcaption></figure>
+<figure class="paper-fig"><a href="../assets/papers/2612.47935-fig2.png" target="_blank" rel="noopener noreferrer"><img src="../assets/papers/2612.47935-fig2.png" alt="Figure 2 : Overview of the Reflex-RUA framework. (a) Online closed-loop execution: System 2 (S2) routes routine subtasks to ReflexWAM with phrasing from the VLM advisor, or takes over via 3D-grounded sparse waypoints executed by cuRobo. While ReflexWAM runs, the fast judge screens 8-frame clips and wakes S2 on two consecutive A (completed) or C (failed or s…" loading="lazy"/></a><figcaption><strong>图 2 原图注：</strong>Figure 2 : Overview of the Reflex-RUA framework. (a) Online closed-loop execution: System 2 (S2) routes routine subtasks to ReflexWAM with phrasing from the VLM advisor, or takes over via 3D-grounded sparse waypoints executed by cuRobo. While ReflexWAM runs, the fast judge screens 8-frame clips and wakes S2 on two consecutive A (completed) or C (failed or s…</figcaption></figure><div class="flow-card"><div class="flow-title">流程一图看懂 · 快慢混合+递归共进化流程</div><div class="flow-steps"><div class="flow-step"><div class="flow-stage">1. 原来卡在哪</div><div class="flow-label">每步调大VLM</div><div class="flow-detail">每控制步调大 VLM 又慢又贵，失败恢复差</div></div><div class="flow-conn"><svg class="flow-arrow" viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 5v14"/><path d="m7 14 5 5 5-5"/></svg></div><div class="flow-step"><div class="flow-stage">2. 核心改动</div><div class="flow-label">快慢混合路由</div><div class="flow-detail">ReflexWAM 做日常动作，VLM 只处理异常与精密步</div></div><div class="flow-conn"><svg class="flow-arrow" viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 5v14"/><path d="m7 14 5 5 5-5"/></svg></div><div class="flow-step"><div class="flow-stage">3. 验证/闭环</div><div class="flow-label">轻量顾问裁判</div><div class="flow-detail">Qwen3.5-9B 顾问给子任务措辞，Intern-Decision-4B 每 10 步唤醒 System 2</div></div><div class="flow-conn"><svg class="flow-arrow" viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 5v14"/><path d="m7 14 5 5 5-5"/></svg></div><div class="flow-step"><div class="flow-stage">4. 实际收益</div><div class="flow-label">递归共进化</div><div class="flow-detail">外部代理诊断失败并迭代自身诊断，数据飞轮重训 wrapper</div></div></div></div></section><section class="art-sec"><h2>核心机制与关键步骤</h2><ul style="margin:8px 0 14px 0;padding-left:20px;"><li style="margin:0 0 8px 0;line-height:1.72;"><strong>快慢混合路由</strong>：Routine manipulation 走 ReflexWAM（world-action model，40-step action chunk、25Hz、10 denoising steps），error recovery、stalls、precision-critical steps 走慢速 VLM 3D-grounded 分支。</li><li style="margin:0 0 8px 0;line-height:1.72;"><strong>可学习 wrapper</strong>：Qwen3.5-9B 做 advisor（LoRA 微调、冻结视觉编码器与 projector、vLLM 本地部署）负责 in-distribution 子任务措辞，减少昂贵重试；Intern-Decision-4B 做 fast judge，每 10 个控制步前向一次（400ms@25Hz），只在必要时唤醒 System 2。</li><li style="margin:0 0 8px 0;line-height:1.72;"><strong>离线递归共进化</strong>：external agent 诊断失败以 refine harness 策略和自身诊断过程，data flywheels 从 closed-loop rollouts 重训两个 wrapper 模型。</li><li style="margin:0 0 8px 0;line-height:1.72;"><strong>两种模式</strong>：Reflex-RUA-Turbo 由 System 2 决定何时用哪条分支以追求峰值准确率；Reflex-RUA-Flash 默认走快分支，仅在执行错误、失败或停滞时切慢分支。</li></ul></section><section class="art-sec"><h2>可信度与实验核查</h2><ul style="margin:8px 0 14px 0;padding-left:20px;"><li style="margin:0 0 8px 0;line-height:1.72;">来源为 arXiv 预印本（2612.47935），作者自报，HF 2↑、1 评，无独立复现。</li><li style="margin:0 0 8px 0;line-height:1.72;">实验在 RoboDojo 42 个仿真任务（5 维：12 Generalization / 8 Precision / 8 Long-Horizon / 6 Memory / 8 Open-Vocabulary），RGB-only Agent Track，无深度与力觉传感器。</li><li style="margin:0 0 8px 0;line-height:1.72;">主要数字：Turbo 全 5 维 80.1% 成功率、83.5 进度分，API 成本较 RoboProbe 降 86.9%、较 HexaShell 降 31.9%；Flash 71.5% 成功率、77.6 进度分，成本降 69.7%、runtime 降 31.6%（均相对 HexaShell）。</li><li style="margin:0 0 8px 0;line-height:1.72;">局限：S2 为 GPT-6.3 Astra 闭源模型，结果依赖作者自报，且评估不含真实机器人部署。</li></ul></section><section class="art-sec"><h2>对 RSI / Agent Harness 实战的直接启发</h2><ul style="margin:8px 0 14px 0;padding-left:20px;"><li style="margin:0 0 8px 0;line-height:1.72;"><strong>可借鉴</strong>：用「顾问 + 裁判」两个轻量模型替代每步大模型调用，裁判按固定步频（每 10 步）检查而非连续监控，显著降低延迟。</li><li style="margin:0 0 8px 0;line-height:1.72;"><strong>可借鉴</strong>：把失败诊断做成独立外部 agent，并让它同时改进自身诊断流程——这是递归自进化的直接落地形态。</li><li style="margin:0 0 8px 0;line-height:1.72;"><strong>可借鉴</strong>：data flywheel 从 closed-loop rollout 回流训练 wrapper，让 harness 策略随部署数据持续进化。</li><li style="margin:0 0 8px 0;line-height:1.72;"><strong>不值得照搬</strong>：依赖 GPT-6.3 Astra 闭源 System 2 与 RoboDojo 仿真环境，真实机器人部署与成本结构需重新评估。</li></ul></section>
+      <section class="art-sec art-takeaways"><h2>可直接带走的要点</h2><ul><li>ReflexWAM 用 1.56M 细粒度子任务训练，承担日常动作，VLM 只在异常/停滞/精密步介入。</li><li>Qwen3.5-9B advisor + Intern-Decision-4B fast judge 构成轻量 wrapper，judge 每 10 步前向一次（400ms@25Hz）。</li><li>外部代理递归诊断失败并改进自身诊断流程，data flywheel 重训 wrapper，形成闭环自进化。</li></ul></section>
+      <div class="art-foot">
+        <a class="btn-link" href="https://arxiv.org/abs/2612.47935" target="_blank" rel="noopener noreferrer">查看原始来源 ↗</a>
+        <a class="btn-link btn-rss" href="../feed-rsi.xml">订阅本栏 RSS</a>
+      </div>
+    </article>
+  </div>
+</body>
+</html>

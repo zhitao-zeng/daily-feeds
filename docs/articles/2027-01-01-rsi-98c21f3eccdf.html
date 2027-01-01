@@ -1,0 +1,321 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8"/>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>屏幕录像重建应用：MontageBench 实测 7 大 Agent 上限 · 《RSI 实战专栏》</title>
+  <meta name="description" content="这篇用 57 个闭源应用、6871 段屏幕录像，让 Agent 从零重建应用，测的是「从行为反推软件模型」而非照视频抄界面。最强 Agent 在六个官方原生 Harness 里也只拿到 37.6% TaskPass，多数失败是功能根本没被建出来。"/>
+  <style>
+    :root {
+      --bg: #faf9f6;
+      --card: #ffffff;
+      --text: #1c1917;
+      --muted: #57534e;
+      --border: #e7e5e4;
+      --pill-bg: #f1f0ec;
+      --primary: #1c1917;
+      --primary-text: #faf9f6;
+      --code-bg: #f5f4f0;
+      --callout-bg: #f5f4f0;
+      --shadow: 0 1px 2px rgba(28, 25, 23, 0.04);
+      --score-high-bg: rgba(16, 185, 129, 0.12);
+      --score-high-fg: #0f766e;
+      --score-high-bd: rgba(16, 185, 129, 0.30);
+      --score-mid-bg: rgba(217, 119, 6, 0.11);
+      --score-mid-fg: #b45309;
+      --score-mid-bd: rgba(217, 119, 6, 0.30);
+    }
+    @media (prefers-color-scheme: dark) {
+      :root {
+        --bg: #0f1115;
+        --card: #161a22;
+        --text: #e7e5e4;
+        --muted: #a8a29e;
+        --border: #272d38;
+        --pill-bg: #202530;
+        --primary: #e7e5e4;
+        --primary-text: #0f1115;
+        --code-bg: #12151c;
+        --callout-bg: #1b2029;
+        --shadow: 0 1px 3px rgba(0, 0, 0, 0.30);
+        --score-high-bg: rgba(16, 185, 129, 0.16);
+        --score-high-fg: #6ee7b7;
+        --score-high-bd: rgba(110, 231, 183, 0.28);
+        --score-mid-bg: rgba(245, 158, 11, 0.15);
+        --score-mid-fg: #fcd34d;
+        --score-mid-bd: rgba(252, 211, 77, 0.28);
+      }
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      font-family: -apple-system, BlinkMacSystemFont, "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", "Noto Sans CJK SC", sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      line-height: 1.8;
+      -webkit-font-smoothing: antialiased;
+    }
+    a { color: inherit; }
+    .badge {
+      display: inline-block;
+      padding: 2px 8px;
+      border-radius: 5px;
+      font-size: 12px;
+      font-weight: 600;
+      line-height: 1.45;
+    }
+    .badge-col { background: var(--pill-bg); color: var(--text); border: 1px solid var(--border); }
+    .badge-tag { border: 1px solid var(--border); color: var(--muted); background: transparent; font-weight: 500; }
+    .badge-score { background: var(--pill-bg); color: var(--text); border: 1px solid var(--border); }
+    .badge-score.score-high { background: var(--score-high-bg); color: var(--score-high-fg); border-color: var(--score-high-bd); }
+    .badge-score.score-mid { background: var(--score-mid-bg); color: var(--score-mid-fg); border-color: var(--score-mid-bd); }
+    .meta-issue { font-size: 12.5px; color: var(--muted); }
+    .art-wrap {
+      max-width: 700px;
+      margin: 0 auto;
+      padding: 28px 20px 72px;
+    }
+    .top-nav {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      margin-bottom: 24px;
+      font-size: 13px;
+      color: var(--muted);
+    }
+    .top-nav a {
+      text-decoration: none;
+      font-weight: 500;
+    }
+    .top-nav a:hover { color: var(--text); text-decoration: underline; }
+    .article-card {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: clamp(22px, 4vw, 40px);
+      box-shadow: var(--shadow);
+    }
+    .meta-row {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 7px;
+      margin-bottom: 16px;
+    }
+    h1 {
+      margin: 0 0 10px 0;
+      font-size: clamp(22px, 3.6vw, 28px);
+      line-height: 1.36;
+      letter-spacing: -0.015em;
+      font-weight: 700;
+    }
+    .orig-title {
+      margin: 0 0 10px 0;
+      font-size: 13px;
+      color: var(--muted);
+      line-height: 1.5;
+    }
+    .byline {
+      margin: 0 0 22px 0;
+      font-size: 13px;
+      color: var(--muted);
+      padding-bottom: 16px;
+      border-bottom: 1px solid var(--border);
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 8px;
+    }
+    .cred-pill {
+      display: inline-block;
+      padding: 1px 8px;
+      border-radius: 4px;
+      background: var(--pill-bg);
+      color: var(--text);
+      font-size: 12px;
+      font-weight: 500;
+    }
+    .tldr {
+      background: var(--callout-bg);
+      border-left: 3px solid var(--muted);
+      border-radius: 0 8px 8px 0;
+      padding: 14px 16px;
+      margin: 0 0 26px 0;
+      font-size: 15px;
+      line-height: 1.72;
+    }
+    .tldr strong {
+      display: block;
+      font-size: 12px;
+      color: var(--muted);
+      margin-bottom: 4px;
+      letter-spacing: 0.04em;
+    }
+    .tldr p { margin: 0; }
+    .art-sec { margin: 26px 0; }
+    .art-sec h2 {
+      margin: 0 0 12px 0;
+      font-size: 16.5px;
+      font-weight: 700;
+      color: var(--text);
+      line-height: 1.4;
+      padding-bottom: 6px;
+      border-bottom: 1px solid var(--border);
+    }
+    .art-sec p {
+      margin: 0 0 13px 0;
+      font-size: 15.5px;
+      line-height: 1.8;
+    }
+    .art-sec ul {
+      margin: 6px 0 14px 0;
+      padding-left: 22px;
+      font-size: 15.5px;
+      line-height: 1.78;
+    }
+    .art-sec li { margin-bottom: 8px; }
+    .paper-fig {
+      margin: 14px 0 20px 0;
+      padding: 12px;
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      background: var(--callout-bg);
+    }
+    .paper-fig img {
+      max-width: 100%;
+      height: auto;
+      display: block;
+      margin: 0 auto;
+      border-radius: 6px;
+    }
+    .paper-fig figcaption {
+      margin: 10px 4px 0 4px;
+      font-size: 13px;
+      line-height: 1.6;
+      color: var(--text);
+    }
+    .orig-fig-cap {
+      display: block;
+      margin-top: 4px;
+      font-size: 12px;
+      color: var(--muted);
+      line-height: 1.5;
+    }
+    .flow-card {
+      margin: 14px 0 18px 0;
+      padding: 16px;
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      background: var(--callout-bg);
+    }
+    .flow-title {
+      font-size: 13px;
+      font-weight: 700;
+      color: var(--text);
+      margin-bottom: 12px;
+      letter-spacing: 0.01em;
+    }
+    .flow-steps {
+      display: flex;
+      flex-direction: column;
+      align-items: stretch;
+    }
+    .flow-step {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 11px 14px;
+    }
+    .flow-stage {
+      font-size: 11.5px;
+      color: var(--muted);
+      margin-bottom: 2px;
+    }
+    .flow-label {
+      font-size: 14.5px;
+      font-weight: 700;
+      line-height: 1.4;
+      color: var(--text);
+    }
+    .flow-detail {
+      font-size: 13.5px;
+      color: var(--muted);
+      line-height: 1.55;
+      margin-top: 2px;
+    }
+    .flow-conn {
+      display: flex;
+      justify-content: center;
+      padding: 4px 0;
+      color: var(--muted);
+      opacity: 0.75;
+    }
+    .art-takeaways {
+      background: var(--callout-bg);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 16px 20px 8px;
+    }
+    .art-takeaways h2 { border-bottom-color: var(--border); }
+    .art-foot {
+      margin-top: 30px;
+      padding-top: 18px;
+      border-top: 1px solid var(--border);
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      font-size: 13px;
+    }
+    .btn-link {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 8px 14px;
+      border-radius: 8px;
+      border: 1px solid var(--border);
+      background: var(--bg);
+      text-decoration: none;
+      font-weight: 600;
+      font-size: 13px;
+    }
+    .btn-link:hover { border-color: var(--muted); }
+    .btn-rss {
+      background: var(--primary);
+      color: var(--primary-text);
+      border-color: var(--primary);
+    }
+  </style>
+</head>
+<body>
+  <div class="art-wrap">
+    <nav class="top-nav">
+      <a href="../">← 返回首页</a>
+      <a href="../issues/2027-01-01.html">本期合集 #003（2027-01-01）</a>
+    </nav>
+    <article class="article-card">
+      <div class="meta-row">
+        <span class="badge badge-score score-high">88 分</span>
+        <span class="badge badge-col">RSI 实战专栏</span>
+        <span class="badge badge-tag">Agent Harness</span>
+        <span class="meta-issue">#003</span>
+      </div>
+      <h1>屏幕录像重建应用：MontageBench 实测 7 大 Agent 上限</h1>
+      <p class="orig-title">原标题：MontageBench: Can Agents Recreate Applications from Screen Recordings Alone?</p>
+      <div class="byline"><span class="cred-pill">arXiv 预印本 · 作者自报 · 已开源代码</span><span>arXiv cs.AI+cs.LG+cs.SE+cs.CL · Zhou Xu, Hanlei Li, Bowen Zhou, Wanli Li, Hong Li, Yunyao Yu, Wei Chen, Haoyue Zhang, Jiahao Wang,… · 2027-01-01 13:00 CST</span></div>
+      <div class="tldr"><strong>核心结论</strong><p>这篇用 57 个闭源应用、6871 段屏幕录像，让 Agent 从零重建应用，测的是「从行为反推软件模型」而非照视频抄界面。最强 Agent 在六个官方原生 Harness 里也只拿到 37.6% TaskPass，多数失败是功能根本没被建出来。</p></div>
+      <section class="art-sec"><h2>30 秒大白话（一听就懂）</h2><p style="margin:0 0 12px 0;line-height:1.76;">以前评测 Coding Agent 是「照着参考代码改」或「一段视频抄一个页面」，Agent 只要会查资料或复现录像就能过关。这篇把原应用彻底屏蔽，只给 25 到 379 段屏幕录像，要求 Agent 从零拼出一个能跑的应用——就像只看别人用软件的片段录像，重新写出整个软件。</p>
+<p style="margin:0 0 12px 0;line-height:1.76;">结果最强 Agent 也只拿到 37.6% TaskPass，说明「会搭界面」不等于「理解软件」。</p></section><section class="art-sec"><h2>配图与机制拆解</h2><figure class="paper-fig"><a href="../assets/papers/2612.49163-fig1.png" target="_blank" rel="noopener noreferrer"><img src="../assets/papers/2612.49163-fig1.png" alt="图1 说明每段录像只暴露界面背后的函数、状态与数据流片段，重建必须推断完整模型。" loading="lazy"/></a><figcaption><strong>图 1 图解：</strong>图1 说明每段录像只暴露界面背后的函数、状态与数据流片段，重建必须推断完整模型。<span class="orig-fig-cap">原图注：Figure 2 : Overview of MontageBench. Stage 1 , MontageForge on the original: after environment Setup , C1 Model enumerates functions, states, and data flows; C2 Record covers functions and data flows with demonstration tasks; C3 Held-out writes unrecorded tasks and freezes the answers; C4 Drive &amp; View builds one ID-anchored driver and a companion control-ID…</span></figcaption></figure>
+<figure class="paper-fig"><a href="../assets/papers/2612.49163-fig2.svg" target="_blank" rel="noopener noreferrer"><img src="../assets/papers/2612.49163-fig2.svg" alt="图2 展示 MontageBench 流程：MontageForge 先探测原应用枚举功能状态，再录制覆盖任务并生成隐藏任务。" loading="lazy"/></a><figcaption><strong>图 2 图解：</strong>图2 展示 MontageBench 流程：MontageForge 先探测原应用枚举功能状态，再录制覆盖任务并生成隐藏任务。<span class="orig-fig-cap">原图注：Figure 6 : Unified six-harness behavior analysis across 57 applications. (a) Five-class agent activity allocation (segments ≥ 10 % \geq 10\% labeled, rounded to integers; exact shares in Table H1 ). (b1–b2) Normalized 0 % → 100 % 0\%\to 100\% trajectory phase evolution across 10 equal progress deciles averaged over the top-three vs. lower-four agents (per-m…</span></figcaption></figure><div class="flow-card"><div class="flow-title">流程一图看懂 · 从录像到重建应用的评测闭环</div><div class="flow-steps"><div class="flow-step"><div class="flow-stage">1. 原来卡在哪</div><div class="flow-label">录像只露片段</div><div class="flow-detail">每段录像只展示界面一角，看不到背后的函数、状态与数据流</div></div><div class="flow-conn"><svg class="flow-arrow" viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 5v14"/><path d="m7 14 5 5 5-5"/></svg></div><div class="flow-step"><div class="flow-stage">2. 核心改动</div><div class="flow-label">MontageForge 建模</div><div class="flow-detail">先探测原应用枚举功能状态，再录任务直到覆盖模型</div></div><div class="flow-conn"><svg class="flow-arrow" viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 5v14"/><path d="m7 14 5 5 5-5"/></svg></div><div class="flow-step"><div class="flow-stage">3. 验证/闭环</div><div class="flow-label">冻结驱动打分</div><div class="flow-detail">结构检查界面，结果检查对比原应用冻结答案，不许联网</div></div><div class="flow-conn"><svg class="flow-arrow" viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 5v14"/><path d="m7 14 5 5 5-5"/></svg></div><div class="flow-step"><div class="flow-stage">4. 实际收益</div><div class="flow-label">暴露真实短板</div><div class="flow-detail">7 个前沿 Agent 最佳仅 37.6% TaskPass，功能缺失是主因</div></div></div></div></section><section class="art-sec"><h2>核心机制与关键步骤</h2><ul style="margin:8px 0 14px 0;padding-left:20px;"><li style="margin:0 0 8px 0;line-height:1.72;"><strong>MontageBench 构成</strong>：57 个闭源应用（26 个 Web 工具、18 个 SaaS、13 个 Windows 桌面程序），共 6,871 段录像、139.84 小时，11,946 个隐藏任务。</li><li style="margin:0 0 8px 0;line-height:1.72;"><strong>MontageForge 建模</strong>：先探测原应用枚举出所有函数、状态与数据流，再录制任务直到覆盖模型，最后写隐藏任务重新组合已演示的功能。</li><li style="margin:0 0 8px 0;line-height:1.72;"><strong>冻结驱动打分</strong>：每个重建跑在独立 Windows 虚拟机，录像和七列控制 ID 表只读挂载，网络只允许模型推理和离线包，原应用域名全被屏蔽；结构检查界面，结果检查对比原应用冻结答案。</li><li style="margin:0 0 8px 0;line-height:1.72;"><strong>为什么有效</strong>：录像只展示界面片段，Agent 必须从多段录像推断背后的软件模型，再实现成单一可运行程序，无法靠查参考或复现单条录像过关。</li></ul></section><section class="art-sec"><h2>可信度与实验核查</h2><ul style="margin:8px 0 14px 0;padding-left:20px;"><li style="margin:0 0 8px 0;line-height:1.72;">来源：arXiv 预印本（2612.49163v1），作者来自清华、浙大、港中文、西电、华南理工、港科、北航，代码与基准已开源在 github.com/Zeo-Xu/MontageBench。</li><li style="margin:0 0 8px 0;line-height:1.72;">实验设计扎实：7 个前沿模型在 6 个官方原生 Harness 下评测（GPT-6.3 Astra、GPT-6.1 Sol 用 Codex CLI，Claude Opus 5.5 用 Claude Code，DeepSeek-V4.1-Flash-1214 用 DeepSeek Harness，Muse Spark 1.3 用 Muse Code，GLM-5.3 Flash 用 ZCode，Hy4 用 CodeBuddy Code），统一对齐协议、最高推理预算、最多 8 个并发子代理、48 小时墙钟预算。</li><li style="margin:0 0 8px 0;line-height:1.72;">局限：作者自报数字、无独立复现；评测环境为隔离 Windows VM，与真实用户环境有差距；7 个模型虽称「frontier」但部分为区域/后续版本，跨 Harness 比较需谨慎。</li></ul></section><section class="art-sec"><h2>对 RSI / Agent Harness 实战的直接启发</h2><ul style="margin:8px 0 14px 0;padding-left:20px;"><li style="margin:0 0 8px 0;line-height:1.72;"><strong>可借鉴</strong>：用「冻结驱动 + 结构检查 + 结果检查」做黑盒评测，不依赖原应用可查询，适合自研 Agent 的验收关卡。</li><li style="margin:0 0 8px 0;line-height:1.72;"><strong>可借鉴</strong>：先建模（枚举功能/状态/数据流）再录制覆盖任务，比随机录屏更能暴露 Agent 对软件的理解深度。</li><li style="margin:0 0 8px 0;line-height:1.72;"><strong>可借鉴</strong>：把失败按「结构缺失」与「行为错误」分类，能区分 Agent 是「没建功能」还是「建了但算错」，便于定向改进。</li><li style="margin:0 0 8px 0;line-height:1.72;"><strong>别照搬</strong>：7 个模型在 6 个 Harness 下的数字不能直接横向排名，统一协议虽已采用，但原生 Harness 差异仍会干扰结论。</li><li style="margin:0 0 8px 0;line-height:1.72;"><strong>别照搬</strong>：48 小时墙钟预算和隔离 VM 环境成本高，日常迭代可用小规模子集先跑通流程。</li></ul></section>
+      <section class="art-sec art-takeaways"><h2>可直接带走的要点</h2><ul><li>MontageBench 用 57 个闭源应用、6871 段录像测 Agent 从零重建应用，最强仅 37.6% TaskPass。</li><li>MontageForge 先建模再录任务，隐藏任务重组已演示功能，防止 Agent 靠复现录像过关。</li><li>失败主因是功能未建出，而非界面没搭出来，说明重建应用的关键在推断软件模型。</li></ul></section>
+      <div class="art-foot">
+        <a class="btn-link" href="https://arxiv.org/abs/2612.49163" target="_blank" rel="noopener noreferrer">查看原始来源 ↗</a>
+        <a class="btn-link btn-rss" href="../feed-rsi.xml">订阅本栏 RSS</a>
+      </div>
+    </article>
+  </div>
+</body>
+</html>

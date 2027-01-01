@@ -1,0 +1,321 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8"/>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>Backfitting 反噬：公开榜 0.74→0.72 的代价 · 《Kaggle 观察》</title>
+  <meta name="description" content="社区用 1,600 场模拟与 200 场合成竞赛实测：对公开榜 backfitting 的私榜收益约 +0.024，但仅当公开配方质量差异足够大时才成立；若配方质量相近，任何设置都帮不上忙。真实赛场证据更直接：某队把本地强 blend 加入后公开分从 0.74 滑到 0.72，而 300 例 holdout 从 0.6"/>
+  <style>
+    :root {
+      --bg: #faf9f6;
+      --card: #ffffff;
+      --text: #1c1917;
+      --muted: #57534e;
+      --border: #e7e5e4;
+      --pill-bg: #f1f0ec;
+      --primary: #1c1917;
+      --primary-text: #faf9f6;
+      --code-bg: #f5f4f0;
+      --callout-bg: #f5f4f0;
+      --shadow: 0 1px 2px rgba(28, 25, 23, 0.04);
+      --score-high-bg: rgba(16, 185, 129, 0.12);
+      --score-high-fg: #0f766e;
+      --score-high-bd: rgba(16, 185, 129, 0.30);
+      --score-mid-bg: rgba(217, 119, 6, 0.11);
+      --score-mid-fg: #b45309;
+      --score-mid-bd: rgba(217, 119, 6, 0.30);
+    }
+    @media (prefers-color-scheme: dark) {
+      :root {
+        --bg: #0f1115;
+        --card: #161a22;
+        --text: #e7e5e4;
+        --muted: #a8a29e;
+        --border: #272d38;
+        --pill-bg: #202530;
+        --primary: #e7e5e4;
+        --primary-text: #0f1115;
+        --code-bg: #12151c;
+        --callout-bg: #1b2029;
+        --shadow: 0 1px 3px rgba(0, 0, 0, 0.30);
+        --score-high-bg: rgba(16, 185, 129, 0.16);
+        --score-high-fg: #6ee7b7;
+        --score-high-bd: rgba(110, 231, 183, 0.28);
+        --score-mid-bg: rgba(245, 158, 11, 0.15);
+        --score-mid-fg: #fcd34d;
+        --score-mid-bd: rgba(252, 211, 77, 0.28);
+      }
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      font-family: -apple-system, BlinkMacSystemFont, "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", "Noto Sans CJK SC", sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      line-height: 1.8;
+      -webkit-font-smoothing: antialiased;
+    }
+    a { color: inherit; }
+    .badge {
+      display: inline-block;
+      padding: 2px 8px;
+      border-radius: 5px;
+      font-size: 12px;
+      font-weight: 600;
+      line-height: 1.45;
+    }
+    .badge-col { background: var(--pill-bg); color: var(--text); border: 1px solid var(--border); }
+    .badge-tag { border: 1px solid var(--border); color: var(--muted); background: transparent; font-weight: 500; }
+    .badge-score { background: var(--pill-bg); color: var(--text); border: 1px solid var(--border); }
+    .badge-score.score-high { background: var(--score-high-bg); color: var(--score-high-fg); border-color: var(--score-high-bd); }
+    .badge-score.score-mid { background: var(--score-mid-bg); color: var(--score-mid-fg); border-color: var(--score-mid-bd); }
+    .meta-issue { font-size: 12.5px; color: var(--muted); }
+    .art-wrap {
+      max-width: 700px;
+      margin: 0 auto;
+      padding: 28px 20px 72px;
+    }
+    .top-nav {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      margin-bottom: 24px;
+      font-size: 13px;
+      color: var(--muted);
+    }
+    .top-nav a {
+      text-decoration: none;
+      font-weight: 500;
+    }
+    .top-nav a:hover { color: var(--text); text-decoration: underline; }
+    .article-card {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: clamp(22px, 4vw, 40px);
+      box-shadow: var(--shadow);
+    }
+    .meta-row {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 7px;
+      margin-bottom: 16px;
+    }
+    h1 {
+      margin: 0 0 10px 0;
+      font-size: clamp(22px, 3.6vw, 28px);
+      line-height: 1.36;
+      letter-spacing: -0.015em;
+      font-weight: 700;
+    }
+    .orig-title {
+      margin: 0 0 10px 0;
+      font-size: 13px;
+      color: var(--muted);
+      line-height: 1.5;
+    }
+    .byline {
+      margin: 0 0 22px 0;
+      font-size: 13px;
+      color: var(--muted);
+      padding-bottom: 16px;
+      border-bottom: 1px solid var(--border);
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 8px;
+    }
+    .cred-pill {
+      display: inline-block;
+      padding: 1px 8px;
+      border-radius: 4px;
+      background: var(--pill-bg);
+      color: var(--text);
+      font-size: 12px;
+      font-weight: 500;
+    }
+    .tldr {
+      background: var(--callout-bg);
+      border-left: 3px solid var(--muted);
+      border-radius: 0 8px 8px 0;
+      padding: 14px 16px;
+      margin: 0 0 26px 0;
+      font-size: 15px;
+      line-height: 1.72;
+    }
+    .tldr strong {
+      display: block;
+      font-size: 12px;
+      color: var(--muted);
+      margin-bottom: 4px;
+      letter-spacing: 0.04em;
+    }
+    .tldr p { margin: 0; }
+    .art-sec { margin: 26px 0; }
+    .art-sec h2 {
+      margin: 0 0 12px 0;
+      font-size: 16.5px;
+      font-weight: 700;
+      color: var(--text);
+      line-height: 1.4;
+      padding-bottom: 6px;
+      border-bottom: 1px solid var(--border);
+    }
+    .art-sec p {
+      margin: 0 0 13px 0;
+      font-size: 15.5px;
+      line-height: 1.8;
+    }
+    .art-sec ul {
+      margin: 6px 0 14px 0;
+      padding-left: 22px;
+      font-size: 15.5px;
+      line-height: 1.78;
+    }
+    .art-sec li { margin-bottom: 8px; }
+    .paper-fig {
+      margin: 14px 0 20px 0;
+      padding: 12px;
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      background: var(--callout-bg);
+    }
+    .paper-fig img {
+      max-width: 100%;
+      height: auto;
+      display: block;
+      margin: 0 auto;
+      border-radius: 6px;
+    }
+    .paper-fig figcaption {
+      margin: 10px 4px 0 4px;
+      font-size: 13px;
+      line-height: 1.6;
+      color: var(--text);
+    }
+    .orig-fig-cap {
+      display: block;
+      margin-top: 4px;
+      font-size: 12px;
+      color: var(--muted);
+      line-height: 1.5;
+    }
+    .flow-card {
+      margin: 14px 0 18px 0;
+      padding: 16px;
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      background: var(--callout-bg);
+    }
+    .flow-title {
+      font-size: 13px;
+      font-weight: 700;
+      color: var(--text);
+      margin-bottom: 12px;
+      letter-spacing: 0.01em;
+    }
+    .flow-steps {
+      display: flex;
+      flex-direction: column;
+      align-items: stretch;
+    }
+    .flow-step {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 11px 14px;
+    }
+    .flow-stage {
+      font-size: 11.5px;
+      color: var(--muted);
+      margin-bottom: 2px;
+    }
+    .flow-label {
+      font-size: 14.5px;
+      font-weight: 700;
+      line-height: 1.4;
+      color: var(--text);
+    }
+    .flow-detail {
+      font-size: 13.5px;
+      color: var(--muted);
+      line-height: 1.55;
+      margin-top: 2px;
+    }
+    .flow-conn {
+      display: flex;
+      justify-content: center;
+      padding: 4px 0;
+      color: var(--muted);
+      opacity: 0.75;
+    }
+    .art-takeaways {
+      background: var(--callout-bg);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 16px 20px 8px;
+    }
+    .art-takeaways h2 { border-bottom-color: var(--border); }
+    .art-foot {
+      margin-top: 30px;
+      padding-top: 18px;
+      border-top: 1px solid var(--border);
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      font-size: 13px;
+    }
+    .btn-link {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 8px 14px;
+      border-radius: 8px;
+      border: 1px solid var(--border);
+      background: var(--bg);
+      text-decoration: none;
+      font-weight: 600;
+      font-size: 13px;
+    }
+    .btn-link:hover { border-color: var(--muted); }
+    .btn-rss {
+      background: var(--primary);
+      color: var(--primary-text);
+      border-color: var(--primary);
+    }
+  </style>
+</head>
+<body>
+  <div class="art-wrap">
+    <nav class="top-nav">
+      <a href="../">← 返回首页</a>
+      <a href="../issues/2027-01-01.html">本期合集 #003（2027-01-01）</a>
+    </nav>
+    <article class="article-card">
+      <div class="meta-row">
+        <span class="badge badge-score score-mid">84 分</span>
+        <span class="badge badge-col">Kaggle 观察</span>
+        <span class="badge badge-tag">数据与避坑</span>
+        <span class="meta-issue">#003</span>
+      </div>
+      <h1>Backfitting 反噬：公开榜 0.74→0.72 的代价</h1>
+      <p class="orig-title">原标题：[Novartis - Breast Cancer Progression Prediction] [place holder] how to make make backfitting NOT overfitting to public LB (12赞/4评)</p>
+      <div class="byline"><span>Kaggle 讨论 · novartis-breastcancer · hengck23 · 2027-01-01 14:00 CST</span></div>
+      <div class="tldr"><strong>核心结论</strong><p>社区用 1,600 场模拟与 200 场合成竞赛实测：对公开榜 backfitting 的私榜收益约 +0.024，但仅当公开配方质量差异足够大时才成立；若配方质量相近，任何设置都帮不上忙。真实赛场证据更直接：某队把本地强 blend 加入后公开分从 0.74 滑到 0.72，而 300 例 holdout 从 0.637 升到 0.665——两个半区朝相反方向移动。</p></div>
+      <section class="art-sec"><h2>讨论背景与发起人</h2><p style="margin:0 0 12px 0;line-height:1.76;">发起人 hengck23 在 Novartis - Breast Cancer Progression Prediction 讨论区发帖，核心问题是：能否仅凭公开 LB 的 C-index 部分观测，模拟整个隐藏测试人群，并让 backfitting 不向公开榜过拟合。帖子获得 12 赞与 4 条回复，热度虽不高但信息密度极高。</p>
+<p style="margin:0 0 12px 0;line-height:1.76;">主楼把问题拆成两步：先问「如果只用公开 LB backfitting，私榜会变差多少？」再问「如何用真实人群统计先验、随机子集一致性、或患者潜空间相似性来对抗过拟合」。</p></section><section class="art-sec"><h2>各方观点与高赞评论拆解</h2><ul style="margin:8px 0 14px 0;padding-left:20px;"><li style="margin:0 0 8px 0;line-height:1.72;"><strong>hengck23 的三条防线</strong>：用已知 HR 与亚组 PFS 作先验、跨随机子集拟合一致性、学习患者潜空间后再 backfitting——本质是想把「拟合」约束在生物学合理范围内。</li><li style="margin:0 0 8px 0;line-height:1.72;"><strong>PushyanthMukkala 的模拟证据</strong>：在 1,600 场模拟竞赛中，轻度拟合公开分最多带来 +0.024 私榜提升，但前提是公开配方质量差异足够大；当配方质量相近时，任何设置都不生效。硬拟合则出现 0.82 公开 vs 0.68 私榜的断崖。</li><li style="margin:0 0 8px 0;line-height:1.72;"><strong>Vulpex0xxx 的现场证据</strong>：200 场合成竞赛显示，在打印的公开分上「解决」的混合方案比最佳单次提交高约 +0.014 公开分，但私榜 +0.000——拟合溢价蒸发，胜负沦为抛硬币。真实竞赛中某队把本地更强的 blend 加入后，公开分 0.74→0.73→0.72，而 300 例 holdout 从 0.637 升至 0.665，两个半区反向移动。</li><li style="margin:0 0 8px 0;line-height:1.72;"><strong>官方/Kaggle Staff 回复</strong>：正文未收录任何官方回应，讨论目前停留在选手间的实证交锋。</li></ul></section><section class="art-sec"><h2>赛场风向与避坑判断</h2><p style="margin:0 0 12px 0;line-height:1.76;">这场讨论暴露了一个被低估的风险：backfitting 的私榜收益高度依赖「公开配方质量差异」，而一旦配方质量趋同，拟合就变成纯噪声交易。Vulpex0xxx 的 200 场合成竞赛与真实赛场 holdout 证据互相印证——拟合溢价在私榜上归零，胜负变成抛硬币。</p>
+<p style="margin:0 0 12px 0;line-height:1.76;">对竞赛生态而言，这意味着「用公开分反推隐藏分布」的策略在 C-index 类指标下尤其危险：指标本身的非线性会让拟合方向与真实人群方向脱钩。选手若继续对公开榜做局部强拟合，很可能重蹈 0.74→0.72 的覆辙；而把资源投向先验约束（HR、亚组 PFS）与潜空间一致性，才是正文暗示的更稳路径。</p></section>
+      <section class="art-sec art-takeaways"><h2>可直接带走的要点</h2><ul><li>Backfitting 私榜收益约 +0.024 上限，且仅在公开配方质量差异大时成立；质量趋同时任何设置无效。</li><li>硬拟合公开分 0.82 对应私榜 0.68，拟合溢价在 200 场合成竞赛中蒸发为 +0.000 私榜。</li><li>真实赛场证据：本地强 blend 让公开分 0.74→0.72 而 300 例 holdout 0.637→0.665，两半区反向移动。</li></ul></section>
+      <div class="art-foot">
+        <a class="btn-link" href="https://www.kaggle.com/competitions/novartis-breastcancer/discussion/774522" target="_blank" rel="noopener noreferrer">查看原始来源 ↗</a>
+        <a class="btn-link btn-rss" href="../feed-kaggle.xml">订阅本栏 RSS</a>
+      </div>
+    </article>
+  </div>
+</body>
+</html>

@@ -91,8 +91,32 @@
   <div class="wrap">
     <nav class="top-nav"><a href="../">← 返回首页</a></nav>
     <h1>#003 每日精选合集</h1>
-    <p class="sub">2027-01-01 · 共 6 篇深度中文拆解</p>
-    <section class="col-block"><h2>《Kaggle 观察》（4 篇）</h2><div class="digest-list"><a class="digest-row" href="../articles/2027-01-01-kaggle-cd12edecdd17.html">
+    <p class="sub">2027-01-01 · 共 12 篇深度中文拆解</p>
+    <section class="col-block"><h2>《Kaggle 观察》（7 篇）</h2><div class="digest-list"><a class="digest-row" href="../articles/2027-01-01-kaggle-066cc10c18ea.html">
+                  <div class="d-meta">
+                    <span class="badge badge-score score-high">88 分</span>
+                    <span class="badge badge-tag">主办方与规则</span>
+                    <span class="meta-issue">Kaggle 讨论 · physical-engineerings-last-exam</span>
+                  </div>
+                  <h3>FAQ澄清：换模型、换harness、100M token上限怎么算</h3>
+                  <p>主办方addisonhoward澄清：dev artifacts可用任意本地模型生成、可换harness，只要Writeup记录；100M token上限是否含缓存输入引发争议，选手实测单会话可达159M。</p>
+                </a><a class="digest-row" href="../articles/2027-01-01-kaggle-81c09c7665c7.html">
+                  <div class="d-meta">
+                    <span class="badge badge-score score-mid">84 分</span>
+                    <span class="badge badge-tag">数据与避坑</span>
+                    <span class="meta-issue">Kaggle 讨论 · novartis-breastcancer</span>
+                  </div>
+                  <h3>Backfitting 反噬：公开榜 0.74→0.72 的代价</h3>
+                  <p>社区用 1,600 场模拟与 200 场合成竞赛实测：对公开榜 backfitting 的私榜收益约 +0.024，但仅当公开配方质量差异足够大时才成立；若配方质量相近，任何设置都帮不上忙。真实赛场证据更直接：某队把本地强 blend 加入后公开分从 0.74 滑到 0.72，而 300 例 holdout 从 0.637 升到 0.665——两个半区朝相反</p>
+                </a><a class="digest-row" href="../articles/2027-01-01-kaggle-1467aab67cda.html">
+                  <div class="d-meta">
+                    <span class="badge badge-score score-mid">82 分</span>
+                    <span class="badge badge-tag">新赛风向</span>
+                    <span class="meta-issue">Kaggle 官方公告</span>
+                  </div>
+                  <h3>R 退场：Kaggle 官方公告与社区反弹</h3>
+                  <p>Kaggle 官方宣布停止支持 R Notebook，理由是 R 使用率从 2015 年的三分之一降至 2026 年的不足 0.9%，且维护成本过高。社区对此反应两极，既有对时代结束的感慨，也有对通知突然、遗留问题未解决的强烈不满。</p>
+                </a><a class="digest-row" href="../articles/2027-01-01-kaggle-cd12edecdd17.html">
                   <div class="d-meta">
                     <span class="badge badge-score score-high">88 分</span>
                     <span class="badge badge-tag">新赛风向</span>
@@ -124,7 +148,23 @@
                   </div>
                   <h3>定价锁死+Opus 5.6被kit拒收：Stage 2规则暗礁</h3>
                   <p>主办方锁定全竞赛定价表并宣布100M tokens/任务上限，但kit主分支仍拒收刚加入定价表的Claude Opus 5.6，形成官方口径与本地检查的冲突。选手在1月5日截止前必须在「声明模型与kit可跑通」之间做选择，暴露了规则更新滞后于模型发布的组织漏洞。</p>
-                </a></div></section><section class="col-block"><h2>《RSI 实战专栏》（1 篇）</h2><div class="digest-list"><a class="digest-row" href="../articles/2027-01-01-rsi-cf1a181885bb.html">
+                </a></div></section><section class="col-block"><h2>《RSI 实战专栏》（4 篇）</h2><div class="digest-list"><a class="digest-row" href="../articles/2027-01-01-rsi-98c21f3eccdf.html">
+                  <div class="d-meta">
+                    <span class="badge badge-score score-high">88 分</span>
+                    <span class="badge badge-tag">Agent Harness</span>
+                    <span class="meta-issue">arXiv cs.AI+cs.LG+cs.SE+cs.CL</span>
+                  </div>
+                  <h3>屏幕录像重建应用：MontageBench 实测 7 大 Agent 上限</h3>
+                  <p>这篇用 57 个闭源应用、6871 段屏幕录像，让 Agent 从零重建应用，测的是「从行为反推软件模型」而非照视频抄界面。最强 Agent 在六个官方原生 Harness 里也只拿到 37.6% TaskPass，多数失败是功能根本没被建出来。</p>
+                </a><a class="digest-row" href="../articles/2027-01-01-rsi-ae88cc1abefe.html">
+                  <div class="d-meta">
+                    <span class="badge badge-score score-mid">84 分</span>
+                    <span class="badge badge-tag">裁判与验证</span>
+                    <span class="meta-issue">arXiv cs.AI+cs.LG+cs.SE+cs.CL</span>
+                  </div>
+                  <h3>D-POAF 四阶段框架：信息足够，治理才值钱</h3>
+                  <p>D-POAF 用 Instruct &amp; Scope、Feature Block、Prompt Action、delivery-proof 四阶段给 AI 编码 Agent 加治理，但作者自报的 10.3 分准确率差其实来自信息量而非流程本身。信息丰富的直接提示也能 6/6 全过隐藏测试，真正拉开差距的是带验收标准与安全规则的结构化上下文。</p>
+                </a><a class="digest-row" href="../articles/2027-01-01-rsi-cf1a181885bb.html">
                   <div class="d-meta">
                     <span class="badge badge-score score-high">88 分</span>
                     <span class="badge badge-tag">裁判与验证</span>
@@ -132,6 +172,14 @@
                   </div>
                   <h3>SUTRA：用松弛验证+前缀掩码，让RLVR奖励流向真正有用的推理前缀</h3>
                   <p>SUTRA 证明 RLVR 的“最终答案奖励”其实靠强化推理前缀（sound upstream trajectories）提升采样效率，并用松弛数值验证、步骤级错误定位、选择性策略损失掩码三招把这一机制做实。实验在 MATH500/AIME2025/2026 上验证：错误集中在轨迹后期， withhold 最后 1/4 的奖励保留增益、withhold 前 </p>
+                </a><a class="digest-row" href="../articles/2027-01-01-rsi-827c7d2b468d.html">
+                  <div class="d-meta">
+                    <span class="badge badge-score score-mid">86 分</span>
+                    <span class="badge badge-tag">自进化机制</span>
+                    <span class="meta-issue">HF Daily Papers</span>
+                  </div>
+                  <h3>Reflex-RUA：快慢混合+递归共进化，机器人代理降本提速</h3>
+                  <p>用 1.56M 子任务训练的 ReflexWAM 做日常动作，两个轻量 VLM 当顾问和裁判，外部代理诊断失败并迭代自身诊断流程，数据飞轮重训 wrapper。Turbo 在 RoboDojo 全 5 维 80.1% 成功率、进度分 83.5，API 成本较 RoboProbe 降 86.9%、较 HexaShell 降 31.9%。</p>
                 </a></div></section><section class="col-block"><h2>《AI 副业与实战访谈》（1 篇）</h2><div class="digest-list"><a class="digest-row" href="../articles/2027-01-01-sidehustle-585842aaab0a.html">
                   <div class="d-meta">
                     <span class="badge badge-score score-high">88 分</span>
