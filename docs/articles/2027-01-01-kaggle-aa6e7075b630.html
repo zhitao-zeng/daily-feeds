@@ -1,0 +1,319 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8"/>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>定价锁死+Opus 5.6被kit拒收：Stage 2规则暗礁 · 《Kaggle 观察》</title>
+  <meta name="description" content="主办方锁定全竞赛定价表并宣布100M tokens/任务上限，但kit主分支仍拒收刚加入定价表的Claude Opus 5.6，形成官方口径与本地检查的冲突。选手在1月5日截止前必须在「声明模型与kit可跑通」之间做选择，暴露了规则更新滞后于模型发布的组织漏洞。"/>
+  <style>
+    :root {
+      --bg: #faf9f6;
+      --card: #ffffff;
+      --text: #1c1917;
+      --muted: #57534e;
+      --border: #e7e5e4;
+      --pill-bg: #f1f0ec;
+      --primary: #1c1917;
+      --primary-text: #faf9f6;
+      --code-bg: #f5f4f0;
+      --callout-bg: #f5f4f0;
+      --shadow: 0 1px 2px rgba(28, 25, 23, 0.04);
+      --score-high-bg: rgba(16, 185, 129, 0.12);
+      --score-high-fg: #0f766e;
+      --score-high-bd: rgba(16, 185, 129, 0.30);
+      --score-mid-bg: rgba(217, 119, 6, 0.11);
+      --score-mid-fg: #b45309;
+      --score-mid-bd: rgba(217, 119, 6, 0.30);
+    }
+    @media (prefers-color-scheme: dark) {
+      :root {
+        --bg: #0f1115;
+        --card: #161a22;
+        --text: #e7e5e4;
+        --muted: #a8a29e;
+        --border: #272d38;
+        --pill-bg: #202530;
+        --primary: #e7e5e4;
+        --primary-text: #0f1115;
+        --code-bg: #12151c;
+        --callout-bg: #1b2029;
+        --shadow: 0 1px 3px rgba(0, 0, 0, 0.30);
+        --score-high-bg: rgba(16, 185, 129, 0.16);
+        --score-high-fg: #6ee7b7;
+        --score-high-bd: rgba(110, 231, 183, 0.28);
+        --score-mid-bg: rgba(245, 158, 11, 0.15);
+        --score-mid-fg: #fcd34d;
+        --score-mid-bd: rgba(252, 211, 77, 0.28);
+      }
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      font-family: -apple-system, BlinkMacSystemFont, "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", "Noto Sans CJK SC", sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      line-height: 1.8;
+      -webkit-font-smoothing: antialiased;
+    }
+    a { color: inherit; }
+    .badge {
+      display: inline-block;
+      padding: 2px 8px;
+      border-radius: 5px;
+      font-size: 12px;
+      font-weight: 600;
+      line-height: 1.45;
+    }
+    .badge-col { background: var(--pill-bg); color: var(--text); border: 1px solid var(--border); }
+    .badge-tag { border: 1px solid var(--border); color: var(--muted); background: transparent; font-weight: 500; }
+    .badge-score { background: var(--pill-bg); color: var(--text); border: 1px solid var(--border); }
+    .badge-score.score-high { background: var(--score-high-bg); color: var(--score-high-fg); border-color: var(--score-high-bd); }
+    .badge-score.score-mid { background: var(--score-mid-bg); color: var(--score-mid-fg); border-color: var(--score-mid-bd); }
+    .meta-issue { font-size: 12.5px; color: var(--muted); }
+    .art-wrap {
+      max-width: 700px;
+      margin: 0 auto;
+      padding: 28px 20px 72px;
+    }
+    .top-nav {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      margin-bottom: 24px;
+      font-size: 13px;
+      color: var(--muted);
+    }
+    .top-nav a {
+      text-decoration: none;
+      font-weight: 500;
+    }
+    .top-nav a:hover { color: var(--text); text-decoration: underline; }
+    .article-card {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: clamp(22px, 4vw, 40px);
+      box-shadow: var(--shadow);
+    }
+    .meta-row {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 7px;
+      margin-bottom: 16px;
+    }
+    h1 {
+      margin: 0 0 10px 0;
+      font-size: clamp(22px, 3.6vw, 28px);
+      line-height: 1.36;
+      letter-spacing: -0.015em;
+      font-weight: 700;
+    }
+    .orig-title {
+      margin: 0 0 10px 0;
+      font-size: 13px;
+      color: var(--muted);
+      line-height: 1.5;
+    }
+    .byline {
+      margin: 0 0 22px 0;
+      font-size: 13px;
+      color: var(--muted);
+      padding-bottom: 16px;
+      border-bottom: 1px solid var(--border);
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 8px;
+    }
+    .cred-pill {
+      display: inline-block;
+      padding: 1px 8px;
+      border-radius: 4px;
+      background: var(--pill-bg);
+      color: var(--text);
+      font-size: 12px;
+      font-weight: 500;
+    }
+    .tldr {
+      background: var(--callout-bg);
+      border-left: 3px solid var(--muted);
+      border-radius: 0 8px 8px 0;
+      padding: 14px 16px;
+      margin: 0 0 26px 0;
+      font-size: 15px;
+      line-height: 1.72;
+    }
+    .tldr strong {
+      display: block;
+      font-size: 12px;
+      color: var(--muted);
+      margin-bottom: 4px;
+      letter-spacing: 0.04em;
+    }
+    .tldr p { margin: 0; }
+    .art-sec { margin: 26px 0; }
+    .art-sec h2 {
+      margin: 0 0 12px 0;
+      font-size: 16.5px;
+      font-weight: 700;
+      color: var(--text);
+      line-height: 1.4;
+      padding-bottom: 6px;
+      border-bottom: 1px solid var(--border);
+    }
+    .art-sec p {
+      margin: 0 0 13px 0;
+      font-size: 15.5px;
+      line-height: 1.8;
+    }
+    .art-sec ul {
+      margin: 6px 0 14px 0;
+      padding-left: 22px;
+      font-size: 15.5px;
+      line-height: 1.78;
+    }
+    .art-sec li { margin-bottom: 8px; }
+    .paper-fig {
+      margin: 14px 0 20px 0;
+      padding: 12px;
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      background: var(--callout-bg);
+    }
+    .paper-fig img {
+      max-width: 100%;
+      height: auto;
+      display: block;
+      margin: 0 auto;
+      border-radius: 6px;
+    }
+    .paper-fig figcaption {
+      margin: 10px 4px 0 4px;
+      font-size: 13px;
+      line-height: 1.6;
+      color: var(--text);
+    }
+    .orig-fig-cap {
+      display: block;
+      margin-top: 4px;
+      font-size: 12px;
+      color: var(--muted);
+      line-height: 1.5;
+    }
+    .flow-card {
+      margin: 14px 0 18px 0;
+      padding: 16px;
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      background: var(--callout-bg);
+    }
+    .flow-title {
+      font-size: 13px;
+      font-weight: 700;
+      color: var(--text);
+      margin-bottom: 12px;
+      letter-spacing: 0.01em;
+    }
+    .flow-steps {
+      display: flex;
+      flex-direction: column;
+      align-items: stretch;
+    }
+    .flow-step {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 11px 14px;
+    }
+    .flow-stage {
+      font-size: 11.5px;
+      color: var(--muted);
+      margin-bottom: 2px;
+    }
+    .flow-label {
+      font-size: 14.5px;
+      font-weight: 700;
+      line-height: 1.4;
+      color: var(--text);
+    }
+    .flow-detail {
+      font-size: 13.5px;
+      color: var(--muted);
+      line-height: 1.55;
+      margin-top: 2px;
+    }
+    .flow-conn {
+      display: flex;
+      justify-content: center;
+      padding: 4px 0;
+      color: var(--muted);
+      opacity: 0.75;
+    }
+    .art-takeaways {
+      background: var(--callout-bg);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 16px 20px 8px;
+    }
+    .art-takeaways h2 { border-bottom-color: var(--border); }
+    .art-foot {
+      margin-top: 30px;
+      padding-top: 18px;
+      border-top: 1px solid var(--border);
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      font-size: 13px;
+    }
+    .btn-link {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 8px 14px;
+      border-radius: 8px;
+      border: 1px solid var(--border);
+      background: var(--bg);
+      text-decoration: none;
+      font-weight: 600;
+      font-size: 13px;
+    }
+    .btn-link:hover { border-color: var(--muted); }
+    .btn-rss {
+      background: var(--primary);
+      color: var(--primary-text);
+      border-color: var(--primary);
+    }
+  </style>
+</head>
+<body>
+  <div class="art-wrap">
+    <nav class="top-nav">
+      <a href="../">← 返回首页</a>
+      <a href="../issues/2027-01-01.html">本期合集 #003（2027-01-01）</a>
+    </nav>
+    <article class="article-card">
+      <div class="meta-row">
+        <span class="badge badge-score score-mid">83 分</span>
+        <span class="badge badge-col">Kaggle 观察</span>
+        <span class="badge badge-tag">主办方与规则</span>
+        <span class="meta-issue">#003</span>
+      </div>
+      <h1>定价锁死+Opus 5.6被kit拒收：Stage 2规则暗礁</h1>
+      <p class="orig-title">原标题：[Google - Agent Harness on Physical-Engineering&#x27;s Last Exam] Model Pricing Clarification (6赞/15评)</p>
+      <div class="byline"><span>Kaggle 讨论 · physical-engineerings-last-exam · addisonhoward · 2027-01-01 08:00 CST</span></div>
+      <div class="tldr"><strong>核心结论</strong><p>主办方锁定全竞赛定价表并宣布100M tokens/任务上限，但kit主分支仍拒收刚加入定价表的Claude Opus 5.6，形成官方口径与本地检查的冲突。选手在1月5日截止前必须在「声明模型与kit可跑通」之间做选择，暴露了规则更新滞后于模型发布的组织漏洞。</p></div>
+      <section class="art-sec"><h2>讨论背景与发起人</h2><ul style="margin:8px 0 14px 0;padding-left:20px;"><li style="margin:0 0 8px 0;line-height:1.72;"><strong>发起人与热度</strong>：本帖由 Addison Howard（竞赛方核心成员）于 2026-11-24 发布在 Google - Agent Harness on Physical-Engineering&#x27;s Last Exam 论坛，截至 2027-01-01 共 6 赞 / 15 回复。</li><li style="margin:0 0 8px 0;line-height:1.72;"><strong>为什么重要</strong>：该竞赛的 judges 沿 Pareto 曲线评估，定价是曲线的一个坐标轴；模型促销价可能随时变动，主办方决定「以本表为准、竞赛期间不变」，让选手能提前算账。</li><li style="margin:0 0 8px 0;line-height:1.72;"><strong>定价表细节</strong>：表内 14 个模型按 1M tokens 计价，如 Gemini 4 Carbon 输入 $4.00/输出 $20.00/缓存输入 $0.20；gpt-oss 120B 最便宜（$0.09/$0.36）；Claude Opus 5.6 与 Opus 5.5 同价（$4/$20）；Gemini 3.1 Pro 超 200K 后跳至 $4/$18/$0.40。</li><li style="margin:0 0 8px 0;line-height:1.72;"><strong>更新节奏</strong>：12-30 补入 Gemini Helium、Claude Opus 5.6、Claude Sonnet 5.6，但只加新模型、不改旧价。</li></ul></section><section class="art-sec"><h2>各方观点与高赞评论拆解</h2><ul style="margin:8px 0 14px 0;padding-left:20px;"><li style="margin:0 0 8px 0;line-height:1.72;"><strong>Thibault Gillard（3赞）</strong> 追问 Stage 2 推理约束：是否有每任务 token/调用/成本硬上限、RPM/TPM/并发限制、同一 approved model 能否多实例并行、成本是否只用于 Pareto 排名。</li><li style="margin:0 0 8px 0;line-height:1.72;"><strong>Addison Howard 官方回复</strong>：每任务上限 100M tokens（输入+输出合计），外加 6 小时 wall-clock；超出后没有独立 dollar budget；成本只进 Stage 2 性能-成本 Pareto 前沿。</li><li style="margin:0 0 8px 0;line-height:1.72;"><strong>mirko politi（2赞）</strong> 指出一个矛盾：leaderboard 把 Gemini 4 Neon 标为 XHIGH，但 docs/models.md 说 high 是 Gemini 最高档；问 evaluation gateway 是否像 kit 的 model_proxy 那样透传 thinkingConfig.thinkingLevel: &quot;XHIGH&quot;，还是被压成 HIGH。</li><li style="margin:0 0 8px 0;line-height:1.72;"><strong>David Babu 追问</strong>：选 Hydrogen 时跑 Tier 3 还是 Tier 1/2，决定 harness 要不要按 RPM/TPM 设计并行度。</li><li style="margin:0 0 8px 0;line-height:1.72;"><strong>Pranay Joshi（0赞但关键）</strong>：kit 主分支 commit 40357c9 没列 google-cloud/claude-opus-5-6，kit check 会拒收声明它的 submission.yaml；问 1 月 5 日前 kit 会不会更新，若不更新能否带着本地检查失败仍提交。</li><li style="margin:0 0 8px 0;line-height:1.72;"><strong>milk frog elf</strong> 提醒 Helium 12-21 才进 sponsored models，定价表 12-30 才补，呼吁尽早补全以免赶在截止前慌乱。</li></ul></section><section class="art-sec"><h2>赛场风向与避坑判断</h2><ul style="margin:8px 0 14px 0;padding-left:20px;"><li style="margin:0 0 8px 0;line-height:1.72;"><strong>规则风险</strong>：定价表「只增不改」意味着选手一旦选错模型，后续促销变动无法利用；100M tokens 上限虽高，但 6 小时 wall-clock 才是真实瓶颈，长链多步 harness 容易撞墙。</li><li style="margin:0 0 8px 0;line-height:1.72;"><strong>kit 滞后漏洞</strong>：Opus 5.6 已进定价表却被 commit 40357c9 的 kit 拒收，说明 sponsored-model 白名单与定价表更新不同步；选手若按定价表选 Opus 5.6，本地 check 就过不了，形成「官方认、kit 不认」的夹心层。</li><li style="margin:0 0 8px 0;line-height:1.72;"><strong>风向判断</strong>：Stage 2 的 Pareto 评估把成本变成正式指标，选手不能再只冲 accuracy；同时 rate limit 细节未完全公开（RPM/TPM/Tier 归属仍模糊），harness 设计必须留足并发余量。1 月 5 日截止前，「声明模型」与「kit 可跑通」的匹配问题大概率还会发酵，建议盯紧 kit 主分支是否回补 Opus 5.6/Sonnet 5.6 条目。</li></ul></section>
+      <section class="art-sec art-takeaways"><h2>可直接带走的要点</h2><ul><li>定价表 12-30 才补 Opus 5.6/Sonnet 5.6，但 kit 主分支 commit 40357c9 仍拒收该模型——声明模型与 kit 白名单不同步，1 月 5 日前提交前必须确认 kit 已更新。</li><li>Stage 2 每任务 100M tokens（输入+输出）+ 6 小时 wall-clock，无独立 dollar budget；成本只进 Pareto 前沿，但推理时长与并发受 rate limit 约束，harness 设计要按 Tier 3 保守估算。</li><li>Gemini 4 Neon 的 thinkingLevel 在 leaderboard 标 XHIGH、docs 说 high 是最高档，evaluation gateway 是否透传 XHIGH 未确认——选 Neon 跑高 thinking 前需验证 kit 的 model_proxy 行为，避免实际档位被压级。</li></ul></section>
+      <div class="art-foot">
+        <a class="btn-link" href="https://www.kaggle.com/competitions/physical-engineerings-last-exam/discussion/761530" target="_blank" rel="noopener noreferrer">查看原始来源 ↗</a>
+        <a class="btn-link btn-rss" href="../feed-kaggle.xml">订阅本栏 RSS</a>
+      </div>
+    </article>
+  </div>
+</body>
+</html>

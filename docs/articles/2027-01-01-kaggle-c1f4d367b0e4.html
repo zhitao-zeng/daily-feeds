@@ -1,0 +1,326 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8"/>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>Santa 2026 抖榜真相：3070 一天掉 4k，拼的是搜索策略 · 《Kaggle 观察》</title>
+  <meta name="description" content="Santa 2026 社区用 Jason Scheffel 单日 124k→120k 的 GPU 实测与 Yubo WANG 单卡 RTX 4090D 持续减成本的经验，把「Gold 靠算力」的直觉翻转为「搜索策略与起始解质量」之争。Yubo 的「每半小时省约 30 成本、每天领先公榜约 1k」量化记录，成为这场讨论里"/>
+  <style>
+    :root {
+      --bg: #faf9f6;
+      --card: #ffffff;
+      --text: #1c1917;
+      --muted: #57534e;
+      --border: #e7e5e4;
+      --pill-bg: #f1f0ec;
+      --primary: #1c1917;
+      --primary-text: #faf9f6;
+      --code-bg: #f5f4f0;
+      --callout-bg: #f5f4f0;
+      --shadow: 0 1px 2px rgba(28, 25, 23, 0.04);
+      --score-high-bg: rgba(16, 185, 129, 0.12);
+      --score-high-fg: #0f766e;
+      --score-high-bd: rgba(16, 185, 129, 0.30);
+      --score-mid-bg: rgba(217, 119, 6, 0.11);
+      --score-mid-fg: #b45309;
+      --score-mid-bd: rgba(217, 119, 6, 0.30);
+    }
+    @media (prefers-color-scheme: dark) {
+      :root {
+        --bg: #0f1115;
+        --card: #161a22;
+        --text: #e7e5e4;
+        --muted: #a8a29e;
+        --border: #272d38;
+        --pill-bg: #202530;
+        --primary: #e7e5e4;
+        --primary-text: #0f1115;
+        --code-bg: #12151c;
+        --callout-bg: #1b2029;
+        --shadow: 0 1px 3px rgba(0, 0, 0, 0.30);
+        --score-high-bg: rgba(16, 185, 129, 0.16);
+        --score-high-fg: #6ee7b7;
+        --score-high-bd: rgba(110, 231, 183, 0.28);
+        --score-mid-bg: rgba(245, 158, 11, 0.15);
+        --score-mid-fg: #fcd34d;
+        --score-mid-bd: rgba(252, 211, 77, 0.28);
+      }
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      font-family: -apple-system, BlinkMacSystemFont, "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", "Noto Sans CJK SC", sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      line-height: 1.8;
+      -webkit-font-smoothing: antialiased;
+    }
+    a { color: inherit; }
+    .badge {
+      display: inline-block;
+      padding: 2px 8px;
+      border-radius: 5px;
+      font-size: 12px;
+      font-weight: 600;
+      line-height: 1.45;
+    }
+    .badge-col { background: var(--pill-bg); color: var(--text); border: 1px solid var(--border); }
+    .badge-tag { border: 1px solid var(--border); color: var(--muted); background: transparent; font-weight: 500; }
+    .badge-score { background: var(--pill-bg); color: var(--text); border: 1px solid var(--border); }
+    .badge-score.score-high { background: var(--score-high-bg); color: var(--score-high-fg); border-color: var(--score-high-bd); }
+    .badge-score.score-mid { background: var(--score-mid-bg); color: var(--score-mid-fg); border-color: var(--score-mid-bd); }
+    .meta-issue { font-size: 12.5px; color: var(--muted); }
+    .art-wrap {
+      max-width: 700px;
+      margin: 0 auto;
+      padding: 28px 20px 72px;
+    }
+    .top-nav {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      margin-bottom: 24px;
+      font-size: 13px;
+      color: var(--muted);
+    }
+    .top-nav a {
+      text-decoration: none;
+      font-weight: 500;
+    }
+    .top-nav a:hover { color: var(--text); text-decoration: underline; }
+    .article-card {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: clamp(22px, 4vw, 40px);
+      box-shadow: var(--shadow);
+    }
+    .meta-row {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 7px;
+      margin-bottom: 16px;
+    }
+    h1 {
+      margin: 0 0 10px 0;
+      font-size: clamp(22px, 3.6vw, 28px);
+      line-height: 1.36;
+      letter-spacing: -0.015em;
+      font-weight: 700;
+    }
+    .orig-title {
+      margin: 0 0 10px 0;
+      font-size: 13px;
+      color: var(--muted);
+      line-height: 1.5;
+    }
+    .byline {
+      margin: 0 0 22px 0;
+      font-size: 13px;
+      color: var(--muted);
+      padding-bottom: 16px;
+      border-bottom: 1px solid var(--border);
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 8px;
+    }
+    .cred-pill {
+      display: inline-block;
+      padding: 1px 8px;
+      border-radius: 4px;
+      background: var(--pill-bg);
+      color: var(--text);
+      font-size: 12px;
+      font-weight: 500;
+    }
+    .tldr {
+      background: var(--callout-bg);
+      border-left: 3px solid var(--muted);
+      border-radius: 0 8px 8px 0;
+      padding: 14px 16px;
+      margin: 0 0 26px 0;
+      font-size: 15px;
+      line-height: 1.72;
+    }
+    .tldr strong {
+      display: block;
+      font-size: 12px;
+      color: var(--muted);
+      margin-bottom: 4px;
+      letter-spacing: 0.04em;
+    }
+    .tldr p { margin: 0; }
+    .art-sec { margin: 26px 0; }
+    .art-sec h2 {
+      margin: 0 0 12px 0;
+      font-size: 16.5px;
+      font-weight: 700;
+      color: var(--text);
+      line-height: 1.4;
+      padding-bottom: 6px;
+      border-bottom: 1px solid var(--border);
+    }
+    .art-sec p {
+      margin: 0 0 13px 0;
+      font-size: 15.5px;
+      line-height: 1.8;
+    }
+    .art-sec ul {
+      margin: 6px 0 14px 0;
+      padding-left: 22px;
+      font-size: 15.5px;
+      line-height: 1.78;
+    }
+    .art-sec li { margin-bottom: 8px; }
+    .paper-fig {
+      margin: 14px 0 20px 0;
+      padding: 12px;
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      background: var(--callout-bg);
+    }
+    .paper-fig img {
+      max-width: 100%;
+      height: auto;
+      display: block;
+      margin: 0 auto;
+      border-radius: 6px;
+    }
+    .paper-fig figcaption {
+      margin: 10px 4px 0 4px;
+      font-size: 13px;
+      line-height: 1.6;
+      color: var(--text);
+    }
+    .orig-fig-cap {
+      display: block;
+      margin-top: 4px;
+      font-size: 12px;
+      color: var(--muted);
+      line-height: 1.5;
+    }
+    .flow-card {
+      margin: 14px 0 18px 0;
+      padding: 16px;
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      background: var(--callout-bg);
+    }
+    .flow-title {
+      font-size: 13px;
+      font-weight: 700;
+      color: var(--text);
+      margin-bottom: 12px;
+      letter-spacing: 0.01em;
+    }
+    .flow-steps {
+      display: flex;
+      flex-direction: column;
+      align-items: stretch;
+    }
+    .flow-step {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 11px 14px;
+    }
+    .flow-stage {
+      font-size: 11.5px;
+      color: var(--muted);
+      margin-bottom: 2px;
+    }
+    .flow-label {
+      font-size: 14.5px;
+      font-weight: 700;
+      line-height: 1.4;
+      color: var(--text);
+    }
+    .flow-detail {
+      font-size: 13.5px;
+      color: var(--muted);
+      line-height: 1.55;
+      margin-top: 2px;
+    }
+    .flow-conn {
+      display: flex;
+      justify-content: center;
+      padding: 4px 0;
+      color: var(--muted);
+      opacity: 0.75;
+    }
+    .art-takeaways {
+      background: var(--callout-bg);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 16px 20px 8px;
+    }
+    .art-takeaways h2 { border-bottom-color: var(--border); }
+    .art-foot {
+      margin-top: 30px;
+      padding-top: 18px;
+      border-top: 1px solid var(--border);
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      font-size: 13px;
+    }
+    .btn-link {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 8px 14px;
+      border-radius: 8px;
+      border: 1px solid var(--border);
+      background: var(--bg);
+      text-decoration: none;
+      font-weight: 600;
+      font-size: 13px;
+    }
+    .btn-link:hover { border-color: var(--muted); }
+    .btn-rss {
+      background: var(--primary);
+      color: var(--primary-text);
+      border-color: var(--primary);
+    }
+  </style>
+</head>
+<body>
+  <div class="art-wrap">
+    <nav class="top-nav">
+      <a href="../">← 返回首页</a>
+      <a href="../issues/2027-01-01.html">本期合集 #003（2027-01-01）</a>
+    </nav>
+    <article class="article-card">
+      <div class="meta-row">
+        <span class="badge badge-score score-mid">84 分</span>
+        <span class="badge badge-col">Kaggle 观察</span>
+        <span class="badge badge-tag">数据与避坑</span>
+        <span class="meta-issue">#003</span>
+      </div>
+      <h1>Santa 2026 抖榜真相：3070 一天掉 4k，拼的是搜索策略</h1>
+      <p class="orig-title">原标题：[Santa 2026 - The Elf Calculator] Compute is not all you need (7赞/10评)</p>
+      <div class="byline"><span>Kaggle 讨论 · santa-2026 · fairlanderflick · 2027-01-01 08:00 CST</span></div>
+      <div class="tldr"><strong>核心结论</strong><p>Santa 2026 社区用 Jason Scheffel 单日 124k→120k 的 GPU 实测与 Yubo WANG 单卡 RTX 4090D 持续减成本的经验，把「Gold 靠算力」的直觉翻转为「搜索策略与起始解质量」之争。Yubo 的「每半小时省约 30 成本、每天领先公榜约 1k」量化记录，成为这场讨论里最硬的数据锚点。</p></div>
+      <section class="art-sec"><h2>讨论背景与发起人</h2><p style="margin:0 0 12px 0;line-height:1.76;">2026-12-25，Ugur Tasdan 在 Santa 2026 - The Elf Calculator 板块发帖《Compute is not all you need》，质疑 Top 10 并非靠「 insane compute 」，而是「造一台为任务优化的引擎并反复调校」。帖子获 7 赞 / 10 回复，2027-01-01 仍在互动。</p>
+<p style="margin:0 0 12px 0;line-height:1.76;">Ugur 自述刚入坑，困惑「为什么我们一直拿不到 Gold」，并主动排除「别人起步早」的解释，邀请社区给出替代答案。</p></section><section class="art-sec"><h2>各方观点与高赞评论拆解</h2><ul style="margin:8px 0 14px 0;padding-left:20px;"><li style="margin:0 0 8px 0;line-height:1.72;"><strong>Jason Scheffel（16 赞，2026-12-25）</strong>：用自身实验反驳纯算力论——「从 124k 降到 120k 的一天里，一半成绩来自一块 3070」，并认为另一半即使不扩算力也会自然出现，只是更慢。其核心论点是「算力只是加速器，不是胜负手」。</li></ul>
+<ul style="margin:8px 0 14px 0;padding-left:20px;"><li style="margin:0 0 8px 0;line-height:1.72;"><strong>Ugur 追问（0 赞）</strong>：把 Jason 的话提炼为「是战术而非暴力搜索？必须把 LLM 引向真正有益的方向」。这一追问把讨论从「要不要买卡」转向「LLM 搜索的引导质量」。</li></ul>
+<ul style="margin:8px 0 14px 0;padding-left:20px;"><li style="margin:0 0 8px 0;line-height:1.72;"><strong>Yubo WANG（0 赞，2026-12-28，排名约第 100）</strong>：给出全讨论最具体的量化记录——单卡 RTX 4090D 上，早期正确搜索策略「每半小时把总成本降低约 30」，几天内领先公榜约 1k；即便进入瓶颈期，「每小时仍能平均削减约 10 成本」。其关键经验是「持续 redesign 搜索策略 + 保证高质量起始解的稳定供给」。</li></ul>
+<ul style="margin:8px 0 14px 0;padding-left:20px;"><li style="margin:0 0 8px 0;line-height:1.72;"><strong>Harshini Reddy（0 赞）</strong>：点出 Yubo 经验中最反直觉的部分——「我一直在把同一搜索跑更久，但起始解质量才是关键」。她追问起始解该选「更短」还是「与当前最优不同」，暴露了社区对「起始解选择标准」尚无共识。</li></ul>
+<ul style="margin:8px 0 14px 0;padding-left:20px;"><li style="margin:0 0 8px 0;line-height:1.72;"><strong>Gandalf7777（0 赞，2026-12-30）</strong>：以自身双 3090 配置对照——「GPU 上测试大量小改动，但最佳结果反而来自 CPU」，进一步瓦解「GPU 越大越好」的直觉。</li></ul></section><section class="art-sec"><h2>赛场风向与避坑判断</h2><p style="margin:0 0 12px 0;line-height:1.76;">这场讨论暴露了 Santa 2026 的一个生态信号：公榜排名正在被「搜索策略迭代速度」而非「硬件堆料」拉开。Yubo 的「每半小时省 30、每天领先 1k」意味着，即使没有多卡，策略型选手也能在数天内从公榜中游冲到 Top 100——这对资源有限的选手是利好，对依赖 brute force 的选手是警告。</p>
+<p style="margin:0 0 12px 0;line-height:1.76;">对「抖榜」的启示：Jason 单日 4k 的波动证明，公榜成绩对「起始解质量」和「搜索方向」极度敏感，单日大幅变动不等于实力跃迁，更可能是策略切换或起始解分布变化。选手应把「起始解池」视为核心资产，而非单纯追求更长训练时间。</p>
+<p style="margin:0 0 12px 0;line-height:1.76;">对赛事的长期影响：若「策略迭代」成为主要胜负手，主办方未来可能需要更细粒度的指标（如成本/效率曲线）来区分「真优化」与「运气性抖榜」，否则公榜的排名稳定性会继续受到挑战。</p></section>
+      <section class="art-sec art-takeaways"><h2>可直接带走的要点</h2><ul><li>Jason Scheffel 的 3070 单日 124k→120k 实验证明：算力是加速器，搜索策略才是胜负手，扩卡只解决一半问题。</li><li>Yubo WANG 的量化记录（每半小时省约 30 成本、每天领先公榜约 1k）表明：单卡 RTX 4090D + 持续策略迭代，足以在数天内冲进 Top 100。</li><li>起始解质量是社区共识中的关键变量，但「选更短」还是「选更不同」尚无定论，建议把起始解池当作核心资产而非训练时长。</li></ul></section>
+      <div class="art-foot">
+        <a class="btn-link" href="https://www.kaggle.com/competitions/santa-2026/discussion/772584" target="_blank" rel="noopener noreferrer">查看原始来源 ↗</a>
+        <a class="btn-link btn-rss" href="../feed-kaggle.xml">订阅本栏 RSS</a>
+      </div>
+    </article>
+  </div>
+</body>
+</html>

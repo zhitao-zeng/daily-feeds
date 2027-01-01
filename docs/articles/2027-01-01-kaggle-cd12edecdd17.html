@@ -1,0 +1,319 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8"/>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>GGA 赛制建议引战：探索期、本地 20 游戏、专用求解器陷阱 · 《Kaggle 观察》</title>
+  <meta name="description" content="hengck23 以 Gemma SWE 赛为鉴，提议 GGA 拆分为探索期+计分期并开放仅跑公开测试，获 Tong Hui Kang、Matin Urdu 等补充；Дворкин Евгений 用 0.429→82.07% 本地分反证专用求解器可能过拟合本地榜。"/>
+  <style>
+    :root {
+      --bg: #faf9f6;
+      --card: #ffffff;
+      --text: #1c1917;
+      --muted: #57534e;
+      --border: #e7e5e4;
+      --pill-bg: #f1f0ec;
+      --primary: #1c1917;
+      --primary-text: #faf9f6;
+      --code-bg: #f5f4f0;
+      --callout-bg: #f5f4f0;
+      --shadow: 0 1px 2px rgba(28, 25, 23, 0.04);
+      --score-high-bg: rgba(16, 185, 129, 0.12);
+      --score-high-fg: #0f766e;
+      --score-high-bd: rgba(16, 185, 129, 0.30);
+      --score-mid-bg: rgba(217, 119, 6, 0.11);
+      --score-mid-fg: #b45309;
+      --score-mid-bd: rgba(217, 119, 6, 0.30);
+    }
+    @media (prefers-color-scheme: dark) {
+      :root {
+        --bg: #0f1115;
+        --card: #161a22;
+        --text: #e7e5e4;
+        --muted: #a8a29e;
+        --border: #272d38;
+        --pill-bg: #202530;
+        --primary: #e7e5e4;
+        --primary-text: #0f1115;
+        --code-bg: #12151c;
+        --callout-bg: #1b2029;
+        --shadow: 0 1px 3px rgba(0, 0, 0, 0.30);
+        --score-high-bg: rgba(16, 185, 129, 0.16);
+        --score-high-fg: #6ee7b7;
+        --score-high-bd: rgba(110, 231, 183, 0.28);
+        --score-mid-bg: rgba(245, 158, 11, 0.15);
+        --score-mid-fg: #fcd34d;
+        --score-mid-bd: rgba(252, 211, 77, 0.28);
+      }
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      font-family: -apple-system, BlinkMacSystemFont, "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", "Noto Sans CJK SC", sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      line-height: 1.8;
+      -webkit-font-smoothing: antialiased;
+    }
+    a { color: inherit; }
+    .badge {
+      display: inline-block;
+      padding: 2px 8px;
+      border-radius: 5px;
+      font-size: 12px;
+      font-weight: 600;
+      line-height: 1.45;
+    }
+    .badge-col { background: var(--pill-bg); color: var(--text); border: 1px solid var(--border); }
+    .badge-tag { border: 1px solid var(--border); color: var(--muted); background: transparent; font-weight: 500; }
+    .badge-score { background: var(--pill-bg); color: var(--text); border: 1px solid var(--border); }
+    .badge-score.score-high { background: var(--score-high-bg); color: var(--score-high-fg); border-color: var(--score-high-bd); }
+    .badge-score.score-mid { background: var(--score-mid-bg); color: var(--score-mid-fg); border-color: var(--score-mid-bd); }
+    .meta-issue { font-size: 12.5px; color: var(--muted); }
+    .art-wrap {
+      max-width: 700px;
+      margin: 0 auto;
+      padding: 28px 20px 72px;
+    }
+    .top-nav {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      margin-bottom: 24px;
+      font-size: 13px;
+      color: var(--muted);
+    }
+    .top-nav a {
+      text-decoration: none;
+      font-weight: 500;
+    }
+    .top-nav a:hover { color: var(--text); text-decoration: underline; }
+    .article-card {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: clamp(22px, 4vw, 40px);
+      box-shadow: var(--shadow);
+    }
+    .meta-row {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 7px;
+      margin-bottom: 16px;
+    }
+    h1 {
+      margin: 0 0 10px 0;
+      font-size: clamp(22px, 3.6vw, 28px);
+      line-height: 1.36;
+      letter-spacing: -0.015em;
+      font-weight: 700;
+    }
+    .orig-title {
+      margin: 0 0 10px 0;
+      font-size: 13px;
+      color: var(--muted);
+      line-height: 1.5;
+    }
+    .byline {
+      margin: 0 0 22px 0;
+      font-size: 13px;
+      color: var(--muted);
+      padding-bottom: 16px;
+      border-bottom: 1px solid var(--border);
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 8px;
+    }
+    .cred-pill {
+      display: inline-block;
+      padding: 1px 8px;
+      border-radius: 4px;
+      background: var(--pill-bg);
+      color: var(--text);
+      font-size: 12px;
+      font-weight: 500;
+    }
+    .tldr {
+      background: var(--callout-bg);
+      border-left: 3px solid var(--muted);
+      border-radius: 0 8px 8px 0;
+      padding: 14px 16px;
+      margin: 0 0 26px 0;
+      font-size: 15px;
+      line-height: 1.72;
+    }
+    .tldr strong {
+      display: block;
+      font-size: 12px;
+      color: var(--muted);
+      margin-bottom: 4px;
+      letter-spacing: 0.04em;
+    }
+    .tldr p { margin: 0; }
+    .art-sec { margin: 26px 0; }
+    .art-sec h2 {
+      margin: 0 0 12px 0;
+      font-size: 16.5px;
+      font-weight: 700;
+      color: var(--text);
+      line-height: 1.4;
+      padding-bottom: 6px;
+      border-bottom: 1px solid var(--border);
+    }
+    .art-sec p {
+      margin: 0 0 13px 0;
+      font-size: 15.5px;
+      line-height: 1.8;
+    }
+    .art-sec ul {
+      margin: 6px 0 14px 0;
+      padding-left: 22px;
+      font-size: 15.5px;
+      line-height: 1.78;
+    }
+    .art-sec li { margin-bottom: 8px; }
+    .paper-fig {
+      margin: 14px 0 20px 0;
+      padding: 12px;
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      background: var(--callout-bg);
+    }
+    .paper-fig img {
+      max-width: 100%;
+      height: auto;
+      display: block;
+      margin: 0 auto;
+      border-radius: 6px;
+    }
+    .paper-fig figcaption {
+      margin: 10px 4px 0 4px;
+      font-size: 13px;
+      line-height: 1.6;
+      color: var(--text);
+    }
+    .orig-fig-cap {
+      display: block;
+      margin-top: 4px;
+      font-size: 12px;
+      color: var(--muted);
+      line-height: 1.5;
+    }
+    .flow-card {
+      margin: 14px 0 18px 0;
+      padding: 16px;
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      background: var(--callout-bg);
+    }
+    .flow-title {
+      font-size: 13px;
+      font-weight: 700;
+      color: var(--text);
+      margin-bottom: 12px;
+      letter-spacing: 0.01em;
+    }
+    .flow-steps {
+      display: flex;
+      flex-direction: column;
+      align-items: stretch;
+    }
+    .flow-step {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 11px 14px;
+    }
+    .flow-stage {
+      font-size: 11.5px;
+      color: var(--muted);
+      margin-bottom: 2px;
+    }
+    .flow-label {
+      font-size: 14.5px;
+      font-weight: 700;
+      line-height: 1.4;
+      color: var(--text);
+    }
+    .flow-detail {
+      font-size: 13.5px;
+      color: var(--muted);
+      line-height: 1.55;
+      margin-top: 2px;
+    }
+    .flow-conn {
+      display: flex;
+      justify-content: center;
+      padding: 4px 0;
+      color: var(--muted);
+      opacity: 0.75;
+    }
+    .art-takeaways {
+      background: var(--callout-bg);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 16px 20px 8px;
+    }
+    .art-takeaways h2 { border-bottom-color: var(--border); }
+    .art-foot {
+      margin-top: 30px;
+      padding-top: 18px;
+      border-top: 1px solid var(--border);
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      font-size: 13px;
+    }
+    .btn-link {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 8px 14px;
+      border-radius: 8px;
+      border: 1px solid var(--border);
+      background: var(--bg);
+      text-decoration: none;
+      font-weight: 600;
+      font-size: 13px;
+    }
+    .btn-link:hover { border-color: var(--muted); }
+    .btn-rss {
+      background: var(--primary);
+      color: var(--primary-text);
+      border-color: var(--primary);
+    }
+  </style>
+</head>
+<body>
+  <div class="art-wrap">
+    <nav class="top-nav">
+      <a href="../">← 返回首页</a>
+      <a href="../issues/2027-01-01.html">本期合集 #003（2027-01-01）</a>
+    </nav>
+    <article class="article-card">
+      <div class="meta-row">
+        <span class="badge badge-score score-high">88 分</span>
+        <span class="badge badge-col">Kaggle 观察</span>
+        <span class="badge badge-tag">新赛风向</span>
+        <span class="meta-issue">#003</span>
+      </div>
+      <h1>GGA 赛制建议引战：探索期、本地 20 游戏、专用求解器陷阱</h1>
+      <p class="orig-title">原标题：[Generalist Gaming Agent] A humble feedback so far for &quot;Generalist Gaming Agent&quot; (21赞/12评)</p>
+      <div class="byline"><span>Kaggle 讨论 · generalist-gaming-agent · hengck23 · 2027-01-01 08:00 CST</span></div>
+      <div class="tldr"><strong>核心结论</strong><p>hengck23 以 Gemma SWE 赛为鉴，提议 GGA 拆分为探索期+计分期并开放仅跑公开测试，获 Tong Hui Kang、Matin Urdu 等补充；Дворкин Евгений 用 0.429→82.07% 本地分反证专用求解器可能过拟合本地榜。</p></div>
+      <section class="art-sec"><h2>讨论背景与发起人</h2><ul style="margin:8px 0 14px 0;padding-left:20px;"><li style="margin:0 0 8px 0;line-height:1.72;"><strong>发起人</strong>：hengck23，发帖于 Kaggle 讨论区 generalist-gaming-agent 板块，标题「A humble feedback so far for &quot;Generalist Gaming Agent&quot;」，21 赞 / 12 回复，发帖 2026-12-06。</li><li style="margin:0 0 8px 0;line-height:1.72;"><strong>背景</strong>：Kaggle 刚结束 Gemma SWE agent 竞赛，hengck23 称自己跑了一堆实验、结果极不稳定，担心 GGA 重蹈覆辙；并指出「连人类都要玩几遍才懂规则」。</li><li style="margin:0 0 8px 0;line-height:1.72;"><strong>核心提议</strong>：① 每局拆分为 Exploration phase（不计分、限时摸清玩法）+ Scoring phase（正式计分）；② 提供仅跑 public test games 的快速反馈通道，缩短提交时间、节省算力。</li></ul></section><section class="art-sec"><h2>各方观点与高赞评论拆解</h2><ul style="margin:8px 0 14px 0;padding-left:20px;"><li style="margin:0 0 8px 0;line-height:1.72;"><strong>Tong Hui Kang（8 赞）</strong>：人类测试表现 70%，链接 generalistgaming.org；Bharat（2 赞）追问是否全是 2D 游戏、18 张截图是否即公开 LB 游戏；Matin Urdu 补充该基准是对较强 baseline 测的，Kaggle 环境下人类分数会更高。</li><li style="margin:0 0 8px 0;line-height:1.72;"><strong>Matin Urdu（3 赞）</strong>：原则上同意，但强调在线适应（online adaptation）是挑战核心；建议「不看 brief、10 分钟限时玩四个公开游戏」，认为有基础游戏经验的人也能玩得好，agent 应能学会这种在线适应。</li><li style="margin:0 0 8px 0;line-height:1.72;"><strong>Salem Ali（1 赞）</strong>：支持仅跑公开测试；提议准备 20 个概念多样的游戏、每局约 5 分钟，因 public LB 高分不代表 private LB 高分；他已开始用 notebook 录 gameplay 视频做视觉复盘。</li><li style="margin:0 0 8px 0;line-height:1.72;"><strong>Abishek Sridharan（1 赞，2026-12-30）</strong>：把建议落地——构建 24 个离线游戏（13 个从零编写、模型未见过），在官方 harness 跑通；用 bot 在三个 skill level 验证 23 个游戏，full skill 全数击败 random play；另附小脚本给两 agent 对比的 90% 区间，「一次运行骗过我的次数不止一次」。数据集：abishek9324/gga-game-gym。</li><li style="margin:0 0 8px 0;line-height:1.72;"><strong>Дворкин Евгений Владимирович（1 赞，2026-12-15）</strong>：关键反例——原版 agent 在 10 局游戏 Public LB 0.429，两次运行平均归一化本地分 64.49%；换成专用求解器后本地分升至 82.07%，Public LB 反而略降。他由此怀疑专用求解器是在过拟合本地基准而非提升泛化能力，更该提升 agent 独立探索机制与局内适应。</li><li style="margin:0 0 8px 0;line-height:1.72;"><strong>Dante（1 赞）</strong>：认为不会像 Gemma 竞赛那么糟。</li></ul></section><section class="art-sec"><h2>赛场风向与避坑判断</h2><ul style="margin:8px 0 14px 0;padding-left:20px;"><li style="margin:0 0 8px 0;line-height:1.72;"><strong>赛制风险</strong>：hengck23 的「探索期+计分期」与「仅跑公开测试」建议直指 agent/harness 类竞赛的反馈延迟与算力浪费，若被采纳将改变 GGA 的迭代节奏；但 Matin Urdu 提醒过度探索可能削弱在线适应这一核心能力。</li><li style="margin:0 0 8px 0;line-height:1.72;"><strong>本地榜 vs 私榜</strong>：Дворкин Евгений 的 0.429→82.07% 本地分而 Public LB 反降，是「本地调参过拟合」的活案例；Salem Ali 的 20 游戏多样性清单与 Abishek Sridharan 的 24 个离线游戏（13 个全新、三档 bot 验证、90% 区间对比脚本）正是社区自发的防过拟合基础设施。</li><li style="margin:0 0 8px 0;line-height:1.72;"><strong>风向</strong>：GGA 作为 Kaggle 首个大规模 agent/harness 竞赛，社区已从「比分数」转向「比评测方法」——录屏复盘、离线游戏 gym、统计区间对比成为新基建；Dante 的「不会重蹈 Gemma」与hengck23 的担忧形成张力，说明该赛仍处规则摸索期，值得持续跟踪其赛制是否吸收这些建议。</li></ul></section>
+      <section class="art-sec art-takeaways"><h2>可直接带走的要点</h2><ul><li>GGA 社区提议每局拆分为不计分探索期+正式计分期，并开放仅跑公开测试以缩短反馈循环。</li><li>Дворкин Евгений 用 0.429 Public LB 与 82.07% 本地分反差，警示专用求解器可能过拟合本地基准。</li><li>Abishek Sridharan 已开源 24 个离线游戏 gym（13 个全新、三档 bot 验证、90% 区间对比脚本），社区自发改良评测基建。</li></ul></section>
+      <div class="art-foot">
+        <a class="btn-link" href="https://www.kaggle.com/competitions/generalist-gaming-agent/discussion/765426" target="_blank" rel="noopener noreferrer">查看原始来源 ↗</a>
+        <a class="btn-link btn-rss" href="../feed-kaggle.xml">订阅本栏 RSS</a>
+      </div>
+    </article>
+  </div>
+</body>
+</html>

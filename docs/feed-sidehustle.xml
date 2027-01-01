@@ -5,7 +5,7 @@
     <link>https://zhitao-zeng.github.io/daily-feeds/</link>
     <description>拒绝花边暴富短讯与工具清单，聚焦反噱头的 AI 商业常识、真伪需求辨析、创业者访谈与实战复盘。</description>
     <language>zh-CN</language>
-    <lastBuildDate>Thu, 31 Dec 2026 06:19:15 GMT</lastBuildDate>
+    <lastBuildDate>Fri, 01 Jan 2027 00:00:59 GMT</lastBuildDate>
     <ttl>720</ttl>
     <atom:link href="https://zhitao-zeng.github.io/daily-feeds/feed-sidehustle.xml" rel="self" type="application/rss+xml"/>
     <item>
@@ -108,6 +108,31 @@
 <h3 style="margin:22px 0 10px 0;font-size:15.5px;font-weight:700;color:inherit;border-bottom:1px solid rgba(127,127,127,0.18);padding-bottom:5px;">可直接带走的要点</h3><ul style="margin:0 0 14px 0;padding-left:20px;"><li style="margin:0 0 7px 0;line-height:1.7;">MAGI-2的1/10推理成本来自480B MoE+自研Infra，不是单纯堆参数。</li><li style="margin:0 0 7px 0;line-height:1.7;">数据不能洗太干净，噪声与真实分布是长镜头与多模态参考的稳定性来源。</li><li style="margin:0 0 7px 0;line-height:1.7;">低价获客后，毛利验证要看Higgsfield接入、MAGI-3智能评测与真实客户付费。</li></ul>
 <hr style="border:none;border-top:1px solid rgba(127,127,127,0.20);margin:20px 0 10px 0;"/>
 <p style="margin:0;font-size:12.5px;opacity:0.78;"><a href="https://zhitao-zeng.github.io/daily-feeds/articles/2026-12-31-sidehustle-9ac0e25f7440.html" style="color:inherit;font-weight:600;">网页排版阅读</a> &nbsp;·&nbsp; <a href="https://www.youtube.com/watch?v=pIXMNT_dDNY" style="color:inherit;">原始来源 ↗</a></p>
+</div>]]></description>
+    </item>
+    <item>
+      <title>[商业常识] 微软Copilot翻盘：上下文比模型智商更值钱</title>
+      <link>https://zhitao-zeng.github.io/daily-feeds/articles/2027-01-01-sidehustle-585842aaab0a.html</link>
+      <guid isPermaLink="false">daily-feeds:sidehustle:585842aaab0ab4da0f7682ad</guid>
+      <pubDate>Wed, 23 Dec 2026 13:02:43 GMT</pubDate>
+      <category>商业常识</category>
+      <description><![CDATA[<div style="font-family:-apple-system,BlinkMacSystemFont,'PingFang SC','Hiragino Sans GB',sans-serif;line-height:1.75;max-width:680px;">
+<div style="background:rgba(127,127,127,0.07);border:1px solid rgba(127,127,127,0.18);border-radius:8px;padding:12px 16px;margin:0 0 18px 0;"><div style="margin:0 0 6px 0;"><span style="display:inline-block;padding:2px 8px;border-radius:4px;background:rgba(16,185,129,0.12);border:1px solid rgba(16,185,129,0.32);color:#0f766e;font-size:12px;font-weight:700;">88 分</span> <span style="display:inline-block;padding:2px 8px;border-radius:4px;border:1px solid rgba(127,127,127,0.28);font-size:12px;font-weight:500;">商业常识</span> <span style="font-size:12px;opacity:0.70;">#003</span></div><div style="font-size:12.5px;opacity:0.76;line-height:1.5;">Lenny&#x27;s Newsletter · Claire Vo · 2026-12-23 21:02 CST</div></div>
+<blockquote style="margin:0 0 18px 0;padding:10px 14px;border-left:3px solid rgba(127,127,127,0.35);background:rgba(127,127,127,0.05);border-radius:0 6px 6px 0;line-height:1.7;"><strong>核心结论：</strong>微软把 Copilot 从“更聪明”转向“更懂上下文”，证明企业 AI 的胜负手是工作流嵌入而非模型参数。对独立开发者而言，这直接否定了“堆模型能力就能卖钱”的幻觉——真需求是让人少干活，不是让 AI 更聪明。</blockquote>
+<h3 style="margin:22px 0 10px 0;font-size:15.5px;font-weight:700;color:inherit;border-bottom:1px solid rgba(127,127,127,0.18);padding-bottom:5px;">真问题还是伪需求</h3><p style="margin:0 0 12px 0;line-height:1.76;">微软的教训很具体：不是模型不够强，而是“更聪明的模型”没被用在真正的工作流里。Jacob Andreou 在播客里明确说， powerful models aren&#x27;t used more at work——企业买 AI 不是为了炫技，而是为了解决“上下文缺失”导致的重复劳动。</p>
+<p style="margin:0 0 12px 0;line-height:1.76;">伪需求的典型表现是把 AI 当玩具：比如 AI 角色、聊天宠物，做出来没人用。微软自己做过 Mico（AI 版 Clippy），就是反面教材——它很可爱，但不干活。真需求是“让 Office 活在 Copilot 里”，让用户在写邮件、做表格时顺手调用 AI，而不是打开一个独立 AI 应用。</p>
+<h3 style="margin:22px 0 10px 0;font-size:15.5px;font-weight:700;color:inherit;border-bottom:1px solid rgba(127,127,127,0.18);padding-bottom:5px;">商业逻辑、实操流程与 AI 工具链</h3><p style="margin:0 0 12px 0;line-height:1.76;">微软的翻盘路径是“爬梯子”：先修质量，再谈功能。具体动作包括把 Office 深度嵌入 Copilot，让 AI 成为工作流的一部分，而不是附加功能。</p>
+<p style="margin:0 0 12px 0;line-height:1.76;">工具链上，微软主推 Copilot Code（让非开发者也能用编码能力）、Autopilot（自动化流程）、Work IQ（工作智商评估）。这些工具的共同点是“降低使用门槛”——比如 Copilot Code 的目标是“让编码能力对每个人可用”，而不是只服务专业程序员。</p>
+<p style="margin:0 0 12px 0;line-height:1.76;">对比来看，Claude Code、GPT-6.3 Astra、OpenClaw 等工具都在打“开发者体验”牌，但微软的策略是“让非开发者也能交付价值”。这暗示了一个商业常识：AI 产品的最大市场不是开发者，而是会用 AI 的普通人。</p>
+<h3 style="margin:22px 0 10px 0;font-size:15.5px;font-weight:700;color:inherit;border-bottom:1px solid rgba(127,127,127,0.18);padding-bottom:5px;">起量渠道与变现账本</h3><p style="margin:0 0 12px 0;line-height:1.76;">微软的渠道很清晰：Windows 和 Microsoft 365 预装 + 企业订阅。Copilot 不是独立 App，而是嵌入现有办公生态——这意味着它的获客成本极低，因为用户已经在用 Office。</p>
+<p style="margin:0 0 12px 0;line-height:1.76;">变现模式是订阅制（Microsoft 365 Copilot 按人头收费），但播客没有披露具体 ARR 或定价细节。这里要诚实点明：微软的 Copilot 是“企业级产品”，它的成功逻辑（预装+订阅）对独立开发者不可复制——你没有 Windows 的装机量。</p>
+<p style="margin:0 0 12px 0;line-height:1.76;">但对个人而言，可借鉴的是“渠道即产品”：如果你的 AI 工具不能嵌入用户已有的工作流（比如 Notion、Excel、Slack），你就得自己造渠道，成本极高。微软把 Office 塞进 Copilot，本质是把渠道做成了产品的一部分。</p>
+<h3 style="margin:22px 0 10px 0;font-size:15.5px;font-weight:700;color:inherit;border-bottom:1px solid rgba(127,127,127,0.18);padding-bottom:5px;">反常识教训与可复制动作</h3><p style="margin:0 0 12px 0;line-height:1.76;">反常识一：上下文比模型智商更重要。微软的 Work IQ 功能就是评估“AI 是否理解你的工作习惯”，而不是堆参数。这直接打脸“模型越强越好”的营销话术——企业买的是“懂你”，不是“聪明”。</p>
+<p style="margin:0 0 12px 0;line-height:1.76;">反常识二：AI 角色必须干真活。播客里 Jacob 说“AI characters have to do real work”，Mico 的失败就在于它只陪聊不干活。独立开发者做 AI 产品时，先问“它帮用户省了哪 30 分钟”，而不是“它有多酷”。</p>
+<p style="margin:0 0 12px 0;line-height:1.76;">可复制动作：选一个你熟悉的垂直场景（比如写周报、整理会议纪要），把 AI 嵌入现有工具（Notion/Excel/Slack），用“少干活”而非“更聪明”作为卖点。别做独立 AI App，做“工作流插件”。</p>
+<h3 style="margin:22px 0 10px 0;font-size:15.5px;font-weight:700;color:inherit;border-bottom:1px solid rgba(127,127,127,0.18);padding-bottom:5px;">可直接带走的要点</h3><ul style="margin:0 0 14px 0;padding-left:20px;"><li style="margin:0 0 7px 0;line-height:1.7;">企业 AI 的胜负手是上下文理解与工作流嵌入，不是模型参数——微软把 Office 塞进 Copilot 就是这逻辑的极致。</li><li style="margin:0 0 7px 0;line-height:1.7;">独立开发者别做独立 AI App：渠道即产品，嵌入用户已有工具（Notion/Excel/Slack）比自造渠道便宜十倍。</li><li style="margin:0 0 7px 0;line-height:1.7;">AI 角色必须干真活：Mico 失败证明陪聊型 AI 是伪需求，先问“省哪 30 分钟”再动手。</li></ul>
+<hr style="border:none;border-top:1px solid rgba(127,127,127,0.20);margin:20px 0 10px 0;"/>
+<p style="margin:0;font-size:12.5px;opacity:0.78;"><a href="https://zhitao-zeng.github.io/daily-feeds/articles/2027-01-01-sidehustle-585842aaab0a.html" style="color:inherit;font-weight:600;">网页排版阅读</a> &nbsp;·&nbsp; <a href="https://www.lennysnewsletter.com/p/how-microsoft-fixed-copilot-and-why" style="color:inherit;">原始来源 ↗</a></p>
 </div>]]></description>
     </item>
     <item>
