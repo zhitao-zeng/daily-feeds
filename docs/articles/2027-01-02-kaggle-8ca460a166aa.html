@@ -1,0 +1,325 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8"/>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>官方：开源生成器可获奖，但参数必须自己拟合 · 《Kaggle 观察》</title>
+  <meta name="description" content="主办方在 768065 明确：Apache-2.0 开源生成器可用于获奖，但 submission.npz 参数数组必须来自自己释放的 fitting 代码，引用公开数据集或已编译 .kmx/.kmb 均不满足现金奖要求。社区围绕 bilinear kernels、DQI 公式、KMX assembly 等边界案例追问"/>
+  <style>
+    :root {
+      --bg: #faf9f6;
+      --card: #ffffff;
+      --text: #1c1917;
+      --muted: #57534e;
+      --border: #e7e5e4;
+      --pill-bg: #f1f0ec;
+      --primary: #1c1917;
+      --primary-text: #faf9f6;
+      --code-bg: #f5f4f0;
+      --callout-bg: #f5f4f0;
+      --shadow: 0 1px 2px rgba(28, 25, 23, 0.04);
+      --score-high-bg: rgba(16, 185, 129, 0.12);
+      --score-high-fg: #0f766e;
+      --score-high-bd: rgba(16, 185, 129, 0.30);
+      --score-mid-bg: rgba(217, 119, 6, 0.11);
+      --score-mid-fg: #b45309;
+      --score-mid-bd: rgba(217, 119, 6, 0.30);
+    }
+    @media (prefers-color-scheme: dark) {
+      :root {
+        --bg: #0f1115;
+        --card: #161a22;
+        --text: #e7e5e4;
+        --muted: #a8a29e;
+        --border: #272d38;
+        --pill-bg: #202530;
+        --primary: #e7e5e4;
+        --primary-text: #0f1115;
+        --code-bg: #12151c;
+        --callout-bg: #1b2029;
+        --shadow: 0 1px 3px rgba(0, 0, 0, 0.30);
+        --score-high-bg: rgba(16, 185, 129, 0.16);
+        --score-high-fg: #6ee7b7;
+        --score-high-bd: rgba(110, 231, 183, 0.28);
+        --score-mid-bg: rgba(245, 158, 11, 0.15);
+        --score-mid-fg: #fcd34d;
+        --score-mid-bd: rgba(252, 211, 77, 0.28);
+      }
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      font-family: -apple-system, BlinkMacSystemFont, "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", "Noto Sans CJK SC", sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      line-height: 1.8;
+      -webkit-font-smoothing: antialiased;
+    }
+    a { color: inherit; }
+    .badge {
+      display: inline-block;
+      padding: 2px 8px;
+      border-radius: 5px;
+      font-size: 12px;
+      font-weight: 600;
+      line-height: 1.45;
+    }
+    .badge-col { background: var(--pill-bg); color: var(--text); border: 1px solid var(--border); }
+    .badge-tag { border: 1px solid var(--border); color: var(--muted); background: transparent; font-weight: 500; }
+    .badge-score { background: var(--pill-bg); color: var(--text); border: 1px solid var(--border); }
+    .badge-score.score-high { background: var(--score-high-bg); color: var(--score-high-fg); border-color: var(--score-high-bd); }
+    .badge-score.score-mid { background: var(--score-mid-bg); color: var(--score-mid-fg); border-color: var(--score-mid-bd); }
+    .meta-issue { font-size: 12.5px; color: var(--muted); }
+    .art-wrap {
+      max-width: 700px;
+      margin: 0 auto;
+      padding: 28px 20px 72px;
+    }
+    .top-nav {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      margin-bottom: 24px;
+      font-size: 13px;
+      color: var(--muted);
+    }
+    .top-nav a {
+      text-decoration: none;
+      font-weight: 500;
+    }
+    .top-nav a:hover { color: var(--text); text-decoration: underline; }
+    .article-card {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: clamp(22px, 4vw, 40px);
+      box-shadow: var(--shadow);
+    }
+    .meta-row {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 7px;
+      margin-bottom: 16px;
+    }
+    h1 {
+      margin: 0 0 10px 0;
+      font-size: clamp(22px, 3.6vw, 28px);
+      line-height: 1.36;
+      letter-spacing: -0.015em;
+      font-weight: 700;
+    }
+    .orig-title {
+      margin: 0 0 10px 0;
+      font-size: 13px;
+      color: var(--muted);
+      line-height: 1.5;
+    }
+    .byline {
+      margin: 0 0 22px 0;
+      font-size: 13px;
+      color: var(--muted);
+      padding-bottom: 16px;
+      border-bottom: 1px solid var(--border);
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 8px;
+    }
+    .cred-pill {
+      display: inline-block;
+      padding: 1px 8px;
+      border-radius: 4px;
+      background: var(--pill-bg);
+      color: var(--text);
+      font-size: 12px;
+      font-weight: 500;
+    }
+    .tldr {
+      background: var(--callout-bg);
+      border-left: 3px solid var(--muted);
+      border-radius: 0 8px 8px 0;
+      padding: 14px 16px;
+      margin: 0 0 26px 0;
+      font-size: 15px;
+      line-height: 1.72;
+    }
+    .tldr strong {
+      display: block;
+      font-size: 12px;
+      color: var(--muted);
+      margin-bottom: 4px;
+      letter-spacing: 0.04em;
+    }
+    .tldr p { margin: 0; }
+    .art-sec { margin: 26px 0; }
+    .art-sec h2 {
+      margin: 0 0 12px 0;
+      font-size: 16.5px;
+      font-weight: 700;
+      color: var(--text);
+      line-height: 1.4;
+      padding-bottom: 6px;
+      border-bottom: 1px solid var(--border);
+    }
+    .art-sec p {
+      margin: 0 0 13px 0;
+      font-size: 15.5px;
+      line-height: 1.8;
+    }
+    .art-sec ul {
+      margin: 6px 0 14px 0;
+      padding-left: 22px;
+      font-size: 15.5px;
+      line-height: 1.78;
+    }
+    .art-sec li { margin-bottom: 8px; }
+    .paper-fig {
+      margin: 14px 0 20px 0;
+      padding: 12px;
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      background: var(--callout-bg);
+    }
+    .paper-fig img {
+      max-width: 100%;
+      height: auto;
+      display: block;
+      margin: 0 auto;
+      border-radius: 6px;
+    }
+    .paper-fig figcaption {
+      margin: 10px 4px 0 4px;
+      font-size: 13px;
+      line-height: 1.6;
+      color: var(--text);
+    }
+    .orig-fig-cap {
+      display: block;
+      margin-top: 4px;
+      font-size: 12px;
+      color: var(--muted);
+      line-height: 1.5;
+    }
+    .flow-card {
+      margin: 14px 0 18px 0;
+      padding: 16px;
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      background: var(--callout-bg);
+    }
+    .flow-title {
+      font-size: 13px;
+      font-weight: 700;
+      color: var(--text);
+      margin-bottom: 12px;
+      letter-spacing: 0.01em;
+    }
+    .flow-steps {
+      display: flex;
+      flex-direction: column;
+      align-items: stretch;
+    }
+    .flow-step {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 11px 14px;
+    }
+    .flow-stage {
+      font-size: 11.5px;
+      color: var(--muted);
+      margin-bottom: 2px;
+    }
+    .flow-label {
+      font-size: 14.5px;
+      font-weight: 700;
+      line-height: 1.4;
+      color: var(--text);
+    }
+    .flow-detail {
+      font-size: 13.5px;
+      color: var(--muted);
+      line-height: 1.55;
+      margin-top: 2px;
+    }
+    .flow-conn {
+      display: flex;
+      justify-content: center;
+      padding: 4px 0;
+      color: var(--muted);
+      opacity: 0.75;
+    }
+    .art-takeaways {
+      background: var(--callout-bg);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 16px 20px 8px;
+    }
+    .art-takeaways h2 { border-bottom-color: var(--border); }
+    .art-foot {
+      margin-top: 30px;
+      padding-top: 18px;
+      border-top: 1px solid var(--border);
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      font-size: 13px;
+    }
+    .btn-link {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 8px 14px;
+      border-radius: 8px;
+      border: 1px solid var(--border);
+      background: var(--bg);
+      text-decoration: none;
+      font-weight: 600;
+      font-size: 13px;
+    }
+    .btn-link:hover { border-color: var(--muted); }
+    .btn-rss {
+      background: var(--primary);
+      color: var(--primary-text);
+      border-color: var(--primary);
+    }
+  </style>
+</head>
+<body>
+  <div class="art-wrap">
+    <nav class="top-nav">
+      <a href="../">← 返回首页</a>
+      <a href="../issues/2027-01-02.html">本期合集 #004（2027-01-02）</a>
+    </nav>
+    <article class="article-card">
+      <div class="meta-row">
+        <span class="badge badge-score score-high">88 分</span>
+        <span class="badge badge-col">Kaggle 观察</span>
+        <span class="badge badge-tag">主办方与规则</span>
+        <span class="meta-issue">#004</span>
+      </div>
+      <h1>官方：开源生成器可获奖，但参数必须自己拟合</h1>
+      <p class="orig-title">原标题：[Google Quantum AI - Verifiable Quantum Circuit Compilation] Clarification on Prize Eligibility, Circuit Generators, and Open-Source Reuse (6赞/11评)</p>
+      <div class="byline"><span>Kaggle 讨论 · google-verifiable-quantum-circuit-compilation · quantumbaba · 2027-01-02 08:01 CST</span></div>
+      <div class="tldr"><strong>核心结论</strong><p>主办方在 768065 明确：Apache-2.0 开源生成器可用于获奖，但 submission.npz 参数数组必须来自自己释放的 fitting 代码，引用公开数据集或已编译 .kmx/.kmb 均不满足现金奖要求。社区围绕 bilinear kernels、DQI 公式、KMX assembly 等边界案例追问，官方尚未逐条答复。</p></div>
+      <section class="art-sec"><h2>讨论背景与发起人</h2><p style="margin:0 0 12px 0;line-height:1.76;">竞赛 Google Quantum AI - Verifiable Quantum Circuit Compilation 于 2026-12-14 由 Tanuj Khattar 发布主帖 768065，标题为 Clarification on Prize Eligibility, Circuit Generators, and Open-Source Reuse，截至 2027-01-02 获 6 赞 / 11 回复。</p>
+<p style="margin:0 0 12px 0;line-height:1.76;">主帖核心是现金奖资格：获奖者必须交付 Apache-2.0 artifact，用生成器程序化产出每个提交的 .kmx/.kmb 文件。</p></section><section class="art-sec"><h2>各方观点与高赞评论拆解</h2><p style="margin:0 0 12px 0;line-height:1.76;">Yiğitcan Kızıl（1 赞）追问 chemistry task 的 submission.npz 参数数组是否算“数据”而非程序，能否来自公开许可数据集；</p>
+<p style="margin:0 0 12px 0;line-height:1.76;">Deepak Ezhumalai（1 赞）问 bilinear multiplication kernels（(u, v, w) 项列表）若由他人反编译公开电路而来、搜索代码未公开，是否算 re-implementing a published idea；</p>
+<p style="margin:0 0 12px 0;line-height:1.76;">Yehuda Rubin（1 赞）问 DQI 生成器用有限域乘法公式、chemistry 优化含 GPU 日志是否合规；factzoo（1 赞）问 recovered native KMX assembly 是否允许。</p>
+<p style="margin:0 0 12px 0;line-height:1.76;">Bhawesh Bhaskar、Zanthous、Jram2030、Shivam Rajdev 等补充追问 Apache-2.0 生成器、受限模型与 fitted table 的边界。</p></section><section class="art-sec"><h2>赛场风向与避坑判断</h2><p style="margin:0 0 12px 0;line-height:1.76;">官方立场清晰：Single-Task 奖金 $10k 要求所选 final submission 三个 task 全部满足生成器规则；Leaderboard &amp; Medals 按 Topics 752085 与 766279 允许按许可复用开源 .kmx/.kmb，但不涉现金奖。</p>
+<p style="margin:0 0 12px 0;line-height:1.76;">最终资格在 winner verification 阶段确认。对选手意味着：可放心用官方 reference generators、starter submission.npz 或兼容许可开源生成器，但必须释放自己的 fitting/search 代码；</p>
+<p style="margin:0 0 12px 0;line-height:1.76;">引用公开数据集参数、反编译 kernel、KMX assembly 或受限模型（如 gpt-ada）都存在现金奖风险。</p></section>
+      <section class="art-sec art-takeaways"><h2>可直接带走的要点</h2><ul><li>Apache-2.0 开源生成器可用于获奖，但必须释放自己的 fitting/search 代码，submission.npz 参数不能直接引用公开数据集或已编译 .kmx/.kmb。</li><li>Single-Task 奖金 $10k 要求所选 final submission 三个 task 全部满足生成器规则，可拿官方 reference generators 补其他 task。</li><li>Leaderboard &amp; Medals 允许按许可复用开源 .kmx/.kmb，但现金奖资格在 winner verification 阶段确认，反编译 kernel、KMX assembly、受限模型均存风险。</li></ul></section>
+      <div class="art-foot">
+        <a class="btn-link" href="https://www.kaggle.com/competitions/google-verifiable-quantum-circuit-compilation/discussion/768065" target="_blank" rel="noopener noreferrer">查看原始来源 ↗</a>
+        <a class="btn-link btn-rss" href="../feed-kaggle.xml">订阅本栏 RSS</a>
+      </div>
+    </article>
+  </div>
+</body>
+</html>

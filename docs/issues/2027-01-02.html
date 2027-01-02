@@ -1,0 +1,154 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8"/>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>#004（2027-01-02） · 每日精选 RSS · Zhitao</title>
+  <style>
+    :root {
+      --bg: #faf9f6;
+      --card: #ffffff;
+      --text: #1c1917;
+      --muted: #57534e;
+      --border: #e7e5e4;
+      --pill-bg: #f1f0ec;
+      --primary: #1c1917;
+      --primary-text: #faf9f6;
+      --code-bg: #f5f4f0;
+      --callout-bg: #f5f4f0;
+      --shadow: 0 1px 2px rgba(28, 25, 23, 0.04);
+      --score-high-bg: rgba(16, 185, 129, 0.12);
+      --score-high-fg: #0f766e;
+      --score-high-bd: rgba(16, 185, 129, 0.30);
+      --score-mid-bg: rgba(217, 119, 6, 0.11);
+      --score-mid-fg: #b45309;
+      --score-mid-bd: rgba(217, 119, 6, 0.30);
+    }
+    @media (prefers-color-scheme: dark) {
+      :root {
+        --bg: #0f1115;
+        --card: #161a22;
+        --text: #e7e5e4;
+        --muted: #a8a29e;
+        --border: #272d38;
+        --pill-bg: #202530;
+        --primary: #e7e5e4;
+        --primary-text: #0f1115;
+        --code-bg: #12151c;
+        --callout-bg: #1b2029;
+        --shadow: 0 1px 3px rgba(0, 0, 0, 0.30);
+        --score-high-bg: rgba(16, 185, 129, 0.16);
+        --score-high-fg: #6ee7b7;
+        --score-high-bd: rgba(110, 231, 183, 0.28);
+        --score-mid-bg: rgba(245, 158, 11, 0.15);
+        --score-mid-fg: #fcd34d;
+        --score-mid-bd: rgba(252, 211, 77, 0.28);
+      }
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      font-family: -apple-system, BlinkMacSystemFont, "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", "Noto Sans CJK SC", sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      line-height: 1.8;
+      -webkit-font-smoothing: antialiased;
+    }
+    a { color: inherit; }
+    .badge {
+      display: inline-block;
+      padding: 2px 8px;
+      border-radius: 5px;
+      font-size: 12px;
+      font-weight: 600;
+      line-height: 1.45;
+    }
+    .badge-col { background: var(--pill-bg); color: var(--text); border: 1px solid var(--border); }
+    .badge-tag { border: 1px solid var(--border); color: var(--muted); background: transparent; font-weight: 500; }
+    .badge-score { background: var(--pill-bg); color: var(--text); border: 1px solid var(--border); }
+    .badge-score.score-high { background: var(--score-high-bg); color: var(--score-high-fg); border-color: var(--score-high-bd); }
+    .badge-score.score-mid { background: var(--score-mid-bg); color: var(--score-mid-fg); border-color: var(--score-mid-bd); }
+    .meta-issue { font-size: 12.5px; color: var(--muted); }
+    .wrap { max-width: 740px; margin: 0 auto; padding: 30px 20px 64px; }
+    .top-nav { margin-bottom: 18px; font-size: 13px; color: var(--muted); }
+    .top-nav a { text-decoration: none; font-weight: 500; }
+    h1 { margin: 0 0 6px 0; font-size: 26px; line-height: 1.3; }
+    .sub { margin: 0 0 28px 0; color: var(--muted); font-size: 14px; }
+    .col-block { margin-bottom: 30px; }
+    .col-block h2 { margin: 0 0 12px 0; font-size: 18px; padding-left: 10px; border-left: 3px solid var(--muted); }
+    .digest-list { display: flex; flex-direction: column; gap: 12px; }
+    .digest-row {
+      display: block; text-decoration: none; background: var(--card);
+      border: 1px solid var(--border); border-radius: 10px; padding: 16px 18px; box-shadow: var(--shadow);
+    }
+    .digest-row:hover { border-color: var(--muted); }
+    .d-meta { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; margin-bottom: 6px; }
+    .digest-row h3 { margin: 0 0 6px 0; font-size: 16px; line-height: 1.45; }
+    .digest-row p { margin: 0; font-size: 13.5px; color: var(--muted); line-height: 1.65; }
+  </style>
+</head>
+<body>
+  <div class="wrap">
+    <nav class="top-nav"><a href="../">← 返回首页</a></nav>
+    <h1>#004 每日精选合集</h1>
+    <p class="sub">2027-01-02 · 共 7 篇深度中文拆解</p>
+    <section class="col-block"><h2>《Kaggle 观察》（4 篇）</h2><div class="digest-list"><a class="digest-row" href="../articles/2027-01-02-kaggle-dced6eb95d0a.html">
+                  <div class="d-meta">
+                    <span class="badge badge-score score-high">88 分</span>
+                    <span class="badge badge-tag">数据与避坑</span>
+                    <span class="meta-issue">Kaggle 讨论 · novartis-breastcancer</span>
+                  </div>
+                  <h3>0.01 差距是运气还是真提升？</h3>
+                  <p>stanislavobrazcoff 用 1300 次随机抽样证明 0.01 的公开榜差距落在 ±0.024 的波动内，大概率是抽样运气；Adil Tajdar 与 Hossein Ahmadi 分别指出隐藏试验患者与删失事件会让模拟低估真实方差。</p>
+                </a><a class="digest-row" href="../articles/2027-01-02-kaggle-8ca460a166aa.html">
+                  <div class="d-meta">
+                    <span class="badge badge-score score-high">88 分</span>
+                    <span class="badge badge-tag">主办方与规则</span>
+                    <span class="meta-issue">Kaggle 讨论 · google-verifiable-quantum-circuit-compilation</span>
+                  </div>
+                  <h3>官方：开源生成器可获奖，但参数必须自己拟合</h3>
+                  <p>主办方在 768065 明确：Apache-2.0 开源生成器可用于获奖，但 submission.npz 参数数组必须来自自己释放的 fitting 代码，引用公开数据集或已编译 .kmx/.kmb 均不满足现金奖要求。社区围绕 bilinear kernels、DQI 公式、KMX assembly 等边界案例追问，官方尚未逐条答复。</p>
+                </a><a class="digest-row" href="../articles/2027-01-02-kaggle-e98045d9d88c.html">
+                  <div class="d-meta">
+                    <span class="badge badge-score score-mid">82 分</span>
+                    <span class="badge badge-tag">数据与避坑</span>
+                    <span class="meta-issue">Kaggle 讨论 · neurips-2026-smart-buildings</span>
+                  </div>
+                  <h3>0.00754独居榜首：是调参还是模拟器漏洞？</h3>
+                  <p>MightyK质疑solo 1-entry以0.00754登顶是否触及模拟器漏洞，Phaedrus与Shrey Gandhi从数据差距与单提交策略角度反驳。社区热度虽低，但触及确定性模拟器下“干净得分”的边界争议。</p>
+                </a><a class="digest-row" href="../articles/2027-01-02-kaggle-872b4a1a135e.html">
+                  <div class="d-meta">
+                    <span class="badge badge-score score-mid">82 分</span>
+                    <span class="badge badge-tag">社区热议</span>
+                    <span class="meta-issue">Kaggle 讨论 · santa-2026</span>
+                  </div>
+                  <h3>Santa 2026 末位席位之争：123,090 如何炼成</h3>
+                  <p>Elves @ Oscillation Labs 在 Santa 2026 开放最后一个组队席位，要求申请者提交分数、私有步数与算力，并承诺程序与长度在合并前不对外公开。社区围绕“私有长度表是否可靠”“算力与 AI 工具使用边界”展开激烈讨论，官方规则与选手实践之间的张力成为焦点。</p>
+                </a></div></section><section class="col-block"><h2>《RSI 实战专栏》（3 篇）</h2><div class="digest-list"><a class="digest-row" href="../articles/2027-01-02-rsi-86d553fa1910.html">
+                  <div class="d-meta">
+                    <span class="badge badge-score score-high">88 分</span>
+                    <span class="badge badge-tag">裁判与验证</span>
+                    <span class="meta-issue">arXiv cs.AI+cs.LG+cs.SE+cs.CL</span>
+                  </div>
+                  <h3>Self-Critic RL：让模型自己当裁判，数学题正确率提升5.9%</h3>
+                  <p>让同一个模型同时当出题草稿的生成器和按评分细则打分的裁判，只练打分任务，推理时反而不需要任何额外验证器。Qwen3-1.7B 在 AIME 2024–2026 上从 41.3% 提到 47.2%，还比 DPO 少用 15–17% 的服务 token。</p>
+                </a><a class="digest-row" href="../articles/2027-01-02-rsi-37341866f42c.html">
+                  <div class="d-meta">
+                    <span class="badge badge-score score-mid">85 分</span>
+                    <span class="badge badge-tag">Agent Harness</span>
+                    <span class="meta-issue">arXiv cs.AI+cs.LG+cs.SE+cs.CL</span>
+                  </div>
+                  <h3>仓库自带 context.md：强模型写、弱模型读</h3>
+                  <p>仓库把运行知识写成 context.md 随代码版本化，强模型盲写、弱模型读取，SWE-bench Verified 定位 +26pp；弱模型自己写自己读无效。</p>
+                </a><a class="digest-row" href="../articles/2027-01-02-rsi-18d8e409c323.html">
+                  <div class="d-meta">
+                    <span class="badge badge-score score-high">90 分</span>
+                    <span class="badge badge-tag">裁判与验证</span>
+                    <span class="meta-issue">HF Daily Papers</span>
+                  </div>
+                  <h3>ABForge：让LLM设计可控消融实验</h3>
+                  <p>把「消融什么」和「怎么对照」拆成两个任务，用生成器+审计器闭环训练，Qwen-3-8B 在 200 题子集上识别率 45.8→59.2、设计率 51.8→67.8。</p>
+                </a></div></section>
+  </div>
+</body>
+</html>

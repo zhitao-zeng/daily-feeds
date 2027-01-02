@@ -1,0 +1,322 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8"/>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>ABForge：让LLM设计可控消融实验 · 《RSI 实战专栏》</title>
+  <meta name="description" content="把「消融什么」和「怎么对照」拆成两个任务，用生成器+审计器闭环训练，Qwen-3-8B 在 200 题子集上识别率 45.8→59.2、设计率 51.8→67.8。"/>
+  <style>
+    :root {
+      --bg: #faf9f6;
+      --card: #ffffff;
+      --text: #1c1917;
+      --muted: #57534e;
+      --border: #e7e5e4;
+      --pill-bg: #f1f0ec;
+      --primary: #1c1917;
+      --primary-text: #faf9f6;
+      --code-bg: #f5f4f0;
+      --callout-bg: #f5f4f0;
+      --shadow: 0 1px 2px rgba(28, 25, 23, 0.04);
+      --score-high-bg: rgba(16, 185, 129, 0.12);
+      --score-high-fg: #0f766e;
+      --score-high-bd: rgba(16, 185, 129, 0.30);
+      --score-mid-bg: rgba(217, 119, 6, 0.11);
+      --score-mid-fg: #b45309;
+      --score-mid-bd: rgba(217, 119, 6, 0.30);
+    }
+    @media (prefers-color-scheme: dark) {
+      :root {
+        --bg: #0f1115;
+        --card: #161a22;
+        --text: #e7e5e4;
+        --muted: #a8a29e;
+        --border: #272d38;
+        --pill-bg: #202530;
+        --primary: #e7e5e4;
+        --primary-text: #0f1115;
+        --code-bg: #12151c;
+        --callout-bg: #1b2029;
+        --shadow: 0 1px 3px rgba(0, 0, 0, 0.30);
+        --score-high-bg: rgba(16, 185, 129, 0.16);
+        --score-high-fg: #6ee7b7;
+        --score-high-bd: rgba(110, 231, 183, 0.28);
+        --score-mid-bg: rgba(245, 158, 11, 0.15);
+        --score-mid-fg: #fcd34d;
+        --score-mid-bd: rgba(252, 211, 77, 0.28);
+      }
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      font-family: -apple-system, BlinkMacSystemFont, "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", "Noto Sans CJK SC", sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      line-height: 1.8;
+      -webkit-font-smoothing: antialiased;
+    }
+    a { color: inherit; }
+    .badge {
+      display: inline-block;
+      padding: 2px 8px;
+      border-radius: 5px;
+      font-size: 12px;
+      font-weight: 600;
+      line-height: 1.45;
+    }
+    .badge-col { background: var(--pill-bg); color: var(--text); border: 1px solid var(--border); }
+    .badge-tag { border: 1px solid var(--border); color: var(--muted); background: transparent; font-weight: 500; }
+    .badge-score { background: var(--pill-bg); color: var(--text); border: 1px solid var(--border); }
+    .badge-score.score-high { background: var(--score-high-bg); color: var(--score-high-fg); border-color: var(--score-high-bd); }
+    .badge-score.score-mid { background: var(--score-mid-bg); color: var(--score-mid-fg); border-color: var(--score-mid-bd); }
+    .meta-issue { font-size: 12.5px; color: var(--muted); }
+    .art-wrap {
+      max-width: 700px;
+      margin: 0 auto;
+      padding: 28px 20px 72px;
+    }
+    .top-nav {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      margin-bottom: 24px;
+      font-size: 13px;
+      color: var(--muted);
+    }
+    .top-nav a {
+      text-decoration: none;
+      font-weight: 500;
+    }
+    .top-nav a:hover { color: var(--text); text-decoration: underline; }
+    .article-card {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: clamp(22px, 4vw, 40px);
+      box-shadow: var(--shadow);
+    }
+    .meta-row {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 7px;
+      margin-bottom: 16px;
+    }
+    h1 {
+      margin: 0 0 10px 0;
+      font-size: clamp(22px, 3.6vw, 28px);
+      line-height: 1.36;
+      letter-spacing: -0.015em;
+      font-weight: 700;
+    }
+    .orig-title {
+      margin: 0 0 10px 0;
+      font-size: 13px;
+      color: var(--muted);
+      line-height: 1.5;
+    }
+    .byline {
+      margin: 0 0 22px 0;
+      font-size: 13px;
+      color: var(--muted);
+      padding-bottom: 16px;
+      border-bottom: 1px solid var(--border);
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 8px;
+    }
+    .cred-pill {
+      display: inline-block;
+      padding: 1px 8px;
+      border-radius: 4px;
+      background: var(--pill-bg);
+      color: var(--text);
+      font-size: 12px;
+      font-weight: 500;
+    }
+    .tldr {
+      background: var(--callout-bg);
+      border-left: 3px solid var(--muted);
+      border-radius: 0 8px 8px 0;
+      padding: 14px 16px;
+      margin: 0 0 26px 0;
+      font-size: 15px;
+      line-height: 1.72;
+    }
+    .tldr strong {
+      display: block;
+      font-size: 12px;
+      color: var(--muted);
+      margin-bottom: 4px;
+      letter-spacing: 0.04em;
+    }
+    .tldr p { margin: 0; }
+    .art-sec { margin: 26px 0; }
+    .art-sec h2 {
+      margin: 0 0 12px 0;
+      font-size: 16.5px;
+      font-weight: 700;
+      color: var(--text);
+      line-height: 1.4;
+      padding-bottom: 6px;
+      border-bottom: 1px solid var(--border);
+    }
+    .art-sec p {
+      margin: 0 0 13px 0;
+      font-size: 15.5px;
+      line-height: 1.8;
+    }
+    .art-sec ul {
+      margin: 6px 0 14px 0;
+      padding-left: 22px;
+      font-size: 15.5px;
+      line-height: 1.78;
+    }
+    .art-sec li { margin-bottom: 8px; }
+    .paper-fig {
+      margin: 14px 0 20px 0;
+      padding: 12px;
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      background: var(--callout-bg);
+    }
+    .paper-fig img {
+      max-width: 100%;
+      height: auto;
+      display: block;
+      margin: 0 auto;
+      border-radius: 6px;
+    }
+    .paper-fig figcaption {
+      margin: 10px 4px 0 4px;
+      font-size: 13px;
+      line-height: 1.6;
+      color: var(--text);
+    }
+    .orig-fig-cap {
+      display: block;
+      margin-top: 4px;
+      font-size: 12px;
+      color: var(--muted);
+      line-height: 1.5;
+    }
+    .flow-card {
+      margin: 14px 0 18px 0;
+      padding: 16px;
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      background: var(--callout-bg);
+    }
+    .flow-title {
+      font-size: 13px;
+      font-weight: 700;
+      color: var(--text);
+      margin-bottom: 12px;
+      letter-spacing: 0.01em;
+    }
+    .flow-steps {
+      display: flex;
+      flex-direction: column;
+      align-items: stretch;
+    }
+    .flow-step {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 11px 14px;
+    }
+    .flow-stage {
+      font-size: 11.5px;
+      color: var(--muted);
+      margin-bottom: 2px;
+    }
+    .flow-label {
+      font-size: 14.5px;
+      font-weight: 700;
+      line-height: 1.4;
+      color: var(--text);
+    }
+    .flow-detail {
+      font-size: 13.5px;
+      color: var(--muted);
+      line-height: 1.55;
+      margin-top: 2px;
+    }
+    .flow-conn {
+      display: flex;
+      justify-content: center;
+      padding: 4px 0;
+      color: var(--muted);
+      opacity: 0.75;
+    }
+    .art-takeaways {
+      background: var(--callout-bg);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 16px 20px 8px;
+    }
+    .art-takeaways h2 { border-bottom-color: var(--border); }
+    .art-foot {
+      margin-top: 30px;
+      padding-top: 18px;
+      border-top: 1px solid var(--border);
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      font-size: 13px;
+    }
+    .btn-link {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 8px 14px;
+      border-radius: 8px;
+      border: 1px solid var(--border);
+      background: var(--bg);
+      text-decoration: none;
+      font-weight: 600;
+      font-size: 13px;
+    }
+    .btn-link:hover { border-color: var(--muted); }
+    .btn-rss {
+      background: var(--primary);
+      color: var(--primary-text);
+      border-color: var(--primary);
+    }
+  </style>
+</head>
+<body>
+  <div class="art-wrap">
+    <nav class="top-nav">
+      <a href="../">← 返回首页</a>
+      <a href="../issues/2027-01-02.html">本期合集 #004（2027-01-02）</a>
+    </nav>
+    <article class="article-card">
+      <div class="meta-row">
+        <span class="badge badge-score score-high">90 分</span>
+        <span class="badge badge-col">RSI 实战专栏</span>
+        <span class="badge badge-tag">裁判与验证</span>
+        <span class="meta-issue">#004</span>
+      </div>
+      <h1>ABForge：让LLM设计可控消融实验</h1>
+      <p class="orig-title">原标题：ABForge: Advancing Experimental Reasoning in LLMs from Verification Targets to Controlled Ablation Design</p>
+      <div class="byline"><span class="cred-pill">arXiv 预印本 · 作者自报 · 已开源代码</span><span>HF Daily Papers · Cai Xu, Zheyuan Yang, Yilun Zhao · 2026-12-31 03:00 CST</span></div>
+      <div class="tldr"><strong>核心结论</strong><p>把「消融什么」和「怎么对照」拆成两个任务，用生成器+审计器闭环训练，Qwen-3-8B 在 200 题子集上识别率 45.8→59.2、设计率 51.8→67.8。</p></div>
+      <section class="art-sec"><h2>30 秒大白话（一听就懂）</h2><p style="margin:0 0 12px 0;line-height:1.76;">做消融实验最难的是两件事：先想清楚「该拆哪个组件」，再设计「只动这一个变量、其他全锁死」的对照。ABForge 把这两件事变成两个独立任务，让模型先学找目标，再学做对照。</p></section><section class="art-sec"><h2>配图与机制拆解</h2><figure class="paper-fig"><a href="../assets/papers/2612.49973-fig1.png" target="_blank" rel="noopener noreferrer"><img src="../assets/papers/2612.49973-fig1.png" alt="图1 左侧：去掉消融段的研究上下文，Task 1 定验证目标，Task 2 设计对照实验。" loading="lazy"/></a><figcaption><strong>图 1 图解：</strong>图1 左侧：去掉消融段的研究上下文，Task 1 定验证目标，Task 2 设计对照实验。<span class="orig-fig-cap">原图注：Figure 1: Overview of Ab Forge. Left: Given a paper’s ablation-free research context, Task 1 identifies what to verify, and Task 2 designs a controlled experiment for a given objective. Right: We build Ab Forge-SFT-50K and Ab Forge-RL-30K with a human-in-the-loop pipeline and audit-in-the-loop chain-of-thought (CoT) synthesis, then train Qwen-3-8B into Ab F…</span></figcaption></figure>
+<figure class="paper-fig"><a href="../assets/papers/2612.49973-fig2.png" target="_blank" rel="noopener noreferrer"><img src="../assets/papers/2612.49973-fig2.png" alt="Figure 3: Overview of the SFT data synthesis framework in Section 4.3 . A generator drafts a reasoning trace and an ablation design, an auditor provides paper-grounded critique and guiding questions, and the generator revises the draft using this feedback and the reference annotation. The final revised traces are used as SFT targets. The running example is…" loading="lazy"/></a><figcaption><strong>图 2 原图注：</strong>Figure 3: Overview of the SFT data synthesis framework in Section 4.3 . A generator drafts a reasoning trace and an ablation design, an auditor provides paper-grounded critique and guiding questions, and the generator revises the draft using this feedback and the reference annotation. The final revised traces are used as SFT targets. The running example is…</figcaption></figure><div class="flow-card"><div class="flow-title">流程一图看懂 · ABForge 双任务训练流程</div><div class="flow-steps"><div class="flow-step"><div class="flow-stage">1. 原来卡在哪</div><div class="flow-label">消融设计靠人</div><div class="flow-detail">设计对照实验要同时决定测什么、怎么控变量，耗时且难标准化。</div></div><div class="flow-conn"><svg class="flow-arrow" viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 5v14"/><path d="m7 14 5 5 5-5"/></svg></div><div class="flow-step"><div class="flow-stage">2. 核心改动</div><div class="flow-label">双任务+审计环</div><div class="flow-detail">生成器只看题目草稿，审计器看完整论文，逐轮打磨推理轨迹。</div></div><div class="flow-conn"><svg class="flow-arrow" viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 5v14"/><path d="m7 14 5 5 5-5"/></svg></div><div class="flow-step"><div class="flow-stage">3. 验证/闭环</div><div class="flow-label">SFT+GRPO</div><div class="flow-detail">先监督微调，再用任务专属奖励做强化学习，Qwen-3-8B 成 AbForge-8B。</div></div><div class="flow-conn"><svg class="flow-arrow" viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 5v14"/><path d="m7 14 5 5 5-5"/></svg></div><div class="flow-step"><div class="flow-stage">4. 实际收益</div><div class="flow-label">200题子集</div><div class="flow-detail">识别 45.8→59.2、设计 51.8→67.8，去掉审计环设计分掉 10.3 点。</div></div></div></div></section><section class="art-sec"><h2>核心机制与关键步骤</h2><ul style="margin:8px 0 14px 0;padding-left:20px;"><li style="margin:0 0 8px 0;line-height:1.72;"><strong>双任务拆解</strong>：Task 1 是 Ablation Objective Identification（找验证目标），Task 2 是 Ablation Experiment Synthesis（设计基线、变体与控制）。训练时把源论文里的消融内容全部抽掉，模型只能靠研究上下文推理。</li><li style="margin:0 0 8px 0;line-height:1.72;"><strong>审计环生成数据</strong>：生成器只看任务输入草稿起草答案，审计器看完整论文进行批评，两者循环产出推理轨迹——这本质是一个「生成-裁判」自进化闭环。</li><li style="margin:0 0 8px 0;line-height:1.72;"><strong>SFT + GRPO 两步训练</strong>：先在轨迹上监督微调 Qwen-3-8B，再用任务专属奖励做 GRPO，得到 AbForge-8B。</li></ul></section><section class="art-sec"><h2>可信度与实验核查</h2><p style="margin:0 0 12px 0;line-height:1.76;">这是浙江大学、同济、耶鲁的 arXiv 预印本（2612.49973），代码已开源。评测用 1000 实例的 Ablation-Eval，主结果报 200 实例子集：LLM 裁判（Qwen4-35B-A3B）与人工一致性 0.837，系统级裁判间相关 0.959/0.985。</p>
+<p style="margin:0 0 12px 0;line-height:1.76;">AbForge-8B 在 200 题子集上 Task 1 从 45.8 提到 59.2、Task 2 从 51.8 提到 67.8，超过 DeepSeek-V3.2（55.3/62.3）等全部更早开源模型；人工盲评 62% 设计科学有效（基座 40%）。</p>
+<p style="margin:0 0 12px 0;line-height:1.76;">局限：主数字是作者自报的 LLM 裁判分，且未披露消融实验本身的运行成本。</p></section><section class="art-sec"><h2>对 RSI / Agent Harness 实战的直接启发</h2><ul style="margin:8px 0 14px 0;padding-left:20px;"><li style="margin:0 0 8px 0;line-height:1.72;"><strong>可借</strong>：把复杂科研任务拆成「找目标 + 做对照」两个子任务，分别给奖励——比端到端一个奖励信号更可控。</li><li style="margin:0 0 8px 0;line-height:1.72;"><strong>可借</strong>：生成器只给部分上下文、裁判给完整上下文，用信息不对称制造「裁判能发现生成器藏漏」的闭环，这是验证器设计的经典招数。</li><li style="margin:0 0 8px 0;line-height:1.72;"><strong>可借</strong>：用任务专属奖励做 GRPO，而不是通用奖励，能让训练信号直接对齐评测 rubric。</li><li style="margin:0 0 8px 0;line-height:1.72;"><strong>别照搬</strong>：消融实验本身依赖领域知识，模型只能设计实验方案，不能替代真实跑实验——别指望它直接出科学结论。</li></ul></section>
+      <section class="art-sec art-takeaways"><h2>可直接带走的要点</h2><ul><li>ABForge 把消融设计拆成「找目标」和「做对照」两个任务，训练数据来自生成器-审计器审计环。</li><li>Qwen-3-3B 经 SFT+GRPO 后，200 题子集识别 45.8→59.2、设计 51.8→67.8，超全部更早开源模型。</li><li>去掉审计环实验设计分掉 10.3 点；人工盲评 62% 设计科学有效（基座 40%），裁判与人工相关 0.837。</li></ul></section>
+      <div class="art-foot">
+        <a class="btn-link" href="https://arxiv.org/abs/2612.49973" target="_blank" rel="noopener noreferrer">查看原始来源 ↗</a>
+        <a class="btn-link btn-rss" href="../feed-rsi.xml">订阅本栏 RSS</a>
+      </div>
+    </article>
+  </div>
+</body>
+</html>

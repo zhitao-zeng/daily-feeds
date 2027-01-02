@@ -1,0 +1,322 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8"/>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>仓库自带 context.md：强模型写、弱模型读 · 《RSI 实战专栏》</title>
+  <meta name="description" content="仓库把运行知识写成 context.md 随代码版本化，强模型盲写、弱模型读取，SWE-bench Verified 定位 +26pp；弱模型自己写自己读无效。"/>
+  <style>
+    :root {
+      --bg: #faf9f6;
+      --card: #ffffff;
+      --text: #1c1917;
+      --muted: #57534e;
+      --border: #e7e5e4;
+      --pill-bg: #f1f0ec;
+      --primary: #1c1917;
+      --primary-text: #faf9f6;
+      --code-bg: #f5f4f0;
+      --callout-bg: #f5f4f0;
+      --shadow: 0 1px 2px rgba(28, 25, 23, 0.04);
+      --score-high-bg: rgba(16, 185, 129, 0.12);
+      --score-high-fg: #0f766e;
+      --score-high-bd: rgba(16, 185, 129, 0.30);
+      --score-mid-bg: rgba(217, 119, 6, 0.11);
+      --score-mid-fg: #b45309;
+      --score-mid-bd: rgba(217, 119, 6, 0.30);
+    }
+    @media (prefers-color-scheme: dark) {
+      :root {
+        --bg: #0f1115;
+        --card: #161a22;
+        --text: #e7e5e4;
+        --muted: #a8a29e;
+        --border: #272d38;
+        --pill-bg: #202530;
+        --primary: #e7e5e4;
+        --primary-text: #0f1115;
+        --code-bg: #12151c;
+        --callout-bg: #1b2029;
+        --shadow: 0 1px 3px rgba(0, 0, 0, 0.30);
+        --score-high-bg: rgba(16, 185, 129, 0.16);
+        --score-high-fg: #6ee7b7;
+        --score-high-bd: rgba(110, 231, 183, 0.28);
+        --score-mid-bg: rgba(245, 158, 11, 0.15);
+        --score-mid-fg: #fcd34d;
+        --score-mid-bd: rgba(252, 211, 77, 0.28);
+      }
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      font-family: -apple-system, BlinkMacSystemFont, "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", "Noto Sans CJK SC", sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      line-height: 1.8;
+      -webkit-font-smoothing: antialiased;
+    }
+    a { color: inherit; }
+    .badge {
+      display: inline-block;
+      padding: 2px 8px;
+      border-radius: 5px;
+      font-size: 12px;
+      font-weight: 600;
+      line-height: 1.45;
+    }
+    .badge-col { background: var(--pill-bg); color: var(--text); border: 1px solid var(--border); }
+    .badge-tag { border: 1px solid var(--border); color: var(--muted); background: transparent; font-weight: 500; }
+    .badge-score { background: var(--pill-bg); color: var(--text); border: 1px solid var(--border); }
+    .badge-score.score-high { background: var(--score-high-bg); color: var(--score-high-fg); border-color: var(--score-high-bd); }
+    .badge-score.score-mid { background: var(--score-mid-bg); color: var(--score-mid-fg); border-color: var(--score-mid-bd); }
+    .meta-issue { font-size: 12.5px; color: var(--muted); }
+    .art-wrap {
+      max-width: 700px;
+      margin: 0 auto;
+      padding: 28px 20px 72px;
+    }
+    .top-nav {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      margin-bottom: 24px;
+      font-size: 13px;
+      color: var(--muted);
+    }
+    .top-nav a {
+      text-decoration: none;
+      font-weight: 500;
+    }
+    .top-nav a:hover { color: var(--text); text-decoration: underline; }
+    .article-card {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: clamp(22px, 4vw, 40px);
+      box-shadow: var(--shadow);
+    }
+    .meta-row {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 7px;
+      margin-bottom: 16px;
+    }
+    h1 {
+      margin: 0 0 10px 0;
+      font-size: clamp(22px, 3.6vw, 28px);
+      line-height: 1.36;
+      letter-spacing: -0.015em;
+      font-weight: 700;
+    }
+    .orig-title {
+      margin: 0 0 10px 0;
+      font-size: 13px;
+      color: var(--muted);
+      line-height: 1.5;
+    }
+    .byline {
+      margin: 0 0 22px 0;
+      font-size: 13px;
+      color: var(--muted);
+      padding-bottom: 16px;
+      border-bottom: 1px solid var(--border);
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 8px;
+    }
+    .cred-pill {
+      display: inline-block;
+      padding: 1px 8px;
+      border-radius: 4px;
+      background: var(--pill-bg);
+      color: var(--text);
+      font-size: 12px;
+      font-weight: 500;
+    }
+    .tldr {
+      background: var(--callout-bg);
+      border-left: 3px solid var(--muted);
+      border-radius: 0 8px 8px 0;
+      padding: 14px 16px;
+      margin: 0 0 26px 0;
+      font-size: 15px;
+      line-height: 1.72;
+    }
+    .tldr strong {
+      display: block;
+      font-size: 12px;
+      color: var(--muted);
+      margin-bottom: 4px;
+      letter-spacing: 0.04em;
+    }
+    .tldr p { margin: 0; }
+    .art-sec { margin: 26px 0; }
+    .art-sec h2 {
+      margin: 0 0 12px 0;
+      font-size: 16.5px;
+      font-weight: 700;
+      color: var(--text);
+      line-height: 1.4;
+      padding-bottom: 6px;
+      border-bottom: 1px solid var(--border);
+    }
+    .art-sec p {
+      margin: 0 0 13px 0;
+      font-size: 15.5px;
+      line-height: 1.8;
+    }
+    .art-sec ul {
+      margin: 6px 0 14px 0;
+      padding-left: 22px;
+      font-size: 15.5px;
+      line-height: 1.78;
+    }
+    .art-sec li { margin-bottom: 8px; }
+    .paper-fig {
+      margin: 14px 0 20px 0;
+      padding: 12px;
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      background: var(--callout-bg);
+    }
+    .paper-fig img {
+      max-width: 100%;
+      height: auto;
+      display: block;
+      margin: 0 auto;
+      border-radius: 6px;
+    }
+    .paper-fig figcaption {
+      margin: 10px 4px 0 4px;
+      font-size: 13px;
+      line-height: 1.6;
+      color: var(--text);
+    }
+    .orig-fig-cap {
+      display: block;
+      margin-top: 4px;
+      font-size: 12px;
+      color: var(--muted);
+      line-height: 1.5;
+    }
+    .flow-card {
+      margin: 14px 0 18px 0;
+      padding: 16px;
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      background: var(--callout-bg);
+    }
+    .flow-title {
+      font-size: 13px;
+      font-weight: 700;
+      color: var(--text);
+      margin-bottom: 12px;
+      letter-spacing: 0.01em;
+    }
+    .flow-steps {
+      display: flex;
+      flex-direction: column;
+      align-items: stretch;
+    }
+    .flow-step {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 11px 14px;
+    }
+    .flow-stage {
+      font-size: 11.5px;
+      color: var(--muted);
+      margin-bottom: 2px;
+    }
+    .flow-label {
+      font-size: 14.5px;
+      font-weight: 700;
+      line-height: 1.4;
+      color: var(--text);
+    }
+    .flow-detail {
+      font-size: 13.5px;
+      color: var(--muted);
+      line-height: 1.55;
+      margin-top: 2px;
+    }
+    .flow-conn {
+      display: flex;
+      justify-content: center;
+      padding: 4px 0;
+      color: var(--muted);
+      opacity: 0.75;
+    }
+    .art-takeaways {
+      background: var(--callout-bg);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 16px 20px 8px;
+    }
+    .art-takeaways h2 { border-bottom-color: var(--border); }
+    .art-foot {
+      margin-top: 30px;
+      padding-top: 18px;
+      border-top: 1px solid var(--border);
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      font-size: 13px;
+    }
+    .btn-link {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 8px 14px;
+      border-radius: 8px;
+      border: 1px solid var(--border);
+      background: var(--bg);
+      text-decoration: none;
+      font-weight: 600;
+      font-size: 13px;
+    }
+    .btn-link:hover { border-color: var(--muted); }
+    .btn-rss {
+      background: var(--primary);
+      color: var(--primary-text);
+      border-color: var(--primary);
+    }
+  </style>
+</head>
+<body>
+  <div class="art-wrap">
+    <nav class="top-nav">
+      <a href="../">← 返回首页</a>
+      <a href="../issues/2027-01-02.html">本期合集 #004（2027-01-02）</a>
+    </nav>
+    <article class="article-card">
+      <div class="meta-row">
+        <span class="badge badge-score score-mid">85 分</span>
+        <span class="badge badge-col">RSI 实战专栏</span>
+        <span class="badge badge-tag">Agent Harness</span>
+        <span class="meta-issue">#004</span>
+      </div>
+      <h1>仓库自带 context.md：强模型写、弱模型读</h1>
+      <p class="orig-title">原标题：Context Inheritance: A Git-Native Architecture and Pre-registered Study of Repository Context for AI Coding Agents</p>
+      <div class="byline"><span class="cred-pill">arXiv 预印本 · 作者自报 · 已开源协议与记录</span><span>arXiv cs.AI+cs.LG+cs.SE+cs.CL · Pavel Kerbel, Milana Kerbel, Vitali Abramov, Liat Abramov · 2027-01-01 13:00 CST</span></div>
+      <div class="tldr"><strong>核心结论</strong><p>仓库把运行知识写成 context.md 随代码版本化，强模型盲写、弱模型读取，SWE-bench Verified 定位 +26pp；弱模型自己写自己读无效。</p></div>
+      <section class="art-sec"><h2>30 秒大白话（一听就懂）</h2><p style="margin:0 0 12px 0;line-height:1.76;">仓库只版本化代码，不版本化“为什么这么写”：被否决的方案、踩过的坑、团队约定，每次都要代理重新 discovery。这篇把这类知识写成 context.md，随代码一起提交，代理按契约先读再动手。强模型负责写，弱模型负责读，人审把关写入，等于把资深工程师的经验固化成仓库资产。</p></section><section class="art-sec"><h2>配图与机制拆解</h2><figure class="paper-fig"><a href="../assets/papers/2612.49326-fig1.svg" target="_blank" rel="noopener noreferrer"><img src="../assets/papers/2612.49326-fig1.svg" alt="图 1 看 context.md 与仓库现有产物并列放置，代理规划前先查阅它。" loading="lazy"/></a><figcaption><strong>图 1 图解：</strong>图 1 看 context.md 与仓库现有产物并列放置，代理规划前先查阅它。<span class="orig-fig-cap">原图注：Figure 1. The Repository Context Layer is added alongside a repository’s existing artifacts. An agent consults it before planning and proposes updates after executing; every update travels through the same review as the code that motivated it. Block diagram. A Repository box containing src/, docs/ and ADR/, and a highlighted context.md holding intent, const…</span></figcaption></figure>
+<figure class="paper-fig"><a href="../assets/papers/2612.49326-fig2.svg" target="_blank" rel="noopener noreferrer"><img src="../assets/papers/2612.49326-fig2.svg" alt="Figure 2. Paired improvement in the 8B executor’s gold-file localization over its no-context control, by context author (36 pairs × \times 5 repetitions). Both capable-author conditions approximately doubled localization here; the executor’s self-authored context sat on the no-context floor. Resolve deltas are not significant at this tier. Bar chart of pair…" loading="lazy"/></a><figcaption><strong>图 2 原图注：</strong>Figure 2. Paired improvement in the 8B executor’s gold-file localization over its no-context control, by context author (36 pairs × \times 5 repetitions). Both capable-author conditions approximately doubled localization here; the executor’s self-authored context sat on the no-context floor. Resolve deltas are not significant at this tier. Bar chart of pair…</figcaption></figure><div class="flow-card"><div class="flow-title">流程一图看懂 · 仓库自带上下文流程</div><div class="flow-steps"><div class="flow-step"><div class="flow-stage">1. 原来卡在哪</div><div class="flow-label">仓库只存代码</div><div class="flow-detail">决策、被否决方案、约束不随代码版本化</div></div><div class="flow-conn"><svg class="flow-arrow" viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 5v14"/><path d="m7 14 5 5 5-5"/></svg></div><div class="flow-step"><div class="flow-stage">2. 核心改动</div><div class="flow-label">context.md 随仓</div><div class="flow-detail">强模型盲写，弱模型读取，人审后才允许写入</div></div><div class="flow-conn"><svg class="flow-arrow" viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 5v14"/><path d="m7 14 5 5 5-5"/></svg></div><div class="flow-step"><div class="flow-stage">3. 验证/闭环</div><div class="flow-label">预注册 SWE-bench</div><div class="flow-detail">约束共享任务测试，协议冻结后外部时间戳</div></div><div class="flow-conn"><svg class="flow-arrow" viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 5v14"/><path d="m7 14 5 5 5-5"/></svg></div><div class="flow-step"><div class="flow-stage">4. 实际收益</div><div class="flow-label">弱模型定位 +26pp</div><div class="flow-detail">强写弱读有效，弱模型自写自读无效</div></div></div></div></section><section class="art-sec"><h2>核心机制与关键步骤</h2><ul style="margin:8px 0 14px 0;padding-left:20px;"><li style="margin:0 0 8px 0;line-height:1.72;"><strong>Repository Context Layer（RCL）</strong>：仓库自带 agent-facing 上下文，随代码版本化、可确定性发现、按契约被查阅，agent 只能在 human review 下写入。</li><li style="margin:0 0 8px 0;line-height:1.72;"><strong>默认格式 context.md</strong>：极简默认格式，避免上下文膨胀。</li><li style="margin:0 0 8px 0;line-height:1.72;"><strong>Context inheritance（能力梯度）</strong>：上下文像资深知识，价值流向更弱的读者；强作者写、弱读者读收益最大。</li><li style="margin:0 0 8px 0;line-height:1.72;"><strong>盲写协议</strong>：作者只拿到 years-old、history-stripped checkout 和 constraint-group 名称，看不到 problem statement、patch 或 test，杜绝泄漏。</li><li style="margin:0 0 8px 0;line-height:1.72;"><strong>无自动抽取</strong>：所有 authored context 都来自 blind 或 lifecycle 来源，不用 pipeline 自动提取。</li></ul></section><section class="art-sec"><h2>可信度与实验核查</h2><p style="margin:0 0 12px 0;line-height:1.76;">arXiv 预印本，作者来自 Metatron Research（Pavel Kerbel 等），发表于 AgenticDev &#x27;26 研讨会。实验在 SWE-bench Verified 预注册：协议、假设、分析计划在 git tag 冻结并外部时间戳，pilots 排除。</p>
+<p style="margin:0 0 12px 0;line-height:1.76;">开源材料含冻结协议、blind-authoring 审计记录、episode transcripts、runner-failure 记录、promotion logs 与容器化评估 verdicts。数字为作者自报，无独立复现；</p>
+<p style="margin:0 0 12px 0;line-height:1.76;">局部结果（+26pp）在注册族内显著，全局随机样本上 frontier agent 处于 resolve ceiling，任何上下文都不提升。</p></section><section class="art-sec"><h2>对 RSI / Agent Harness 实战的直接启发</h2><ul style="margin:8px 0 14px 0;padding-left:20px;"><li style="margin:0 0 8px 0;line-height:1.72;"><strong>可借用的招数</strong>：把项目约束、被否决方案、运行约定写成随仓版本化的 context.md，代理规划前先读；用最强 writer 写、最弱 reader 读，收益集中在弱模型。</li><li style="margin:0 0 8px 0;line-height:1.72;"><strong>可借用的招数</strong>：写入必须 human review，作者盲写且看不到问题与 patch，避免上下文被答案污染。</li><li style="margin:0 0 8px 0;line-height:1.72;"><strong>可借用的招数</strong>：约束共享任务（约 8% benchmark）是 context 设计的目标场景，先在这类任务上验证。</li><li style="margin:0 0 8px 0;line-height:1.72;"><strong>不值得照搬的坑</strong>：弱模型自写自读无效（0pp），别指望本地小模型自己生成自己的上下文；frontier agent 在 broad random sample 上无提升，context 不是万能药；+14.6pp 的 resolve 结果经 Holm correction 后不显著，只报告方向。</li></ul></section>
+      <section class="art-sec art-takeaways"><h2>可直接带走的要点</h2><ul><li>强模型盲写 context.md、弱模型读取，SWE-bench Verified 定位 +26pp；弱模型自写自读 0pp。</li><li>上下文按契约先读后写，写入需 human review，作者看不到问题、patch 或 test。</li><li>预注册协议冻结在 git tag，材料开源；但 frontier agent 在随机样本上无提升，+14.6pp 不显著。</li></ul></section>
+      <div class="art-foot">
+        <a class="btn-link" href="https://arxiv.org/abs/2612.49326" target="_blank" rel="noopener noreferrer">查看原始来源 ↗</a>
+        <a class="btn-link btn-rss" href="../feed-rsi.xml">订阅本栏 RSS</a>
+      </div>
+    </article>
+  </div>
+</body>
+</html>

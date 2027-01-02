@@ -1,0 +1,319 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8"/>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>Santa 2026 末位席位之争：123,090 如何炼成 · 《Kaggle 观察》</title>
+  <meta name="description" content="Elves @ Oscillation Labs 在 Santa 2026 开放最后一个组队席位，要求申请者提交分数、私有步数与算力，并承诺程序与长度在合并前不对外公开。社区围绕“私有长度表是否可靠”“算力与 AI 工具使用边界”展开激烈讨论，官方规则与选手实践之间的张力成为焦点。"/>
+  <style>
+    :root {
+      --bg: #faf9f6;
+      --card: #ffffff;
+      --text: #1c1917;
+      --muted: #57534e;
+      --border: #e7e5e4;
+      --pill-bg: #f1f0ec;
+      --primary: #1c1917;
+      --primary-text: #faf9f6;
+      --code-bg: #f5f4f0;
+      --callout-bg: #f5f4f0;
+      --shadow: 0 1px 2px rgba(28, 25, 23, 0.04);
+      --score-high-bg: rgba(16, 185, 129, 0.12);
+      --score-high-fg: #0f766e;
+      --score-high-bd: rgba(16, 185, 129, 0.30);
+      --score-mid-bg: rgba(217, 119, 6, 0.11);
+      --score-mid-fg: #b45309;
+      --score-mid-bd: rgba(217, 119, 6, 0.30);
+    }
+    @media (prefers-color-scheme: dark) {
+      :root {
+        --bg: #0f1115;
+        --card: #161a22;
+        --text: #e7e5e4;
+        --muted: #a8a29e;
+        --border: #272d38;
+        --pill-bg: #202530;
+        --primary: #e7e5e4;
+        --primary-text: #0f1115;
+        --code-bg: #12151c;
+        --callout-bg: #1b2029;
+        --shadow: 0 1px 3px rgba(0, 0, 0, 0.30);
+        --score-high-bg: rgba(16, 185, 129, 0.16);
+        --score-high-fg: #6ee7b7;
+        --score-high-bd: rgba(110, 231, 183, 0.28);
+        --score-mid-bg: rgba(245, 158, 11, 0.15);
+        --score-mid-fg: #fcd34d;
+        --score-mid-bd: rgba(252, 211, 77, 0.28);
+      }
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      font-family: -apple-system, BlinkMacSystemFont, "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", "Noto Sans CJK SC", sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      line-height: 1.8;
+      -webkit-font-smoothing: antialiased;
+    }
+    a { color: inherit; }
+    .badge {
+      display: inline-block;
+      padding: 2px 8px;
+      border-radius: 5px;
+      font-size: 12px;
+      font-weight: 600;
+      line-height: 1.45;
+    }
+    .badge-col { background: var(--pill-bg); color: var(--text); border: 1px solid var(--border); }
+    .badge-tag { border: 1px solid var(--border); color: var(--muted); background: transparent; font-weight: 500; }
+    .badge-score { background: var(--pill-bg); color: var(--text); border: 1px solid var(--border); }
+    .badge-score.score-high { background: var(--score-high-bg); color: var(--score-high-fg); border-color: var(--score-high-bd); }
+    .badge-score.score-mid { background: var(--score-mid-bg); color: var(--score-mid-fg); border-color: var(--score-mid-bd); }
+    .meta-issue { font-size: 12.5px; color: var(--muted); }
+    .art-wrap {
+      max-width: 700px;
+      margin: 0 auto;
+      padding: 28px 20px 72px;
+    }
+    .top-nav {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      margin-bottom: 24px;
+      font-size: 13px;
+      color: var(--muted);
+    }
+    .top-nav a {
+      text-decoration: none;
+      font-weight: 500;
+    }
+    .top-nav a:hover { color: var(--text); text-decoration: underline; }
+    .article-card {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: clamp(22px, 4vw, 40px);
+      box-shadow: var(--shadow);
+    }
+    .meta-row {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 7px;
+      margin-bottom: 16px;
+    }
+    h1 {
+      margin: 0 0 10px 0;
+      font-size: clamp(22px, 3.6vw, 28px);
+      line-height: 1.36;
+      letter-spacing: -0.015em;
+      font-weight: 700;
+    }
+    .orig-title {
+      margin: 0 0 10px 0;
+      font-size: 13px;
+      color: var(--muted);
+      line-height: 1.5;
+    }
+    .byline {
+      margin: 0 0 22px 0;
+      font-size: 13px;
+      color: var(--muted);
+      padding-bottom: 16px;
+      border-bottom: 1px solid var(--border);
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 8px;
+    }
+    .cred-pill {
+      display: inline-block;
+      padding: 1px 8px;
+      border-radius: 4px;
+      background: var(--pill-bg);
+      color: var(--text);
+      font-size: 12px;
+      font-weight: 500;
+    }
+    .tldr {
+      background: var(--callout-bg);
+      border-left: 3px solid var(--muted);
+      border-radius: 0 8px 8px 0;
+      padding: 14px 16px;
+      margin: 0 0 26px 0;
+      font-size: 15px;
+      line-height: 1.72;
+    }
+    .tldr strong {
+      display: block;
+      font-size: 12px;
+      color: var(--muted);
+      margin-bottom: 4px;
+      letter-spacing: 0.04em;
+    }
+    .tldr p { margin: 0; }
+    .art-sec { margin: 26px 0; }
+    .art-sec h2 {
+      margin: 0 0 12px 0;
+      font-size: 16.5px;
+      font-weight: 700;
+      color: var(--text);
+      line-height: 1.4;
+      padding-bottom: 6px;
+      border-bottom: 1px solid var(--border);
+    }
+    .art-sec p {
+      margin: 0 0 13px 0;
+      font-size: 15.5px;
+      line-height: 1.8;
+    }
+    .art-sec ul {
+      margin: 6px 0 14px 0;
+      padding-left: 22px;
+      font-size: 15.5px;
+      line-height: 1.78;
+    }
+    .art-sec li { margin-bottom: 8px; }
+    .paper-fig {
+      margin: 14px 0 20px 0;
+      padding: 12px;
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      background: var(--callout-bg);
+    }
+    .paper-fig img {
+      max-width: 100%;
+      height: auto;
+      display: block;
+      margin: 0 auto;
+      border-radius: 6px;
+    }
+    .paper-fig figcaption {
+      margin: 10px 4px 0 4px;
+      font-size: 13px;
+      line-height: 1.6;
+      color: var(--text);
+    }
+    .orig-fig-cap {
+      display: block;
+      margin-top: 4px;
+      font-size: 12px;
+      color: var(--muted);
+      line-height: 1.5;
+    }
+    .flow-card {
+      margin: 14px 0 18px 0;
+      padding: 16px;
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      background: var(--callout-bg);
+    }
+    .flow-title {
+      font-size: 13px;
+      font-weight: 700;
+      color: var(--text);
+      margin-bottom: 12px;
+      letter-spacing: 0.01em;
+    }
+    .flow-steps {
+      display: flex;
+      flex-direction: column;
+      align-items: stretch;
+    }
+    .flow-step {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 11px 14px;
+    }
+    .flow-stage {
+      font-size: 11.5px;
+      color: var(--muted);
+      margin-bottom: 2px;
+    }
+    .flow-label {
+      font-size: 14.5px;
+      font-weight: 700;
+      line-height: 1.4;
+      color: var(--text);
+    }
+    .flow-detail {
+      font-size: 13.5px;
+      color: var(--muted);
+      line-height: 1.55;
+      margin-top: 2px;
+    }
+    .flow-conn {
+      display: flex;
+      justify-content: center;
+      padding: 4px 0;
+      color: var(--muted);
+      opacity: 0.75;
+    }
+    .art-takeaways {
+      background: var(--callout-bg);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 16px 20px 8px;
+    }
+    .art-takeaways h2 { border-bottom-color: var(--border); }
+    .art-foot {
+      margin-top: 30px;
+      padding-top: 18px;
+      border-top: 1px solid var(--border);
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      font-size: 13px;
+    }
+    .btn-link {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 8px 14px;
+      border-radius: 8px;
+      border: 1px solid var(--border);
+      background: var(--bg);
+      text-decoration: none;
+      font-weight: 600;
+      font-size: 13px;
+    }
+    .btn-link:hover { border-color: var(--muted); }
+    .btn-rss {
+      background: var(--primary);
+      color: var(--primary-text);
+      border-color: var(--primary);
+    }
+  </style>
+</head>
+<body>
+  <div class="art-wrap">
+    <nav class="top-nav">
+      <a href="../">← 返回首页</a>
+      <a href="../issues/2027-01-02.html">本期合集 #004（2027-01-02）</a>
+    </nav>
+    <article class="article-card">
+      <div class="meta-row">
+        <span class="badge badge-score score-mid">82 分</span>
+        <span class="badge badge-col">Kaggle 观察</span>
+        <span class="badge badge-tag">社区热议</span>
+        <span class="meta-issue">#004</span>
+      </div>
+      <h1>Santa 2026 末位席位之争：123,090 如何炼成</h1>
+      <p class="orig-title">原标题：[Santa 2026 - The Elf Calculator] Last seat open | ~123,090, 400+ own steps below public | Expanding GPU fleet 24/7, new engines welcome (0赞/30评)</p>
+      <div class="byline"><span>Kaggle 讨论 · santa-2026 · galeano1 · 2027-01-02 08:01 CST</span></div>
+      <div class="tldr"><strong>核心结论</strong><p>Elves @ Oscillation Labs 在 Santa 2026 开放最后一个组队席位，要求申请者提交分数、私有步数与算力，并承诺程序与长度在合并前不对外公开。社区围绕“私有长度表是否可靠”“算力与 AI 工具使用边界”展开激烈讨论，官方规则与选手实践之间的张力成为焦点。</p></div>
+      <section class="art-sec"><h2>讨论背景与发起人</h2><ul style="margin:8px 0 14px 0;padding-left:20px;"><li style="margin:0 0 8px 0;line-height:1.72;"><strong>发起人</strong>：JM Galeano（团队 Elves @ Oscillation Labs）于 2026-12-27 发帖，标题为 Last seat open，称当前分数约 123,090，私有步数比公开榜少 400+，GPU 与 CPU 集群 24/7 运行，欢迎新引擎加入。</li><li style="margin:0 0 8px 0;line-height:1.72;"><strong>热度</strong>：截至 2027-01-02，主帖 0 赞 / 30 回复，虽无高赞但回复密集，显示该帖在竞赛内被持续追踪。</li><li style="margin:0 0 8px 0;line-height:1.72;"><strong>引发原因</strong>：Santa 2026 已进入尾声，最后一个席位成为稀缺资源，选手希望加入拥有算力与验证流程的团队，而主办方则希望引入能带来额外改进的搜索方法。</li></ul></section><section class="art-sec"><h2>各方观点与高赞评论拆解</h2><ul style="margin:8px 0 14px 0;padding-left:20px;"><li style="margin:0 0 8px 0;line-height:1.72;"><strong>AgentZZ</strong>（1 赞）表示感兴趣，JM Galeano 追问其分数、私有步数、算力与是否 solo，并明确规则：程序与长度在合并前留在团队内部，不得公开。</li><li style="margin:0 0 8px 0;line-height:1.72;"><strong>Md Kishor Morol</strong>（0 赞）称自己 solo 于 123,519，比公开榜少 7 步，拥有 5 个 Kaggle CPU 会话与 14 个桌面线程，希望先交换 lengths-only 数据再评估合并。</li><li style="margin:0 0 8px 0;line-height:1.72;"><strong>taruki.</strong>（1 赞）提供详细算力：约 318 Colab CUs、5 个 Kaggle CPU 通道，并指出其方法修复了 gcg 的 runPT bug，本地 1000/1000 精确复现。</li><li style="margin:0 0 8px 0;line-height:1.72;"><strong>Gandalf7777</strong>（0 赞）称自己 solo 于 123,395，比最佳公开总分少 131 步，使用 Ryzen 9950X 与两块 RTX 3090，最终在 2027-01-01 收到邀请。</li><li style="margin:0 0 8px 0;line-height:1.72;"><strong>kaityan</strong>（0 赞）提供 123,407 的分数，私有 122 步来自 GPU 搜索引擎，JM Galeano 称其“strong offer”，并说明邀请流程。</li><li style="margin:0 0 8px 0;line-height:1.72;"><strong>Adisak Sukul</strong>（0 赞）提供 123,482 的分数，使用 RTX 4090 CUDA walk engine 与 Colab L4，JM Galeano 提醒仅使用个人算力，HPC 分配需确认是否允许。</li><li style="margin:0 0 8px 0;line-height:1.72;"><strong>Tuncay Mamedov</strong>（0 赞）提供 123,582 的私有程序库，使用 GitHub-hosted runners 与 5 个 Kaggle CPU 通道，主张先交换 lengths-only 数据。</li></ul></section><section class="art-sec"><h2>赛场风向与避坑判断</h2><ul style="margin:8px 0 14px 0;padding-left:20px;"><li style="margin:0 0 8px 0;line-height:1.72;"><strong>私有长度表成为信任锚点</strong>：多位申请者主动提供 lengths-only 数据，说明在合并前，长度表是评估团队价值的核心凭证，也反映出选手对“程序保密”规则的普遍认可。</li><li style="margin:0 0 8px 0;line-height:1.72;"><strong>算力与工具边界被 scrutinize</strong>：主办方明确仅接受个人算力，HPC 分配需额外确认，显示竞赛对“外部算力”与“AI 辅助编程”的边界仍在细化。</li><li style="margin:0 0 8px 0;line-height:1.72;"><strong>对选手的启示</strong>：加入团队前，应明确程序、长度、算力的共享规则，并保留本地验证记录；同时，私有步数与公开榜的差距（如 131 步、122 步）成为衡量团队贡献的关键指标，值得在组队谈判中量化。</li></ul></section>
+      <section class="art-sec art-takeaways"><h2>可直接带走的要点</h2><ul><li>Santa 2026 最后一个席位由 Elves @ Oscillation Labs 开放，申请者需提供分数、私有步数与算力，程序与长度在合并前保密。</li><li>社区围绕 lengths-only 数据交换、个人算力边界与 AI 工具使用展开讨论，主办方明确仅接受个人算力，HPC 需额外确认。</li><li>私有步数（如 131 步、122 步）成为衡量团队贡献与组队价值的核心指标，选手应在谈判中量化并保留本地验证记录。</li></ul></section>
+      <div class="art-foot">
+        <a class="btn-link" href="https://www.kaggle.com/competitions/santa-2026/discussion/773333" target="_blank" rel="noopener noreferrer">查看原始来源 ↗</a>
+        <a class="btn-link btn-rss" href="../feed-kaggle.xml">订阅本栏 RSS</a>
+      </div>
+    </article>
+  </div>
+</body>
+</html>

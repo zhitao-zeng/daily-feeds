@@ -1,0 +1,328 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8"/>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>Self-Critic RL：让模型自己当裁判，数学题正确率提升5.9% · 《RSI 实战专栏》</title>
+  <meta name="description" content="让同一个模型同时当出题草稿的生成器和按评分细则打分的裁判，只练打分任务，推理时反而不需要任何额外验证器。Qwen3-1.7B 在 AIME 2024–2026 上从 41.3% 提到 47.2%，还比 DPO 少用 15–17% 的服务 token。"/>
+  <style>
+    :root {
+      --bg: #faf9f6;
+      --card: #ffffff;
+      --text: #1c1917;
+      --muted: #57534e;
+      --border: #e7e5e4;
+      --pill-bg: #f1f0ec;
+      --primary: #1c1917;
+      --primary-text: #faf9f6;
+      --code-bg: #f5f4f0;
+      --callout-bg: #f5f4f0;
+      --shadow: 0 1px 2px rgba(28, 25, 23, 0.04);
+      --score-high-bg: rgba(16, 185, 129, 0.12);
+      --score-high-fg: #0f766e;
+      --score-high-bd: rgba(16, 185, 129, 0.30);
+      --score-mid-bg: rgba(217, 119, 6, 0.11);
+      --score-mid-fg: #b45309;
+      --score-mid-bd: rgba(217, 119, 6, 0.30);
+    }
+    @media (prefers-color-scheme: dark) {
+      :root {
+        --bg: #0f1115;
+        --card: #161a22;
+        --text: #e7e5e4;
+        --muted: #a8a29e;
+        --border: #272d38;
+        --pill-bg: #202530;
+        --primary: #e7e5e4;
+        --primary-text: #0f1115;
+        --code-bg: #12151c;
+        --callout-bg: #1b2029;
+        --shadow: 0 1px 3px rgba(0, 0, 0, 0.30);
+        --score-high-bg: rgba(16, 185, 129, 0.16);
+        --score-high-fg: #6ee7b7;
+        --score-high-bd: rgba(110, 231, 183, 0.28);
+        --score-mid-bg: rgba(245, 158, 11, 0.15);
+        --score-mid-fg: #fcd34d;
+        --score-mid-bd: rgba(252, 211, 77, 0.28);
+      }
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      font-family: -apple-system, BlinkMacSystemFont, "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", "Noto Sans CJK SC", sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      line-height: 1.8;
+      -webkit-font-smoothing: antialiased;
+    }
+    a { color: inherit; }
+    .badge {
+      display: inline-block;
+      padding: 2px 8px;
+      border-radius: 5px;
+      font-size: 12px;
+      font-weight: 600;
+      line-height: 1.45;
+    }
+    .badge-col { background: var(--pill-bg); color: var(--text); border: 1px solid var(--border); }
+    .badge-tag { border: 1px solid var(--border); color: var(--muted); background: transparent; font-weight: 500; }
+    .badge-score { background: var(--pill-bg); color: var(--text); border: 1px solid var(--border); }
+    .badge-score.score-high { background: var(--score-high-bg); color: var(--score-high-fg); border-color: var(--score-high-bd); }
+    .badge-score.score-mid { background: var(--score-mid-bg); color: var(--score-mid-fg); border-color: var(--score-mid-bd); }
+    .meta-issue { font-size: 12.5px; color: var(--muted); }
+    .art-wrap {
+      max-width: 700px;
+      margin: 0 auto;
+      padding: 28px 20px 72px;
+    }
+    .top-nav {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      margin-bottom: 24px;
+      font-size: 13px;
+      color: var(--muted);
+    }
+    .top-nav a {
+      text-decoration: none;
+      font-weight: 500;
+    }
+    .top-nav a:hover { color: var(--text); text-decoration: underline; }
+    .article-card {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: clamp(22px, 4vw, 40px);
+      box-shadow: var(--shadow);
+    }
+    .meta-row {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 7px;
+      margin-bottom: 16px;
+    }
+    h1 {
+      margin: 0 0 10px 0;
+      font-size: clamp(22px, 3.6vw, 28px);
+      line-height: 1.36;
+      letter-spacing: -0.015em;
+      font-weight: 700;
+    }
+    .orig-title {
+      margin: 0 0 10px 0;
+      font-size: 13px;
+      color: var(--muted);
+      line-height: 1.5;
+    }
+    .byline {
+      margin: 0 0 22px 0;
+      font-size: 13px;
+      color: var(--muted);
+      padding-bottom: 16px;
+      border-bottom: 1px solid var(--border);
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 8px;
+    }
+    .cred-pill {
+      display: inline-block;
+      padding: 1px 8px;
+      border-radius: 4px;
+      background: var(--pill-bg);
+      color: var(--text);
+      font-size: 12px;
+      font-weight: 500;
+    }
+    .tldr {
+      background: var(--callout-bg);
+      border-left: 3px solid var(--muted);
+      border-radius: 0 8px 8px 0;
+      padding: 14px 16px;
+      margin: 0 0 26px 0;
+      font-size: 15px;
+      line-height: 1.72;
+    }
+    .tldr strong {
+      display: block;
+      font-size: 12px;
+      color: var(--muted);
+      margin-bottom: 4px;
+      letter-spacing: 0.04em;
+    }
+    .tldr p { margin: 0; }
+    .art-sec { margin: 26px 0; }
+    .art-sec h2 {
+      margin: 0 0 12px 0;
+      font-size: 16.5px;
+      font-weight: 700;
+      color: var(--text);
+      line-height: 1.4;
+      padding-bottom: 6px;
+      border-bottom: 1px solid var(--border);
+    }
+    .art-sec p {
+      margin: 0 0 13px 0;
+      font-size: 15.5px;
+      line-height: 1.8;
+    }
+    .art-sec ul {
+      margin: 6px 0 14px 0;
+      padding-left: 22px;
+      font-size: 15.5px;
+      line-height: 1.78;
+    }
+    .art-sec li { margin-bottom: 8px; }
+    .paper-fig {
+      margin: 14px 0 20px 0;
+      padding: 12px;
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      background: var(--callout-bg);
+    }
+    .paper-fig img {
+      max-width: 100%;
+      height: auto;
+      display: block;
+      margin: 0 auto;
+      border-radius: 6px;
+    }
+    .paper-fig figcaption {
+      margin: 10px 4px 0 4px;
+      font-size: 13px;
+      line-height: 1.6;
+      color: var(--text);
+    }
+    .orig-fig-cap {
+      display: block;
+      margin-top: 4px;
+      font-size: 12px;
+      color: var(--muted);
+      line-height: 1.5;
+    }
+    .flow-card {
+      margin: 14px 0 18px 0;
+      padding: 16px;
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      background: var(--callout-bg);
+    }
+    .flow-title {
+      font-size: 13px;
+      font-weight: 700;
+      color: var(--text);
+      margin-bottom: 12px;
+      letter-spacing: 0.01em;
+    }
+    .flow-steps {
+      display: flex;
+      flex-direction: column;
+      align-items: stretch;
+    }
+    .flow-step {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 11px 14px;
+    }
+    .flow-stage {
+      font-size: 11.5px;
+      color: var(--muted);
+      margin-bottom: 2px;
+    }
+    .flow-label {
+      font-size: 14.5px;
+      font-weight: 700;
+      line-height: 1.4;
+      color: var(--text);
+    }
+    .flow-detail {
+      font-size: 13.5px;
+      color: var(--muted);
+      line-height: 1.55;
+      margin-top: 2px;
+    }
+    .flow-conn {
+      display: flex;
+      justify-content: center;
+      padding: 4px 0;
+      color: var(--muted);
+      opacity: 0.75;
+    }
+    .art-takeaways {
+      background: var(--callout-bg);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 16px 20px 8px;
+    }
+    .art-takeaways h2 { border-bottom-color: var(--border); }
+    .art-foot {
+      margin-top: 30px;
+      padding-top: 18px;
+      border-top: 1px solid var(--border);
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      font-size: 13px;
+    }
+    .btn-link {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 8px 14px;
+      border-radius: 8px;
+      border: 1px solid var(--border);
+      background: var(--bg);
+      text-decoration: none;
+      font-weight: 600;
+      font-size: 13px;
+    }
+    .btn-link:hover { border-color: var(--muted); }
+    .btn-rss {
+      background: var(--primary);
+      color: var(--primary-text);
+      border-color: var(--primary);
+    }
+  </style>
+</head>
+<body>
+  <div class="art-wrap">
+    <nav class="top-nav">
+      <a href="../">← 返回首页</a>
+      <a href="../issues/2027-01-02.html">本期合集 #004（2027-01-02）</a>
+    </nav>
+    <article class="article-card">
+      <div class="meta-row">
+        <span class="badge badge-score score-high">88 分</span>
+        <span class="badge badge-col">RSI 实战专栏</span>
+        <span class="badge badge-tag">裁判与验证</span>
+        <span class="meta-issue">#004</span>
+      </div>
+      <h1>Self-Critic RL：让模型自己当裁判，数学题正确率提升5.9%</h1>
+      <p class="orig-title">原标题：Self-Critic Reinforcement Learning: Learning to Critique Transfers to Generation</p>
+      <div class="byline"><span class="cred-pill">arXiv 预印本 · 作者自报 · 已开源代码与 HF 模型</span><span>arXiv cs.AI+cs.LG+cs.SE+cs.CL · Jun Qin, Moustafa Alzantot, Zhen Lin, Chu-Cheng Lin, Yunting Song · 2027-01-01 13:00 CST</span></div>
+      <div class="tldr"><strong>核心结论</strong><p>让同一个模型同时当出题草稿的生成器和按评分细则打分的裁判，只练打分任务，推理时反而不需要任何额外验证器。Qwen3-1.7B 在 AIME 2024–2026 上从 41.3% 提到 47.2%，还比 DPO 少用 15–17% 的服务 token。</p></div>
+      <section class="art-sec"><h2>30 秒大白话（一听就懂）</h2><p style="margin:0 0 12px 0;line-height:1.76;">现在的推理模型训练，通常是生成答案和打分验证分开两件事：要么靠更强的老师模型、奖励模型，要么靠独立的输出验证器。这篇 Google 论文问了一个更省的做法：同一个模型能不能自己生成草稿，再按一套写清楚的评分细则给自己打分？答案是能，而且只练打分这一件事，推理时反而不需要任何额外验证器。</p></section><section class="art-sec"><h2>配图与机制拆解</h2><figure class="paper-fig"><a href="../assets/papers/2612.49345-fig1.svg" target="_blank" rel="noopener noreferrer"><img src="../assets/papers/2612.49345-fig1.svg" alt="图 1 看 (a) 部分：同一个 πθ 同时承担生成器和 rubric 裁判，三种打分模式共享权重。" loading="lazy"/></a><figcaption><strong>图 1 图解：</strong>图 1 看 (a) 部分：同一个 πθ 同时承担生成器和 rubric 裁判，三种打分模式共享权重。<span class="orig-fig-cap">原图注：Figure 1: Overview of Self-Critic RL. (a) A single policy π θ \pi_{\theta} with shared weights θ \theta acts as both generator and rubric critic , trained with GRPO and a KL penalty under three grading modes: ① label-free grading of a self-draft y y and an auto-corrupted copy y ~ \tilde{y} ; ② human preference pairs ( y + , y − ) (y^{+},y^{-}) with no answe…</span></figcaption></figure>
+<figure class="paper-fig"><a href="../assets/papers/2612.49345-fig2.png" target="_blank" rel="noopener noreferrer"><img src="../assets/papers/2612.49345-fig2.png" alt="图 2 看 HelpSteer2 的 token 分解：深色是思考 token，浅色是可见答案 token，SC 在保持质量的同时压低了两者。" loading="lazy"/></a><figcaption><strong>图 2 图解：</strong>图 2 看 HelpSteer2 的 token 分解：深色是思考 token，浅色是可见答案 token，SC 在保持质量的同时压低了两者。<span class="orig-fig-cap">原图注：Figure 4: In-domain inference-time token efficiency and quality on HelpSteer2 ( Qwen3-1.7B , all 37 runs / 224 intermediate and final checkpoints: 54 DPO + 170 SC). (a) Approximate generated tokens per response on HelpSteer2 held-out ( N = 351 N=351 ), split into &lt;think&gt; tokens (dark; 1.385 × 1.385\times words) and visible-answer tokens (light), averaged ov…</span></figcaption></figure><div class="flow-card"><div class="flow-title">流程一图看懂 · 一个模型，两种角色，同一套权重</div><div class="flow-steps"><div class="flow-step"><div class="flow-stage">1. 原来卡在哪</div><div class="flow-label">验证器要单独训练</div><div class="flow-detail">生成和打分是两件事，推理时还得额外跑一遍验证器。</div></div><div class="flow-conn"><svg class="flow-arrow" viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 5v14"/><path d="m7 14 5 5 5-5"/></svg></div><div class="flow-step"><div class="flow-stage">2. 核心改动</div><div class="flow-label">同一权重当裁判</div><div class="flow-detail">用同一套参数 πθ 生成草稿，再按 rubric 给草稿打分。</div></div><div class="flow-conn"><svg class="flow-arrow" viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 5v14"/><path d="m7 14 5 5 5-5"/></svg></div><div class="flow-step"><div class="flow-stage">3. 验证/闭环</div><div class="flow-label">自改错样本打分</div><div class="flow-detail">把自生成答案自动损坏一份，让模型判断哪份更好，不用参考答案。</div></div><div class="flow-conn"><svg class="flow-arrow" viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 5v14"/><path d="m7 14 5 5 5-5"/></svg></div><div class="flow-step"><div class="flow-stage">4. 实际收益</div><div class="flow-label">推理零额外成本</div><div class="flow-detail">训练时多花 compute，推理只跑一次前向，还更省 token。</div></div></div></div></section><section class="art-sec"><h2>核心机制与关键步骤</h2><p style="margin:0 0 12px 0;line-height:1.76;">[&#x27;- <strong>单一策略共享权重</strong>：论文用同一个 πθ 同时当生成器和 rubric 裁判，训练时配合 GRPO 和 KL 惩罚，避免策略被打分信号带偏。&#x27;, &#x27;- <strong>三种打分模式</strong>：① 无标签打分：把自生成答案 y 和自动损坏版本 ã\x83¥ 对比，让模型判断哪份更好；</p>
+<p style="margin:0 0 12px 0;line-height:1.76;">② 人类偏好对 (y+, y-)；③ 联合模式：打分和 on-policy 答案生成一起训练。&#x27;, &#x27;- <strong>critic-only 模式零答案梯度</strong>：打分任务只给 critique 信号，答案 token 不接收梯度，但训练出来的打分能力会直接迁移到推理时的单次前向。</p>
+<p style="margin:0 0 12px 0;line-height:1.76;">&#x27;, &#x27;- <strong>推理零额外成本</strong>：训练时虽然比离线 DPO 或纯结果 GRPO 更费 compute，但服务阶段只跑一次标准前向，不需要额外验证器。&#x27;]</p></section><section class="art-sec"><h2>可信度与实验核查</h2><p style="margin:0 0 12px 0;line-height:1.76;">[&#x27;- <strong>来源</strong>：arXiv 预印本（2612.49345v1，2026-12），Google 团队（Jun Qin、Moustafa Alzantot、Zhen Lin、Chu-Cheng Lin、Yunting Song），代码已开源到 https://github.com/huggingface/Math-Verify，模型在 HF 的 google/gemma-4-E2B-it。</p>
+<p style="margin:0 0 12px 0;line-height:1.76;">&#x27;, &#x27;- <strong>数学实验</strong>：Qwen3-1.7B 在 AIME 2024–2026 上，label-free critic-only 打分把准确率从 41.3% 提到 47.2%；同样设置下 ground-truth GRPO 反而没有提升。</p>
+<p style="margin:0 0 12px 0;line-height:1.76;">&#x27;, &#x27;- <strong>泛化</strong>：迁移到未见过数据 AIME 2024+2025、HMMT 2025、Math Prize for Girls 仍有效；附录还有跨模型交叉验证（Gemma-4-E2B-it、Qwen3-4B）。</p>
+<p style="margin:0 0 12px 0;line-height:1.76;">&#x27;, &#x27;- <strong>偏好对齐</strong>：HelpSteer2 上 critic-only 与 DPO 最终 checkpoint 长度控制质量持平；Qwen3-1.7B 服务 token 少 15–17%，Gemma-4-E2B-it 可见答案短 10.3–11.5%；</p>
+<p style="margin:0 0 12px 0;line-height:1.76;">但 DPO 在 AlpacaEval 2.0 和 MuSiQue 上仍有优势。&#x27;, &#x27;- <strong>局限</strong>：作者自报数字，无独立复现；训练 compute 高于离线 DPO/GRPO；DPO 在部分 out-of-domain 基准仍更强。&#x27;]</p></section><section class="art-sec"><h2>对 RSI / Agent Harness 实战的直接启发</h2><p style="margin:0 0 12px 0;line-height:1.76;">[&#x27;- <strong>可借鉴</strong>：把「评分细则打分」做成独立训练任务，让模型学会自我审查，推理时就能用一次前向替代外部验证器，省 token 又省架构。</p>
+<p style="margin:0 0 12px 0;line-height:1.76;">&#x27;, &#x27;- <strong>可借鉴</strong>：用自动损坏的自生成样本做无标签对比，能在没有参考答案的场景里训练 critique 能力，适合 RSI 里自进化循环的自检环节。&#x27;, &#x27;- <strong>可借鉴</strong>：critic-only 模式答案零梯度，避免打分信号污染生成能力，适合先练裁判再上生成。</p>
+<p style="margin:0 0 12px 0;line-height:1.76;">&#x27;, &#x27;- <strong>别照搬</strong>：训练阶段 compute 更高，不适合算力紧张的快速迭代；DPO 在 AlpacaEval 2.0、MuSiQue 等 out-of-domain 任务仍有优势，别把 Self-Critic 当万能替代。&#x27;]</p></section>
+      <section class="art-sec art-takeaways"><h2>可直接带走的要点</h2><ul><li>Self-Critic RL 让同一权重同时当生成器和 rubric 裁判，推理时零额外验证器。</li><li>Qwen3-1.7B 在 AIME 2024–2026 上从 41.3% 提到 47.2%，比 ground-truth GRPO 还有效。</li><li>服务 token 比 DPO 少 15–17%，可见答案短 10.3–11.5%，但训练 compute 更高。</li></ul></section>
+      <div class="art-foot">
+        <a class="btn-link" href="https://arxiv.org/abs/2612.49345" target="_blank" rel="noopener noreferrer">查看原始来源 ↗</a>
+        <a class="btn-link btn-rss" href="../feed-rsi.xml">订阅本栏 RSS</a>
+      </div>
+    </article>
+  </div>
+</body>
+</html>
