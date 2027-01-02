@@ -1,0 +1,326 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8"/>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>6th solo $0: 用 distilgpt2 反推合成数据生成器 · 《Kaggle 观察》</title>
+  <meta name="description" content="Michael Jan 以 solo、零成本在 Playground S6E12 拿到第 6 名（private 0.83921），核心是把数据识别为 distilgpt2 合成后，用自训练生成器做高斯过程先验修正 ridge stack。Georgy Mamarin 等高手追问生成器先验的真实贡献，把一篇晒分帖变成可"/>
+  <style>
+    :root {
+      --bg: #faf9f6;
+      --card: #ffffff;
+      --text: #1c1917;
+      --muted: #57534e;
+      --border: #e7e5e4;
+      --pill-bg: #f1f0ec;
+      --primary: #1c1917;
+      --primary-text: #faf9f6;
+      --code-bg: #f5f4f0;
+      --callout-bg: #f5f4f0;
+      --shadow: 0 1px 2px rgba(28, 25, 23, 0.04);
+      --score-high-bg: rgba(16, 185, 129, 0.12);
+      --score-high-fg: #0f766e;
+      --score-high-bd: rgba(16, 185, 129, 0.30);
+      --score-mid-bg: rgba(217, 119, 6, 0.11);
+      --score-mid-fg: #b45309;
+      --score-mid-bd: rgba(217, 119, 6, 0.30);
+    }
+    @media (prefers-color-scheme: dark) {
+      :root {
+        --bg: #0f1115;
+        --card: #161a22;
+        --text: #e7e5e4;
+        --muted: #a8a29e;
+        --border: #272d38;
+        --pill-bg: #202530;
+        --primary: #e7e5e4;
+        --primary-text: #0f1115;
+        --code-bg: #12151c;
+        --callout-bg: #1b2029;
+        --shadow: 0 1px 3px rgba(0, 0, 0, 0.30);
+        --score-high-bg: rgba(16, 185, 129, 0.16);
+        --score-high-fg: #6ee7b7;
+        --score-high-bd: rgba(110, 231, 183, 0.28);
+        --score-mid-bg: rgba(245, 158, 11, 0.15);
+        --score-mid-fg: #fcd34d;
+        --score-mid-bd: rgba(252, 211, 77, 0.28);
+      }
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      font-family: -apple-system, BlinkMacSystemFont, "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", "Noto Sans CJK SC", sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      line-height: 1.8;
+      -webkit-font-smoothing: antialiased;
+    }
+    a { color: inherit; }
+    .badge {
+      display: inline-block;
+      padding: 2px 8px;
+      border-radius: 5px;
+      font-size: 12px;
+      font-weight: 600;
+      line-height: 1.45;
+    }
+    .badge-col { background: var(--pill-bg); color: var(--text); border: 1px solid var(--border); }
+    .badge-tag { border: 1px solid var(--border); color: var(--muted); background: transparent; font-weight: 500; }
+    .badge-score { background: var(--pill-bg); color: var(--text); border: 1px solid var(--border); }
+    .badge-score.score-high { background: var(--score-high-bg); color: var(--score-high-fg); border-color: var(--score-high-bd); }
+    .badge-score.score-mid { background: var(--score-mid-bg); color: var(--score-mid-fg); border-color: var(--score-mid-bd); }
+    .meta-issue { font-size: 12.5px; color: var(--muted); }
+    .art-wrap {
+      max-width: 700px;
+      margin: 0 auto;
+      padding: 28px 20px 72px;
+    }
+    .top-nav {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      margin-bottom: 24px;
+      font-size: 13px;
+      color: var(--muted);
+    }
+    .top-nav a {
+      text-decoration: none;
+      font-weight: 500;
+    }
+    .top-nav a:hover { color: var(--text); text-decoration: underline; }
+    .article-card {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: clamp(22px, 4vw, 40px);
+      box-shadow: var(--shadow);
+    }
+    .meta-row {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 7px;
+      margin-bottom: 16px;
+    }
+    h1 {
+      margin: 0 0 10px 0;
+      font-size: clamp(22px, 3.6vw, 28px);
+      line-height: 1.36;
+      letter-spacing: -0.015em;
+      font-weight: 700;
+    }
+    .orig-title {
+      margin: 0 0 10px 0;
+      font-size: 13px;
+      color: var(--muted);
+      line-height: 1.5;
+    }
+    .byline {
+      margin: 0 0 22px 0;
+      font-size: 13px;
+      color: var(--muted);
+      padding-bottom: 16px;
+      border-bottom: 1px solid var(--border);
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 8px;
+    }
+    .cred-pill {
+      display: inline-block;
+      padding: 1px 8px;
+      border-radius: 4px;
+      background: var(--pill-bg);
+      color: var(--text);
+      font-size: 12px;
+      font-weight: 500;
+    }
+    .tldr {
+      background: var(--callout-bg);
+      border-left: 3px solid var(--muted);
+      border-radius: 0 8px 8px 0;
+      padding: 14px 16px;
+      margin: 0 0 26px 0;
+      font-size: 15px;
+      line-height: 1.72;
+    }
+    .tldr strong {
+      display: block;
+      font-size: 12px;
+      color: var(--muted);
+      margin-bottom: 4px;
+      letter-spacing: 0.04em;
+    }
+    .tldr p { margin: 0; }
+    .art-sec { margin: 26px 0; }
+    .art-sec h2 {
+      margin: 0 0 12px 0;
+      font-size: 16.5px;
+      font-weight: 700;
+      color: var(--text);
+      line-height: 1.4;
+      padding-bottom: 6px;
+      border-bottom: 1px solid var(--border);
+    }
+    .art-sec p {
+      margin: 0 0 13px 0;
+      font-size: 15.5px;
+      line-height: 1.8;
+    }
+    .art-sec ul {
+      margin: 6px 0 14px 0;
+      padding-left: 22px;
+      font-size: 15.5px;
+      line-height: 1.78;
+    }
+    .art-sec li { margin-bottom: 8px; }
+    .paper-fig {
+      margin: 14px 0 20px 0;
+      padding: 12px;
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      background: var(--callout-bg);
+    }
+    .paper-fig img {
+      max-width: 100%;
+      height: auto;
+      display: block;
+      margin: 0 auto;
+      border-radius: 6px;
+    }
+    .paper-fig figcaption {
+      margin: 10px 4px 0 4px;
+      font-size: 13px;
+      line-height: 1.6;
+      color: var(--text);
+    }
+    .orig-fig-cap {
+      display: block;
+      margin-top: 4px;
+      font-size: 12px;
+      color: var(--muted);
+      line-height: 1.5;
+    }
+    .flow-card {
+      margin: 14px 0 18px 0;
+      padding: 16px;
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      background: var(--callout-bg);
+    }
+    .flow-title {
+      font-size: 13px;
+      font-weight: 700;
+      color: var(--text);
+      margin-bottom: 12px;
+      letter-spacing: 0.01em;
+    }
+    .flow-steps {
+      display: flex;
+      flex-direction: column;
+      align-items: stretch;
+    }
+    .flow-step {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 11px 14px;
+    }
+    .flow-stage {
+      font-size: 11.5px;
+      color: var(--muted);
+      margin-bottom: 2px;
+    }
+    .flow-label {
+      font-size: 14.5px;
+      font-weight: 700;
+      line-height: 1.4;
+      color: var(--text);
+    }
+    .flow-detail {
+      font-size: 13.5px;
+      color: var(--muted);
+      line-height: 1.55;
+      margin-top: 2px;
+    }
+    .flow-conn {
+      display: flex;
+      justify-content: center;
+      padding: 4px 0;
+      color: var(--muted);
+      opacity: 0.75;
+    }
+    .art-takeaways {
+      background: var(--callout-bg);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 16px 20px 8px;
+    }
+    .art-takeaways h2 { border-bottom-color: var(--border); }
+    .art-foot {
+      margin-top: 30px;
+      padding-top: 18px;
+      border-top: 1px solid var(--border);
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      font-size: 13px;
+    }
+    .btn-link {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 8px 14px;
+      border-radius: 8px;
+      border: 1px solid var(--border);
+      background: var(--bg);
+      text-decoration: none;
+      font-weight: 600;
+      font-size: 13px;
+    }
+    .btn-link:hover { border-color: var(--muted); }
+    .btn-rss {
+      background: var(--primary);
+      color: var(--primary-text);
+      border-color: var(--primary);
+    }
+  </style>
+</head>
+<body>
+  <div class="art-wrap">
+    <nav class="top-nav">
+      <a href="../">← 返回首页</a>
+      <a href="../issues/2027-01-02.html">本期合集 #004（2027-01-02）</a>
+    </nav>
+    <article class="article-card">
+      <div class="meta-row">
+        <span class="badge badge-score score-high">88 分</span>
+        <span class="badge badge-col">Kaggle 观察</span>
+        <span class="badge badge-tag">人物与观点</span>
+        <span class="meta-issue">#004</span>
+      </div>
+      <h1>6th solo $0: 用 distilgpt2 反推合成数据生成器</h1>
+      <p class="orig-title">原标题：[Predicting Employee Attrition] My first ever top 10 on Kaggle: 6th place in S6E12 (solo, $0) (19赞/7评)</p>
+      <div class="byline"><span>Kaggle 讨论 · playground-series-s6e12 · Michael Jan · 2027-01-02 14:01 CST</span></div>
+      <div class="tldr"><strong>核心结论</strong><p>Michael Jan 以 solo、零成本在 Playground S6E12 拿到第 6 名（private 0.83921），核心是把数据识别为 distilgpt2 合成后，用自训练生成器做高斯过程先验修正 ridge stack。Georgy Mamarin 等高手追问生成器先验的真实贡献，把一篇晒分帖变成可复现的方法论检验。</p></div>
+      <section class="art-sec"><h2>讨论背景与发起人</h2><p style="margin:0 0 12px 0;line-height:1.76;">发帖人 Michael Jan 在 Playground 系列赛 Predicting Employee Attrition（S6E12）中以 solo、零预算（免费 Kaggle GPU/TPU 小时 + MacBook）拿到第 6 名：public 0.83933、private 0.83921、nested CV 0.83832。</p>
+<p style="margin:0 0 12px 0;line-height:1.76;">帖子发布于 2027-01-01，截至 2027-01-02 获得 19 赞与 7 条回复，属于低热度但信息密度极高的个人 writeup。</p>
+<p style="margin:0 0 12px 0;line-height:1.76;">引发讨论的原因不是名次本身，而是他公开承认数据是文本生成器合成出来的，并把大量精力花在“反推生成器”而非传统特征工程上。这种把数据生成机制当模型一部分的思路，在 Playground 社区里相当罕见，因此即便帖子很简短，也立刻引来高手追问细节。</p></section><section class="art-sec"><h2>各方观点与高赞评论拆解</h2><p style="margin:0 0 12px 0;line-height:1.76;">主楼里最硬核的部分是三条“生成器指纹”证据：温度效应（leaver 占比 17.9% 与原数据 17.8% 一致，其余值被约 1.45 次幂 sharpened，符合 temperature 0.7 采样特征）、token 切分规律（4 位数收入按 2+2 切分的占 70%，1+3 切分仅 3%）、以及 top-50 采样库造成的标签泄漏（单条收入值可带来约 0.3 log-odds 的标签信号）。</p>
+<p style="margin:0 0 12px 0;line-height:1.76;">方法上，他先用 231 个 public 模型加 ridge stack 卡在 nested CV 0.83788，随后训练 distilgpt2 副本（固定列序 + 19 个自训练模型，全部免费 TPU），再叠加一个以生成器为 prior 的高斯过程，最终把 nested CV 推到 0.83832、private 推到 0.83921。</p>
+<p style="margin:0 0 12px 0;line-height:1.76;">最终文件其实是第二版更简单的同思路构建，说明迭代中“更简单的同构思路”反而更稳。</p>
+<p style="margin:0 0 12px 0;line-height:1.76;">评论区里，Xin Feng 以“10 天前就预测你会出成绩”的旧帖互动开场，Michael Jan 回赞其 18 名成绩并请教对方方法；</p>
+<p style="margin:0 0 12px 0;line-height:1.76;">Georgy Mamarin 则提出关键质疑：他在 ANOVA baseline 上试过变分 GP 修正（+22 millionths AUC），在更强 #63 重建上反而 -5 millionths，因此追问 Michael Jan 是否用同一 GP kernel 与训练协议、去掉生成器 prior 做过对照实验。</p></section><section class="art-sec"><h2>赛场风向与避坑判断</h2><p style="margin:0 0 12px 0;line-height:1.76;">这篇 writeup 暴露了 Playground 合成数据竞赛的一个新玩法：当数据由语言模型生成时，生成器本身会留下可检测的统计指纹（温度、token 切分、top-k 采样边界），而这些指纹可以直接转化为标签信号或先验分布。这意味着“理解数据是怎么造出来的”开始和“调模型”并列，成为拉开差距的关键能力。</p>
+<p style="margin:0 0 12px 0;line-height:1.76;">对选手的实用启示是：如果你的 CV 长期卡在某个平台分数、public/private 又高度一致，先检查数据是否带有生成器痕迹，再考虑是否要用生成器先验修正集成，而不是继续堆 ridge/GBM。同时，Georgy 的质疑也提醒所有人——生成器 prior 的增益必须用同一 kernel 与训练协议做消融，否则“+0.000x”可能只是协议差异，不可复现。</p></section>
+      <section class="art-sec art-takeaways"><h2>可直接带走的要点</h2><ul><li>S6E12 的 distilgpt2 合成数据留下温度/切分/top-50 三条指纹，单条收入值可带来约 0.3 log-odds 标签信号，可直接转化为先验。</li><li>ridge stack 卡在 nested CV 0.83788 后，Michael Jan 用 distilgpt2 副本 + 高斯过程 prior 把 private 推到 0.83921，且最终文件是更简单的同思路第二版。</li><li>Georgy Mamarin 用同一 GP kernel 协议做消融：ANOVA baseline 上 +22 millionths、强重建上 -5 millionths，提醒生成器 prior 增益必须对照实验验证。</li></ul></section>
+      <div class="art-foot">
+        <a class="btn-link" href="https://www.kaggle.com/competitions/playground-series-s6e12/writeups/my-first-top-10-6th-place-s6e12" target="_blank" rel="noopener noreferrer">查看原始来源 ↗</a>
+        <a class="btn-link btn-rss" href="../feed-kaggle.xml">订阅本栏 RSS</a>
+      </div>
+    </article>
+  </div>
+</body>
+</html>
